@@ -1,0 +1,103 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+/** The build decides the site's address, so the tests compare what comes after it. */
+const pathOf = (address: string) => new URL(address).pathname;
+
+test('every public page is findable, complete and accessible', async ({ page, request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) =>
+    pathOf(address ?? ''),
+  );
+  expect(paths.length).toBeGreaterThanOrEqual(14);
+  const titles = new Set<string>();
+  const linked = new Set<string>();
+  const errors: string[] = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+
+  for (const path of paths) {
+    expect((await page.goto(path))?.status(), path).toBe(200);
+    titles.add(await page.title());
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    const { canonical, robots, description, picture, data, links, extra } = await page.evaluate(
+      () => {
+        const meta = (name: string) =>
+          document
+            .querySelector(`meta[name="${name}"], meta[property="${name}"]`)
+            ?.getAttribute('content');
+        return {
+          canonical: document.querySelector<HTMLLinkElement>('link[rel=canonical]')?.href,
+          robots: meta('robots'),
+          description: meta('description'),
+          picture: meta('og:image'),
+          data: [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+            (script) => script.textContent,
+          ),
+          links: [...document.links].map(({ href }) => href),
+          extra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      },
+    );
+    expect(pathOf(canonical ?? '')).toBe(path);
+    expect(robots ?? '').not.toContain('noindex');
+    expect(description?.length, path).toBeLessThanOrEqual(160);
+    const image = await request.get(pathOf(picture ?? ''));
+    expect(image.headers()['content-type'], path).toBe('image/png');
+    for (const item of data) expect(JSON.parse(item ?? '')['@context']).toBe('https://schema.org');
+    expect(extra, path).toBe(0);
+    expect(links).toContain('https://skillnest-beige.vercel.app/');
+    for (const link of links) {
+      if (link.startsWith(new URL(page.url()).origin)) linked.add(pathOf(link));
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(violations.map(({ id, nodes }) => [path, id, nodes[0]?.html])).toEqual([]);
+  }
+  expect(titles.size).toBe(paths.length);
+  expect(errors).toEqual([]);
+  for (const link of linked) expect((await request.get(link)).status(), link).toBe(200);
+});
+
+test('the demo fails when the letters get too small', async ({ page }) => {
+  await page.goto('/');
+  const slider = page.getByRole('slider', { name: /resize the MRP/ });
+  const verdict = page.getByRole('status');
+  await expect(verdict).toContainText('Pass');
+  await slider.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
+  await expect(slider).toHaveValue('1.4');
+  await expect(verdict).toContainText('Fail The letters in the MRP are too small.');
+  await page.keyboard.press('ArrowRight');
+  await expect(verdict).toContainText('Needs review');
+});
+
+test('the calculators answer, and explain what they need', async ({ page }) => {
+  const answer = page.getByRole('status');
+  await page.goto('/tools/unit-price-calculator');
+  await expect(answer).toContainText('Rs 0.25 per g');
+  await page.getByLabel('Net quantity').fill('1.5');
+  await page.getByLabel('Unit', { exact: true }).selectOption('kg');
+  await expect(answer).toContainText('Rs 83.33 per kg');
+  await page.getByLabel('Net quantity').fill('0.75');
+  await expect(answer).toContainText('write the net quantity as 750 g');
+  await page.getByLabel('MRP in rupees').fill('free');
+  await expect(answer).toContainText('Enter an MRP such as 125.50');
+
+  await page.goto('/tools/label-text-size');
+  await expect(answer).toContainText('1.5 mm tall');
+  await page.getByText('Can, jar or bottle').click();
+  await page.getByText('Moulded into the pack').click();
+  await page.getByLabel('Distance around it in mm').fill('300');
+  await expect(answer).toContainText('The main panel is 144 cm²');
+  await expect(answer).toContainText('4 mm tall');
+  await page.getByLabel('Height in mm').fill('0');
+  await expect(answer).toContainText('Enter both sizes in mm');
+});
+
+test('keeps private pages out of search engines', async ({ request }) => {
+  for (const path of ['/sign-in', '/saved', '/r/aaaaaaaaaaaaaaaaaaaaaa']) {
+    expect(await (await request.get(path)).text(), path).toContain('noindex');
+  }
+  expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: .+\/sitemap\.xml/);
+});

@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import {
+  answersFrom,
+  emptyPack,
+  factsFrom,
+  fieldsToAsk,
+  type Details,
+  type PackAnswers,
+} from '../../src/checker/draft';
+import type { MeasuredSuggestions } from '../../src/pdf/read-label';
+
+const letters = { state: 'measured', digitsMm: 2 } as const;
+const evidence = { page: 1, box: [1, 2, 3, 4] as [number, number, number, number] };
+const found = <T>(value: T, isGuess = false) => [{ value, letters, evidence, parts: [], isGuess }];
+const nothing: MeasuredSuggestions = {
+  maker: [],
+  packer: [],
+  importer: [],
+  countryOfOrigin: [],
+  commonName: [],
+  netQuantity: [],
+  madeOn: [],
+  mrp: [],
+  unitPrice: [],
+  consumerCare: [],
+};
+const suggestions: MeasuredSuggestions = {
+  ...nothing,
+  maker: found({ name: 'Acme', address: '1 Mill Road, Pune 411001' }),
+  commonName: found({ text: 'Soap' }, true),
+  netQuantity: found({
+    kind: 'mass',
+    amountMilli: 1_250_000,
+    unitShown: 'kg',
+    text: 'Net Wt 1.25 kg',
+    contrastRatio: 9,
+    clearSpace: { aboveMm: 1, belowMm: 2, leftMm: null, rightMm: null },
+  }),
+  mrp: found({ paise: 12_550, saysInclusiveOfAllTaxes: true, contrastRatio: 7 }),
+};
+const pack: PackAnswers = { ...emptyPack('2026-12-01'), heightMm: '90', widthMm: '120' };
+
+const facts = (details: Details, changes: Partial<PackAnswers> = {}) => {
+  const result = factsFrom({ ...pack, ...changes }, details, 'other words');
+  if (!result.facts) throw new Error(JSON.stringify(result.problems));
+  return result.facts;
+};
+const problems = (details: Details, changes: Partial<PackAnswers> = {}) =>
+  factsFrom({ ...pack, ...changes }, details, '').problems;
+
+describe('answersFrom', () => {
+  const details = answersFrom(suggestions);
+
+  it('fills in what was found, ready to confirm', () => {
+    expect(details.maker).toMatchObject({
+      answer: 'present',
+      values: { name: 'Acme', address: '1 Mill Road, Pune 411001' },
+      mark: { letters, evidence },
+    });
+    expect(details.netQuantity.values).toEqual({
+      amount: '1.25',
+      unit: 'kg',
+      text: 'Net Wt 1.25 kg',
+    });
+    expect(details.mrp.values).toEqual({ rupees: '125.50', inclusive: 'yes' });
+  });
+
+  it('leaves guesses and details it did not find for the user to answer', () => {
+    expect(details.commonName).toMatchObject({ answer: 'unknown', values: { text: 'Soap' } });
+    expect(details.unitPrice).toMatchObject({ answer: 'unknown', mark: undefined });
+    expect(details.originDot.answer).toBe('unknown');
+  });
+});
+
+describe('factsFrom', () => {
+  it('gives the rules exactly what was found and confirmed', () => {
+    const { fields, panel, otherText } = facts(answersFrom(suggestions));
+    expect(fields.netQuantity).toEqual({
+      state: 'present',
+      letters,
+      evidence,
+      value: suggestions.netQuantity[0]?.value,
+    });
+    expect(fields.mrp).toEqual({
+      state: 'present',
+      letters,
+      evidence,
+      value: suggestions.mrp[0]?.value,
+    });
+    expect(fields.unitPrice).toEqual({ state: 'unknown' });
+    expect(panel).toEqual({ marking: 'printed', shape: 'box', heightMm: 90, widthMm: 120 });
+    expect(otherText).toBe('other words');
+  });
+
+  it('never treats an unanswered detail as present or missing', () => {
+    const { fields } = facts(answersFrom(nothing));
+    const states = fieldsToAsk(pack).map((field) => fields[field].state);
+    expect(new Set(states)).toEqual(new Set(['unknown']));
+  });
+
+  it('uses the corrected value, and keeps the measured letters', () => {
+    const details = answersFrom(suggestions);
+    details.mrp = { ...details.mrp, values: { rupees: '1,299', inclusive: 'no' } };
+    expect(facts(details).fields.mrp).toMatchObject({
+      letters,
+      value: { paise: 129_900, saysInclusiveOfAllTaxes: false, contrastRatio: 7 },
+    });
+  });
+
+  it('converts each unit without rounding errors', () => {
+    const amount = (text: string, unit: string) => {
+      const details = answersFrom(suggestions);
+      details.netQuantity = { ...details.netQuantity, values: { amount: text, unit, text: '' } };
+      const field = facts(details).fields.netQuantity;
+      return field.state === 'present' ? [field.value.kind, field.value.amountMilli] : [];
+    };
+    expect(amount('0.07', 'kg')).toEqual(['mass', 70_000]);
+    expect(amount('1.1', 'L')).toEqual(['volume', 1_100_000]);
+    expect(amount('2.5', 'm')).toEqual(['length', 250_000]);
+    expect(amount('12', 'piece')).toEqual(['count', 12_000]);
+    expect(amount('1', 'other')).toEqual(['count', 1_000]);
+  });
+
+  it('accepts a detail that was typed in but not pointed to', () => {
+    const details = answersFrom(nothing);
+    details.commonName = { ...details.commonName, answer: 'present', values: { text: 'Soap' } };
+    expect(facts(details).fields.commonName).toEqual({ state: 'present', value: { text: 'Soap' } });
+  });
+
+  it('names each number that cannot be used', () => {
+    const details = answersFrom(suggestions);
+    details.mrp = { ...details.mrp, values: { rupees: 'fifty', inclusive: 'yes' } };
+    details.netQuantity = { ...details.netQuantity, values: { amount: '', unit: 'g', text: '' } };
+    details.madeOn = { ...details.madeOn, answer: 'present', values: { month: '', year: '26' } };
+    expect(Object.keys(problems(details))).toEqual(['netQuantity', 'madeOn', 'mrp']);
+  });
+
+  it('does not complain about a bad number in a detail marked as missing', () => {
+    const details = answersFrom(suggestions);
+    details.mrp = {
+      ...details.mrp,
+      answer: 'missing',
+      values: { rupees: 'fifty', inclusive: 'yes' },
+    };
+    expect(facts(details).fields.mrp).toEqual({ state: 'missing' });
+  });
+
+  it('needs a real size and date', () => {
+    const details = answersFrom(suggestions);
+    expect(problems(details, { heightMm: '0' })).toHaveProperty('heightMm');
+    expect(problems(details, { widthMm: '' })).toHaveProperty('widthMm');
+    expect(problems(details, { packedOn: '' })).toHaveProperty('packedOn');
+    expect(problems(details, { shape: 'cylinder', circumferenceMm: '-3' })).toHaveProperty(
+      'circumferenceMm',
+    );
+    expect(problems(details, { shape: 'other', surfaceCm2: 'x' })).toHaveProperty('surfaceCm2');
+  });
+
+  it('reads the size for each shape', () => {
+    const details = answersFrom(suggestions);
+    expect(facts(details, { shape: 'cylinder', circumferenceMm: '200' }).panel).toEqual({
+      marking: 'printed',
+      shape: 'cylinder',
+      heightMm: 90,
+      circumferenceMm: 200,
+    });
+    expect(facts(details, { shape: 'other', surfaceCm2: '250.5' }).panel).toEqual({
+      marking: 'printed',
+      shape: 'other',
+      totalSurfaceMm2: 25_050,
+    });
+  });
+});
+
+describe('fieldsToAsk', () => {
+  it('fills in the date, unit price and every part of a contact', () => {
+    const details = answersFrom({
+      ...suggestions,
+      madeOn: found({ month: 11, year: 2026 }),
+      unitPrice: found({ paise: 1004, per: 'kg' }),
+      consumerCare: found({
+        name: 'Care',
+        address: '1 Mill Road, Pune 411001',
+        phone: '1800 123 4567',
+        email: 'care@example.com',
+      }),
+    });
+    const { fields } = facts(details);
+    expect(fields.madeOn).toMatchObject({ value: { month: 11, year: 2026 } });
+    expect(fields.unitPrice).toMatchObject({ value: { paise: 1004, per: 'kg' } });
+    expect(fields.consumerCare).toMatchObject({
+      value: { phone: '1800 123 4567', email: 'care@example.com' },
+    });
+  });
+
+  it('keeps an MRP that does not mention taxes as it is', () => {
+    const mrp = found({ paise: 9900, saysInclusiveOfAllTaxes: false });
+    const { fields } = facts(answersFrom({ ...suggestions, mrp }));
+    expect(fields.mrp).toMatchObject({ value: { saysInclusiveOfAllTaxes: false } });
+  });
+
+  it.each([
+    ['yes', true],
+    ['no', false],
+    ['unsure', null],
+  ])('reads where the coloured dot is: %s', (atTop, atTopOfPanel) => {
+    const details = answersFrom(suggestions);
+    details.originDot = { answer: 'present', values: { colour: 'red', atTop }, mark: undefined };
+    const { fields } = facts(details, { category: 'cosmetic', packedOn: '2026-01-01' });
+    expect(fields.originDot).toMatchObject({ value: { colour: 'red', atTopOfPanel } });
+  });
+
+  it('asks only what applies to the pack', () => {
+    expect(fieldsToAsk(pack)).not.toContain('importer');
+    expect(fieldsToAsk({ ...pack, imported: true })).toEqual(
+      expect.arrayContaining(['importer', 'countryOfOrigin']),
+    );
+    expect(fieldsToAsk({ ...pack, packedByAnotherCompany: true })).toContain('packer');
+  });
+
+  it('asks about the coloured dot only while the rule applied', () => {
+    const cosmetic = { ...pack, category: 'cosmetic' as const };
+    expect(fieldsToAsk({ ...cosmetic, packedOn: '2026-09-20' })).toContain('originDot');
+    expect(fieldsToAsk({ ...cosmetic, packedOn: '2026-09-21' })).not.toContain('originDot');
+  });
+
+  it('marks details that were not asked as missing, so rules for them can say why', () => {
+    expect(facts(answersFrom(suggestions)).fields.importer).toEqual({ state: 'missing' });
+  });
+});

@@ -1,0 +1,1495 @@
+[
+  {
+    "id": "one-detail-per-line",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [1],
+    "facts": {
+      "commonName": {
+        "text": "Dishwash Powder"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 500000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 12500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 25,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 11,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Kaveri Home Care Pvt. Ltd.",
+        "address": "14 Residency Road, Bengaluru, Karnataka 560025"
+      },
+      "consumerCare": {
+        "name": "Customer Care Manager",
+        "address": "14 Residency Road, Bengaluru, Karnataka 560025",
+        "phone": "1800 000 0114",
+        "email": "care@shino.example.com"
+      }
+    }
+  },
+  {
+    "id": "table-with-colons",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [2],
+    "facts": {
+      "commonName": {
+        "text": "Wax Candle"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 200000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 34900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 175,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Lumora Crafts LLP",
+        "address": "Plot 7, Sector 5, Noida, Uttar Pradesh 201301"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "",
+        "phone": "+91 98000 00021",
+        "email": "help@lumora.example.com"
+      }
+    }
+  },
+  {
+    "id": "front-and-back",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [3, 4],
+    "facts": {
+      "commonName": {
+        "text": "Herbal Floor Cleaner"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 1000000,
+        "unitShown": "L"
+      },
+      "mrp": {
+        "paise": 19900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 19900,
+        "per": "L"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Neemsa Hygiene Products",
+        "address": "Survey No. 41/2, Pirangut, Pune, Maharashtra 412115"
+      },
+      "consumerCare": {
+        "name": "Consumer Care Cell",
+        "address": "Survey No. 41/2, Pirangut, Pune, Maharashtra 412115",
+        "phone": "020-0000 4112",
+        "email": "care@neemsa.example.in"
+      }
+    }
+  },
+  {
+    "id": "one-dense-paragraph",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [5],
+    "facts": {
+      "commonName": {
+        "text": "Detergent Bar"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 250000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 3200,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 13,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 11,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Tarang Soaps Limited",
+        "address": "221 GIDC Estate, Vapi, Gujarat 396195"
+      },
+      "consumerCare": {
+        "name": "Customer Service Officer",
+        "address": "Tarang Soaps Limited, 221 GIDC Estate, Vapi, Gujarat 396195",
+        "phone": "1800-000-2210",
+        "email": "support@tarang.example.com"
+      }
+    }
+  },
+  {
+    "id": "capitals-narrow-font",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [6],
+    "facts": {
+      "commonName": {
+        "text": "LED BULB 9 W"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 1000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 9900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 8,
+        "year": 2026
+      },
+      "maker": {
+        "name": "BOLTRON LIGHTING PVT LTD",
+        "address": "9 INDUSTRIAL AREA PHASE II, CHANDIGARH 160002"
+      },
+      "consumerCare": {
+        "name": "CUSTOMER CARE",
+        "address": "",
+        "phone": "1800 000 9009",
+        "email": "CARE@BOLTRON.EXAMPLE.COM"
+      }
+    }
+  },
+  {
+    "id": "hindi-only",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [7],
+    "facts": {
+      "commonName": {
+        "text": "बर्तन धोने का पाउडर"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 500000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 6000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 12,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "maker": {
+        "name": "गंगोत्री गृह उद्योग",
+        "address": "१२ स्टेशन रोड, हरिद्वार, उत्तराखंड २४९४०१"
+      },
+      "consumerCare": {
+        "name": "ग्राहक सेवा",
+        "address": "",
+        "phone": "१८०० ००० ०४४४",
+        "email": "seva@gangotri.example.in"
+      }
+    }
+  },
+  {
+    "id": "hindi-and-english",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [8],
+    "facts": {
+      "commonName": {
+        "text": "Agarbatti / अगरबत्ती"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 100000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 5000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 50,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 7,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Suvarna Dhoop Works",
+        "address": "5 Mysore Road, Mysuru, Karnataka 570001"
+      },
+      "consumerCare": {
+        "name": "Consumer Care",
+        "address": "",
+        "phone": "0821 000 5511",
+        "email": "hello@suvarna.example.com"
+      }
+    }
+  },
+  {
+    "id": "import-sticker",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [9],
+    "facts": {
+      "commonName": {
+        "text": "Stainless Steel Water Bottle"
+      },
+      "countryOfOrigin": {
+        "text": "China"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 1000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 129900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 6,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Ningbo Hydro Goods Co., Ltd.",
+        "address": "88 Port Road, Ningbo, China"
+      },
+      "importer": {
+        "name": "Trailmark Imports Private Limited",
+        "address": "3rd Floor, Marol Naka, Andheri East, Mumbai, Maharashtra 400059"
+      },
+      "consumerCare": {
+        "name": "Customer Relations Manager",
+        "address": "3rd Floor, Marol Naka, Andheri East, Mumbai, Maharashtra 400059",
+        "phone": "+91 22 0000 7781",
+        "email": "care@trailmark.example.com"
+      }
+    }
+  },
+  {
+    "id": "backtick-rupee",
+    "set": "practice",
+    "file": "packs-1.pdf",
+    "pages": [10],
+    "facts": {
+      "commonName": {
+        "text": "Camphor Tablets"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 50000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 8500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 170,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Dhavala Camphor Works",
+        "address": "17/3 Raja Street, Coimbatore - 641001, Tamil Nadu"
+      },
+      "consumerCare": {
+        "name": "Consumer Helpline",
+        "address": "",
+        "phone": "0422-0001717",
+        "email": "mail@dhavala.example.com"
+      }
+    }
+  },
+  {
+    "id": "stamp-area",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [1],
+    "facts": {
+      "commonName": {
+        "text": "Glass Cleaner"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 500000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 14500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 29,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Pristine Surface Care Pvt Ltd",
+        "address": "Khasra 210, Village Kundli Sonipat, Haryana 131028"
+      },
+      "consumerCare": {
+        "name": "The Manager, Customer Care",
+        "address": "Pristine Surface Care Pvt Ltd Khasra 210, Village Kundli Sonipat, Haryana 131028",
+        "phone": "1800 000 3355",
+        "email": "care@pristine.example.com"
+      }
+    }
+  },
+  {
+    "id": "turned-side-panel",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [2],
+    "facts": {
+      "commonName": {
+        "text": "Room Freshener"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 250000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 17500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 70,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 5,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Vistaar Aromas",
+        "address": "B-12 MIDC, Taloja, Navi Mumbai, Maharashtra 410208"
+      },
+      "consumerCare": {
+        "name": "Customer care",
+        "address": "",
+        "phone": "022 0000 1212",
+        "email": "info@vistaar.example.com"
+      }
+    }
+  },
+  {
+    "id": "large-price-splash",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [3],
+    "facts": {
+      "commonName": {
+        "text": "Toilet Cleaner"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 600000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 11000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 18,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 3,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Zesta Chem Industries",
+        "address": "C-9 Okhla Phase 1, New Delhi 110020"
+      },
+      "consumerCare": {
+        "name": "Consumer Services Dept.",
+        "address": "C-9 Okhla Phase 1, New Delhi 110020",
+        "phone": "011 0000 6262",
+        "email": "hello@zesta.example.com"
+      }
+    }
+  },
+  {
+    "id": "multipack-soap",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [4],
+    "facts": {
+      "commonName": {
+        "text": "Bathing Bar"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 500000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 16000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 32,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 7,
+        "year": 2026
+      },
+      "packer": {
+        "name": "Komal Personal Care",
+        "address": "60 Feet Road, Indore 452001, Madhya Pradesh"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "Komal Personal Care, 60 Feet Road, Indore 452001",
+        "phone": "0731 000 8080",
+        "email": "komal@example.com"
+      }
+    }
+  },
+  {
+    "id": "ten-pens",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [5],
+    "facts": {
+      "commonName": {
+        "text": "Ball Point Pens"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 10000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 10000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 1000,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 1,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Likho Stationers Pvt Ltd",
+        "address": "8 College Street, Kolkata, West Bengal 700073"
+      },
+      "consumerCare": {
+        "name": "Customer Support",
+        "address": "",
+        "phone": "033 0000 1010",
+        "email": "write@likho.example.com"
+      }
+    }
+  },
+  {
+    "id": "tape-by-length",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [6],
+    "facts": {
+      "commonName": {
+        "text": "Masking Tape"
+      },
+      "netQuantity": {
+        "kind": "length",
+        "amountMilli": 2000000,
+        "unitShown": "m"
+      },
+      "mrp": {
+        "paise": 6000,
+        "saysInclusiveOfAllTaxes": false
+      },
+      "unitPrice": {
+        "paise": 300,
+        "per": "m"
+      },
+      "madeOn": {
+        "month": 2,
+        "year": 2026
+      },
+      "maker": {
+        "name": "GripOn Adhesives Ltd.",
+        "address": "45 Ring Road, Surat, Gujarat - 395002"
+      },
+      "consumerCare": {
+        "name": "Customer care",
+        "address": "",
+        "phone": "0261-000-4545",
+        "email": "care@gripon.example.com"
+      }
+    }
+  },
+  {
+    "id": "details-missing",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [7],
+    "facts": {
+      "commonName": {
+        "text": "Wall Paint"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 4000000,
+        "unitShown": "L"
+      },
+      "mrp": {
+        "paise": 145000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "maker": {
+        "name": "Rangoli Coatings Pvt. Ltd.",
+        "address": "Jigani, Bengaluru 560105"
+      }
+    }
+  },
+  {
+    "id": "maker-packer-marketer",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [8],
+    "facts": {
+      "commonName": {
+        "text": "Hand Sanitizer"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 100000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 5000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 50,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 4,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Sterigen Labs",
+        "address": "11 Baddi Road, Solan, Himachal Pradesh 173205"
+      },
+      "packer": {
+        "name": "Cleanfill Packaging",
+        "address": "72 Site IV, Sahibabad, Ghaziabad, Uttar Pradesh 201010"
+      },
+      "consumerCare": {
+        "name": "Consumer care",
+        "address": "Aarogya Wellness LLP, 5 Lodhi Colony, New Delhi 110003",
+        "phone": "1800 000 6060",
+        "email": "care@aarogya.example.com"
+      }
+    }
+  },
+  {
+    "id": "scrambled-order",
+    "set": "practice",
+    "file": "packs-2.pdf",
+    "pages": [9],
+    "facts": {
+      "commonName": {
+        "text": "Potting Soil Mix"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 5000000,
+        "unitShown": "kg"
+      },
+      "mrp": {
+        "paise": 29900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 5980,
+        "per": "kg"
+      },
+      "madeOn": {
+        "month": 6,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Mitti Organics",
+        "address": "3 Farm Lane, Nashik, Maharashtra 422003"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "",
+        "phone": "0253 000 3131",
+        "email": "grow@mitti.example.com"
+      }
+    }
+  },
+  {
+    "id": "food-pouch",
+    "set": "practice",
+    "file": "packs-3.pdf",
+    "pages": [1, 2],
+    "facts": {
+      "commonName": {
+        "text": "Roasted Peanuts"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 200000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 6000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 30,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 11,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Annapoorna Foods Pvt. Ltd.",
+        "address": "Plot No. 18, Food Park, Kota, Rajasthan 324005"
+      },
+      "consumerCare": {
+        "name": "Customer Care Executive",
+        "address": "Annapoorna Foods Pvt. Ltd., Plot No. 18, Food Park, Kota, Rajasthan 324005",
+        "phone": "0744-000-1818",
+        "email": "feedback@annapoorna.example.com"
+      }
+    }
+  },
+  {
+    "id": "price-in-large-type",
+    "set": "practice",
+    "file": "packs-3.pdf",
+    "pages": [3],
+    "facts": {
+      "commonName": {
+        "text": "Garbage Bags"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 30000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 9000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 300,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 8,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Swachh Polymers",
+        "address": "90 Feet Road, Rajkot, Gujarat 360004, India"
+      },
+      "consumerCare": {
+        "name": "Customer Care Officer",
+        "address": "90 Feet Road, Rajkot, Gujarat 360004, India",
+        "phone": "98000 00390",
+        "email": "swachh@example.com"
+      }
+    }
+  },
+  {
+    "id": "captions-above-values",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [1],
+    "facts": {
+      "commonName": {
+        "text": "Kitchen Sponge"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 3000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 7500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 2500,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Orbita Home Solutions",
+        "address": "7/8 Peenya 2nd Stage, Bengaluru 560058, Karnataka"
+      },
+      "consumerCare": {
+        "name": "Consumer Care Manager",
+        "address": "7/8 Peenya 2nd Stage, Bengaluru 560058, Karnataka",
+        "phone": "080-0000 7878",
+        "email": "care@orbita.example.com"
+      }
+    }
+  },
+  {
+    "id": "shampoo-bottle",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [2, 3],
+    "facts": {
+      "commonName": {
+        "text": "Anti-Dandruff Shampoo"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 340000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 28900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 85,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Kesha Personal Products Pvt. Ltd. (Unit II)",
+        "address": "Plot 55, IMT Manesar, Gurugram, Haryana - 122052"
+      },
+      "consumerCare": {
+        "name": "Manager - Consumer Services",
+        "address": "Kesha Beauty Ltd., 2nd Floor, Park Street, Kolkata 700016",
+        "phone": "1800 000 3400",
+        "email": "consumer@kesha.example.com"
+      }
+    }
+  },
+  {
+    "id": "imported-headphones",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [4],
+    "facts": {
+      "commonName": {
+        "text": "Wireless Headphones"
+      },
+      "countryOfOrigin": {
+        "text": "Vietnam"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 1000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 499900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 8,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Sonavi Electronics Vietnam Co. Ltd",
+        "address": "Lot 9, Bac Ninh, Vietnam"
+      },
+      "importer": {
+        "name": "Sonavi India Private Limited",
+        "address": "Tower B, Cyber Park, Sector 39, Gurugram, Haryana 122001"
+      },
+      "consumerCare": {
+        "name": "Customer Care Executive",
+        "address": "Sonavi India Private Limited, Tower B, Cyber Park, Sector 39, Gurugram, Haryana 122001",
+        "phone": "1800-000-7667",
+        "email": "support@sonavi.example.com"
+      }
+    }
+  },
+  {
+    "id": "hindi-table",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [5],
+    "facts": {
+      "commonName": {
+        "text": "नहाने का साबुन"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 75000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 3500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 47,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "सरिता सोप वर्क्स",
+        "address": "२४ गांधी मार्ग, कानपुर, उत्तर प्रदेश २०८००१"
+      },
+      "consumerCare": {
+        "name": "उपभोक्ता सेवा",
+        "address": "",
+        "phone": "०५१२ ००० २४२४",
+        "email": "sarita@example.in"
+      }
+    }
+  },
+  {
+    "id": "pipe-separated-strip",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [6],
+    "facts": {
+      "commonName": {
+        "text": "Extension Board"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 1000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 64900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 7,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Tuffstrip Electricals Pvt Ltd",
+        "address": "31 SIDCO Estate, Ambattur, Chennai, Tamil Nadu 600098"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "",
+        "phone": "044 0000 3131",
+        "email": "service@tuffstrip.example.com"
+      }
+    }
+  },
+  {
+    "id": "wrong-unit-price-basis",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [7],
+    "facts": {
+      "commonName": {
+        "text": "Metal Polish Paste"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 150000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 7500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 5000,
+        "per": "other"
+      },
+      "madeOn": {
+        "month": 6,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Chamak Polishes",
+        "address": "Gali No. 4, Moradabad, UP 244001"
+      },
+      "consumerCare": {
+        "name": "",
+        "address": "",
+        "phone": "0591 000 6464",
+        "email": "chamak@example.com"
+      }
+    }
+  },
+  {
+    "id": "two-price-columns",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [8],
+    "facts": {
+      "commonName": {
+        "text": "Organic Fertiliser"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 1500000,
+        "unitShown": "kg"
+      },
+      "mrp": {
+        "paise": 24000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 16000,
+        "per": "kg"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "packer": {
+        "name": "Verdant Agro Inputs",
+        "address": "Gat No. 112, Chakan Pune, Maharashtra 410501"
+      },
+      "consumerCare": {
+        "name": "CUSTOMER CARE",
+        "address": "Verdant Agro Inputs Gat No. 112, Chakan Pune, Maharashtra 410501",
+        "phone": "+91 90000 01120",
+        "email": "care@verdant.example.in"
+      }
+    }
+  },
+  {
+    "id": "see-bottom-for-price",
+    "set": "unseen",
+    "file": "packs-4.pdf",
+    "pages": [9, 10],
+    "facts": {
+      "commonName": {
+        "text": "Incense Cones"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 40000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 4500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 113,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 8,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Pavitra Fragrances",
+        "address": "19 Temple Street, Madurai, Tamil Nadu 625001"
+      },
+      "consumerCare": {
+        "name": "Consumer Care Officer",
+        "address": "",
+        "phone": "0452-000-9191",
+        "email": "cones@pavitra.example.com"
+      }
+    }
+  },
+  {
+    "id": "price-drop-offer",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [1],
+    "facts": {
+      "commonName": {
+        "text": "Liquid Handwash"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 750000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 9900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 13,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 11,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Nirmal Hygiene Pvt. Ltd.",
+        "address": "SP-14, RIICO Industrial Area, Bhiwadi, Rajasthan 301019"
+      },
+      "consumerCare": {
+        "name": "Customer care cell",
+        "address": "SP-14, RIICO Industrial Area, Bhiwadi, Rajasthan 301019",
+        "phone": "01493-000-515",
+        "email": "nirmal@example.com"
+      }
+    }
+  },
+  {
+    "id": "cable-roll",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [2],
+    "facts": {
+      "commonName": {
+        "text": "Electric Wire"
+      },
+      "netQuantity": {
+        "kind": "length",
+        "amountMilli": 9000000,
+        "unitShown": "m"
+      },
+      "mrp": {
+        "paise": 198000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 2200,
+        "per": "m"
+      },
+      "madeOn": {
+        "month": 12,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Vidyut Cables Limited",
+        "address": "Plot 200, Phase 4, Patalganga, Maharashtra 410220"
+      },
+      "consumerCare": {
+        "name": "Consumer Care Department",
+        "address": "",
+        "phone": "02192 000 200",
+        "email": "wires@vidyut.example.com"
+      }
+    }
+  },
+  {
+    "id": "biscuits",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [3, 4],
+    "facts": {
+      "commonName": {
+        "text": "Butter Biscuits"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 120000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 3000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 25,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 12,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Crumbly Bakers (P) Ltd.",
+        "address": "66 Hosur Road, Krishnagiri, Tamil Nadu 635126"
+      },
+      "consumerCare": {
+        "name": "Customer Care Manager",
+        "address": "Crumbly Foods India Ltd., 1 MG Road, Bengaluru 560001",
+        "phone": "1800 000 1201",
+        "email": "crumbs@example.com"
+      }
+    }
+  },
+  {
+    "id": "no-consumer-care-no-tax-words",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [5],
+    "facts": {
+      "commonName": {
+        "text": "Wire Nails"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 500000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 9500,
+        "saysInclusiveOfAllTaxes": false
+      },
+      "maker": {
+        "name": "Loha Udyog",
+        "address": "Mandi Gobindgarh, Punjab 147301"
+      }
+    }
+  },
+  {
+    "id": "bilingual-stacked",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [6],
+    "facts": {
+      "commonName": {
+        "text": "Rose Water"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 120000,
+        "unitShown": "ml"
+      },
+      "mrp": {
+        "paise": 4800,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 40,
+        "per": "ml"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Pankhuri Naturals",
+        "address": "Lalbagh, Kannauj, Uttar Pradesh 209725"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "Pankhuri Naturals, Lalbagh, Kannauj, Uttar Pradesh 209725",
+        "phone": "05694 000 120",
+        "email": "rose@pankhuri.example.com"
+      }
+    }
+  },
+  {
+    "id": "combo-count",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [7],
+    "facts": {
+      "commonName": {
+        "text": "Safety Matches"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 400000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 2000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 5,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 9,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Jyoti Match Works",
+        "address": "Sattur Road, Sivakasi - 626 123, Tamil Nadu"
+      },
+      "consumerCare": {
+        "name": "The Proprietor",
+        "address": "Jyoti Match Works, Sattur Road, Sivakasi - 626 123",
+        "phone": "90000 04562",
+        "email": "jyoti@example.com"
+      }
+    }
+  },
+  {
+    "id": "turned-tube",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [8],
+    "facts": {
+      "commonName": {
+        "text": "Toothpaste"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 80000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 5500,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 69,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 6,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Danta Oral Care",
+        "address": "3 Ambernath MIDC, Thane, Maharashtra 421501"
+      },
+      "consumerCare": {
+        "name": "Consumer care manager",
+        "address": "Danta Oral Care, 3 Ambernath MIDC, Thane, Maharashtra 421501",
+        "phone": "0251 000 8055",
+        "email": "care@danta.example.com"
+      }
+    }
+  },
+  {
+    "id": "origin-usa-toy",
+    "set": "unseen",
+    "file": "packs-5.pdf",
+    "pages": [9],
+    "facts": {
+      "commonName": {
+        "text": "Building Blocks"
+      },
+      "countryOfOrigin": {
+        "text": "USA"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 60000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 240000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 4000,
+        "per": "piece"
+      },
+      "madeOn": {
+        "month": 5,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Bricko Toys Inc.",
+        "address": "400 Elm Avenue, Dayton, Ohio 45402, USA"
+      },
+      "importer": {
+        "name": "Khilona Trading Co.",
+        "address": "77 Sadar Bazaar, Delhi 110006"
+      },
+      "consumerCare": {
+        "name": "Mr. A. Nair",
+        "address": "Khilona Trading Co., 77 Sadar Bazaar, Delhi 110006",
+        "phone": "011-0000-7700",
+        "email": "play@khilona.example.com"
+      }
+    }
+  },
+  {
+    "id": "edible-oil-pouch",
+    "set": "unseen",
+    "file": "packs-6.pdf",
+    "pages": [1, 2],
+    "facts": {
+      "commonName": {
+        "text": "Refined Sunflower Oil"
+      },
+      "netQuantity": {
+        "kind": "volume",
+        "amountMilli": 1000000,
+        "unitShown": "L"
+      },
+      "mrp": {
+        "paise": 16800,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 11,
+        "year": 2026
+      },
+      "packer": {
+        "name": "Sunehri Oils Pvt. Ltd.",
+        "address": "Survey 90, Gandhidham, Kutch, Gujarat 370201"
+      },
+      "consumerCare": {
+        "name": "Quality Manager",
+        "address": "Sunehri Oils Pvt. Ltd., Survey 90, Gandhidham, Kutch, Gujarat 370201",
+        "phone": "02836-000-168",
+        "email": "care@sunehri.example.com"
+      }
+    }
+  },
+  {
+    "id": "cloth-by-size",
+    "set": "unseen",
+    "file": "packs-6.pdf",
+    "pages": [3],
+    "facts": {
+      "commonName": {
+        "text": "Cotton Bedsheet"
+      },
+      "netQuantity": {
+        "kind": "count",
+        "amountMilli": 3000,
+        "unitShown": "piece"
+      },
+      "mrp": {
+        "paise": 179900,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "madeOn": {
+        "month": 4,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Reshmi Weaves",
+        "address": "12 Textile Market, Panipat, Haryana 132103"
+      },
+      "consumerCare": {
+        "name": "Customer care",
+        "address": "",
+        "phone": "0180-000-2740",
+        "email": "hello@reshmi.example.com"
+      }
+    }
+  },
+  {
+    "id": "crowded-back-panel",
+    "set": "unseen",
+    "file": "packs-6.pdf",
+    "pages": [4],
+    "facts": {
+      "commonName": {
+        "text": "Bleaching Powder"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 400000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 3800,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 10,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 8,
+        "year": 2026
+      },
+      "maker": {
+        "name": "Safai Chemicals",
+        "address": "E-22 UPSIDC, Unnao, Uttar Pradesh - 209801"
+      },
+      "consumerCare": {
+        "name": "Customer Care",
+        "address": "Safai Retail LLP, 9 Hazratganj, Lucknow, Uttar Pradesh - 226001",
+        "phone": "0522 000 4000",
+        "email": "safai@example.com"
+      }
+    }
+  },
+  {
+    "id": "small-sachet",
+    "set": "unseen",
+    "file": "packs-6.pdf",
+    "pages": [5],
+    "facts": {
+      "commonName": {
+        "text": "Henna Powder"
+      },
+      "netQuantity": {
+        "kind": "mass",
+        "amountMilli": 25000,
+        "unitShown": "g"
+      },
+      "mrp": {
+        "paise": 1000,
+        "saysInclusiveOfAllTaxes": true
+      },
+      "unitPrice": {
+        "paise": 40,
+        "per": "g"
+      },
+      "madeOn": {
+        "month": 10,
+        "year": 2026
+      },
+      "packer": {
+        "name": "Mehak Herbals",
+        "address": "40 Sojat City, Pali, Rajasthan 306104"
+      },
+      "consumerCare": {
+        "name": "Cust. Care",
+        "address": "",
+        "phone": "02960 000 025",
+        "email": "mehak@example.com"
+      }
+    }
+  }
+]

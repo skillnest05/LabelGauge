@@ -1,0 +1,11 @@
+node_modules
+coverage
+.next
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+public/pdfjs
+public/panel-font.woff
+test-results
+playwright-report

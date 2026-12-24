@@ -1,0 +1,199 @@
+# LabelGauge V1: product plan and spec
+
+Status: approved 24 December 2026. All milestones are built. It is not deployed yet. System design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## 1. What it is
+Upload pack artwork as a PDF. LabelGauge checks it against India's packaged-goods label rules, shows exactly what is wrong and where, and gives back a corrected declaration panel.
+
+**Users**
+- *Brand owner:* sells packaged goods, has no compliance team, wants a yes or no before printing.
+- *Freelance pack designer:* needs exact sizes in millimetres and a panel to paste into the design.
+
+**Success:** a first-time user gets a clear result in under two minutes, without an account.
+
+## 2. Market (24 Dec 2026)
+| Product | Strength | Gap for our users |
+|---|---|---|
+| Esko Verify Comply | Artwork, font-size and barcode checks | Enterprise; its WebCenter Go suite starts at $12,000/year |
+| Artwork Flow | Measures font sizes, Indian rules | Sold through a demo request |
+| LabelBlind FoLSol | Creates and validates food labels | Food only; no public price found |
+| Paid legal review | Human judgement | One listed package costs Rs 9,999 |
+| VeriComply (research paper) | OCR, rules, PDF reports | Accuracy not yet tested against a manually checked set |
+
+Font-size checking exists in paid tools. Our difference is the combination: self-serve, measured on real letter shapes, a corrected panel, rules by date, and artwork that never leaves the browser.
+
+## 3. Proof that measuring works
+This was the early test, before building. It measured drawn ink on a PDF with known letter heights:
+
+| Case | Result at 1200 dpi |
+|---|---|
+| Normal text, 1 to 6 mm | within 0.021 mm |
+| Rotated, scaled, crowded lines | within 0.003 mm |
+| Text converted to outlines | within 0.002 mm, when the area is known |
+
+11 of 11 cases passed in about 0.3 seconds. Limits of the test: Arial digits, black on white.
+
+**Milestone 2 result.** The built version reads letter outlines instead of ink:
+
+| Compared with | Largest difference |
+|---|---|
+| Known sizes: 5 font families, colours, photos, turned text, Hindi | 0.003 mm |
+| Known sizes: text turned into shapes | 0.007 mm |
+| Two government PDFs drawn by Chrome at 1200 dpi, 142 lines | 0.027 mm |
+
+Chrome's pixels at 1200 dpi are 0.021 mm, so most of the last figure is rounding. No real pack artwork has been tested yet.
+
+**Milestone 3 result.** The detail finder was scored on 20 labels written before it was built and not looked at until it was finished:
+
+| Run on the 20 unseen labels | Exactly right | Wrong or not found | Details invented |
+|---|---|---|---|
+| First run, before any fix | 131 of 137 (95.6%) | 5 | 0 |
+| After fixing the general causes | 136 of 137 | 0 | 0 |
+
+In each run, one more detail was right except for Hindi letters that the PDF does not name. The first run is the fair figure. One of its five misses was a drawing mistake in the test label. The same author wrote the labels and the finder, and no real pack artwork has been tested yet, so real packs may score lower. The user confirms every detail.
+
+**Milestone 7 result.** Lighthouse on a simulated phone, median of three runs, on six pages: speed 99 to 100, and 100 for accessibility, best practices and search. Main content shows in 0.9 s.
+
+**Milestone 8 result.** 40 labels, 10 correct and 30 with planted mistakes, went from PDF to verdict with nobody correcting the reading:
+
+| | First run | After fixes |
+|---|---|---|
+| Mistakes caught as Fail | 28 of 33 | 29 of 33 |
+| Mistakes flagged Needs review | 3 | 4 |
+| Mistakes missed | 2 | 0 |
+| Wrong Fails | 6 | 0 |
+| Recall: caught or flagged | 94% | 100% |
+| Precision of a Fail | 82% (28 of 34) | 100% (29 of 29) |
+
+The first run is the fair figure, because the fixes were made after seeing it. All 10 correct labels still get a Needs review somewhere, mostly for lowercase letters. The labels have the same author as the code, and no real pack artwork has been tested. LG-03, LG-04 and LG-16 had no planted mistake.
+
+**Two design lessons**
+1. The first version caught ink from the line above and was wrong by 5.2 mm. This is one reason the built version reads outlines instead.
+2. At 6 pt, Arial digits are 1.55 mm tall but a lowercase "x" is 1.10 mm. Point size alone is misleading.
+
+## 4. Capability map
+| Module | Does | Depends on |
+|---|---|---|
+| `rules` | Dated rules, verdicts, reasons | none |
+| `measure` | Reads the PDF, measures letters in mm | none |
+| `fields` | Suggests which text is the MRP, quantity and so on | measure |
+| `fix` | Builds the corrected panel | rules |
+| `checker` | Upload, confirm, results screens | rules, measure, fields, fix |
+| `account` | Sign-in, saved checks, share links | rules, checker |
+| `site` | Landing page, free calculators, rule guides, accuracy | rules |
+
+## 5. User journey
+1. Drop a PDF. A sample label is one click away.
+2. Mark the main panel and answer: pack shape and size, product type, imported or not, packing date.
+3. Confirm the size: "Is this panel really 120 x 90 mm?" This catches artwork drawn at the wrong scale.
+4. Confirm the details we found (MRP, quantity...). Fix any wrong match.
+5. See results beside the artwork, each with its rule number and highlight.
+6. Download the corrected panel (SVG or PDF) and a report.
+7. Optional: sign in to save the result or share a link.
+
+## 6. Checks
+Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up to G.S.R. 826(E) of 21 September 2026 (see [RULES.md](RULES.md)). V1 supports packing dates from 1 January 2024, when the current unit-price wording took effect.
+
+| ID | Check | Rule | When it is "Needs review" |
+|---|---|---|---|
+| LG-01 | Maker, packer or importer name and full address with PIN | 6(1)(a), 10(1) | Food packs: food law applies instead |
+| LG-02 | Country of origin on imports | 6(1)(aa) | |
+| LG-03 | Common name of the product | 6(1)(b) | Always confirmed by the user |
+| LG-04 | Net quantity present | 6(1)(c) | |
+| LG-05 | Right unit: g/ml/cm below 1 kg/L/m, larger unit above | 13(2), 13(3) | |
+| LG-06 | No "dozen", "gross" and similar | 13(4) | |
+| LG-07 | No misleading quantity words; "when packed" only where allowed | 11, 12(6) | Any such word found |
+| LG-08 | Month and year of manufacture | 6(1)(d) | Food and cosmetics: other laws apply |
+| LG-09 | MRP, inclusive of all taxes | 6(1)(e) | |
+| LG-10 | Unit price present, correct unit, maths correct to 2 decimals | 6(11) | Exactly 1 kg/L/m: the wording leaves a gap |
+| LG-11 | Consumer care name, address, phone and email | 6(2) | |
+| LG-12 | Letter height for the panel area | 7(2), Table I | Only lowercase or Hindi letters are short, or within 0.03 mm of the limit |
+| LG-13 | Letter width at least one third of height | 7(3) | Only lowercase or Hindi letters are narrow, or within 0.03 mm of the limit |
+| LG-14 | Clear space around net quantity | 8(1) | |
+| LG-15 | MRP and quantity contrast with background | 9(1)(b) | Below 4.5:1. The rule gives no number, so this is our benchmark and never a Fail |
+| LG-16 | Details in English or Hindi | 9(4) | |
+| LG-17 | Green, red or brown dot on soap and cosmetics | 6(8) | Packs up to 20 September 2026 only; the dot became optional after that |
+
+**Minimum letter height, printed text**
+
+| Main panel area | Height |
+|---|---|
+| up to 50 cm2 | 1.0 mm |
+| over 50 to 100 cm2 | 1.5 mm |
+| over 100 to 500 cm2 | 2.5 mm |
+| over 500 to 2500 cm2 | 4.0 mm |
+| over 2500 cm2 | 6.0 mm |
+
+**Panel area, rule 7(4):** box = height x width of the main side; cylinder = 40% of height x circumference; other shapes = 40% of total surface.
+
+**Verdicts:** any Fail makes the label Fail. Otherwise any Needs review makes it Needs review. Pass only if everything passes. Missing information is never a pass.
+
+**Exemptions handled:** 10 g or 10 ml and under (not tobacco or pan masala), rule 26; size checks limited to certain details when another law also applies, rule 7(5).
+
+## 7. Out of scope for V1
+| Deferred | Why |
+|---|---|
+| Phone photos of packs | Needs a size reference in the photo; planned for V2 |
+| Food-safety (FSSAI) label rules | A separate, larger rule set |
+| Medicines, medical devices, alcohol, loose garments, wholesale packs | Different rules |
+| Saving artwork files | Privacy and cost; V1 saves results only |
+| Best-before date (rule 6(1)(da)), product dimensions, stickers, outer wrappers, packs of 10 cm3 or less | Cannot be decided from the label alone, or rare |
+| Team accounts, payments | Not needed to prove the product |
+| AI-written explanations | Fixed wording is more reliable for legal text |
+
+The app states these limits before a check starts. LabelGauge is a checking aid, not legal advice.
+
+## 8. Design
+**Style:** neobrutalism in print-shop language.
+- Flat process inks (cyan, magenta, yellow, black) on pure white stock, 2-3 px black rules, hard offset shadows, square corners.
+- Crop marks, registration marks and a working millimetre ruler as the signature element.
+- Hero: a real label being measured live, with a slider that shrinks the text until it fails.
+- One expressive display font for headings and a highly readable font for data.
+- Pass, Fail and Needs review use a word, an icon and a colour, never colour alone.
+- Motion only where it explains: the ruler snapping to a letter. Honours reduced-motion settings.
+
+**Avoid:** purple gradients, glass cards, three identical feature boxes, stock dashboards, fake testimonials or numbers.
+**Every page footer:** "Made by SKILLNEST", linking to https://skillnest-beige.vercel.app
+
+## 9. SEO
+| Page | Purpose |
+|---|---|
+| `/` | What it does, live demo |
+| `/tools/unit-price-calculator` | Free tool people search for |
+| `/tools/label-text-size` | Panel size in, minimum mm and pt out |
+| `/rules/[topic]` | Plain-language guide per rule, with source and date |
+| `/accuracy` | Test results, first run included, and their limits |
+
+All server-rendered with unique titles, sitemap, social images and structured data. Private app pages are not indexed.
+
+## 10. Milestones
+Each ends with something that works and is tested.
+
+| # | Build | Done when |
+|---|---|---|
+| 0 | Project setup, lint, types, test and CI | A push runs every check |
+| 1 | `rules` | All 17 checks have pass, fail and review tests; panel-size boundaries tested on both sides |
+| 2 | `measure` | Within 0.03 mm on the test PDFs, now with colour, several fonts and Devanagari |
+| 3 | `fields` | Correct on at least 90% of details in 40 test labels; the user can fix the rest. Also measures the clear space around the quantity (LG-14) |
+| 4 | `checker` | Full journey works by keyboard and on a phone |
+| 5 | `fix` | The corrected panel passes our own checker, every time |
+| 6 | `account` | Save, list, delete and share; users cannot see each other's data |
+| 7 | `site` | Lighthouse 95+; calculators use the same rules code |
+| 8 | Launch | Accuracy page published, deployed, README and demo video |
+
+## 11. Quality targets
+- **Accuracy:** publish precision and recall on 40 labels with planted mistakes. Report the real numbers, whatever they are.
+- **Speed:** landing page main content under 2 s on 4G; result under 5 s for a one-page PDF on a mid-range laptop.
+- **Accessibility:** WCAG 2.2 AA.
+- **Privacy:** an automated test proves no artwork leaves the browser.
+
+## 12. Risks
+| Risk | Response |
+|---|---|
+| A rule is read wrongly | Quote the clause beside each result; unclear cases are Needs review |
+| Rules change again | Every result carries the rules version. Recheck the gazette before launch and every quarter |
+| Artwork is outlined or flattened | User marks the area; we measure shapes and ask for the text |
+| Older Hindi fonts store Hindi under English letters | Recognised by name and sent to Needs review. An unlisted font could be missed, so the user confirms the text |
+| Artwork is not real size | Step 3 of the journey confirms dimensions |
+| Shapes over a photo cannot be separated | Needs review, never a guess. Normal text is not affected |
+| Scope grows | New ideas go to section 7 |

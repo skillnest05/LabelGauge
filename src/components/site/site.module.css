@@ -1,0 +1,221 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  padding-block: clamp(1.75rem, 4vw, 4rem);
+}
+.hero h1 {
+  font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.08;
+}
+.hero p {
+  max-width: 33rem;
+}
+.lead {
+  font-size: 1.1875rem;
+}
+.demo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--text);
+}
+.brand {
+  font: 900 13px var(--display);
+  fill: #fff;
+}
+.controls {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.controls label {
+  font-weight: 700;
+}
+.controls input {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--black);
+  cursor: grab;
+}
+.controls p {
+  min-height: 3.4rem;
+}
+.verdict {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border: 2px solid var(--black);
+  white-space: nowrap;
+}
+.verdict[data-tone='pass'] {
+  background: var(--green);
+  color: var(--white);
+}
+.verdict[data-tone='fail'] {
+  background: var(--magenta);
+  color: var(--white);
+}
+.verdict[data-tone='review'] {
+  background: var(--yellow);
+}
+
+.band {
+  border-block: var(--rule);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+.cyan {
+  background: var(--cyan-tint);
+}
+.part {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+.part h2,
+.band h2 {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+}
+.steps {
+  display: grid;
+  gap: 1.75rem;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0 1rem;
+  counter-increment: step;
+}
+.steps li::before {
+  grid-row: span 2;
+  font: 900 2.5rem/1 var(--display);
+  content: counter(step);
+}
+.columns {
+  columns: 2 17rem;
+  column-gap: 3rem;
+}
+.columns li {
+  padding-block: 0.45rem;
+  border-bottom: 1.5px solid var(--black);
+  break-inside: avoid;
+}
+.bullets {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.4rem;
+  list-style: square;
+}
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border: var(--rule);
+  border-collapse: collapse;
+  background: var(--white);
+}
+.table th,
+.table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1.5px solid var(--black);
+  text-align: left;
+  vertical-align: top;
+}
+.table thead th {
+  border-bottom: var(--rule);
+}
+.answer {
+  padding: 1.25rem 1.5rem;
+  border: var(--rule);
+  background: var(--yellow-tint);
+  font-size: 1.1875rem;
+}
+.result {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  border: var(--rule);
+  background: var(--cyan-tint);
+  box-shadow: var(--shadow);
+}
+.result strong {
+  font: 850 clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem) / 1.15 var(--display);
+}
+
+/* Like the colour patches at the edge of a printed sheet. One patch is one planted mistake. */
+.strip {
+  display: grid;
+  gap: 0.75rem;
+}
+.strip h3 {
+  font: 800 1.1875rem/1.2 var(--display);
+}
+.patches {
+  display: grid;
+  grid-template-columns: repeat(33, minmax(0, 1fr));
+  gap: 2px;
+}
+.patches span {
+  height: 2.75rem;
+  border: 2px solid var(--black);
+}
+.patches [data-tone='fail'],
+.key [data-tone='fail'] {
+  background: var(--magenta);
+}
+.patches [data-tone='review'],
+.key [data-tone='review'] {
+  background: var(--yellow);
+}
+.patches [data-tone='missed'],
+.key [data-tone='missed'] {
+  background: linear-gradient(
+    to top right,
+    var(--white) 46%,
+    var(--black) 46% 54%,
+    var(--white) 54%
+  );
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.key span {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.5rem;
+  border: 2px solid var(--black);
+  vertical-align: -0.1rem;
+}
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 52rem) {
+  .patches {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+  .patches span {
+    height: 1.75rem;
+  }
+  .hero,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .table th,
+  .table td {
+    padding: 0.55rem 0.6rem;
+  }
+}

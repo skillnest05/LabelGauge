@@ -1,0 +1,82 @@
+# LabelGauge
+
+Checks pack artwork against India's packaged-goods label rules before it goes to print.
+
+![Result for the sample label: 3 problems to fix before you print](docs/result.png)
+
+[Watch the one-minute demo](docs/demo.mp4)
+
+A pack sold in India must show details such as the MRP, unit price and net quantity, in letters of a minimum height. Mistakes are cheap to fix in a PDF and expensive to fix on printed packs. LabelGauge finds them in the PDF.
+
+## What it does
+
+1. Reads the label PDF in your browser. The artwork is never uploaded.
+2. Finds the details and asks you to confirm them.
+3. Measures the letters in millimetres and runs 17 checks. Each result shows its rule number and its place on the artwork.
+4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
+5. Saves a check and shares a report link, if you make an account.
+
+It also has a unit price calculator, a label text size tool and eight plain guides to the rules.
+
+## How it works
+
+- **Letter outlines, not font sizes.** Two fonts at the same point size can differ in height, so it measures the outline of each letter in the PDF. Sizes are within 0.03 mm on every test PDF.
+- **Fixed rules, no AI.** The same label always gets the same answer.
+- **Rules by date.** A pack is judged by the rules in force on its packing date.
+- **Never a hopeful pass.** Anything uncertain is Needs review.
+
+The rules are plain TypeScript with no browser, clock or network in them. The checker, the server, the calculators and the guides all use the same code. See [the architecture](docs/ARCHITECTURE.md).
+
+**Built with** TypeScript, Next.js, React, pdf.js, MongoDB, Better Auth, Vitest and Playwright.
+
+## How accurate it is
+
+Tested on 40 made-up labels with 33 planted mistakes, from PDF to verdict:
+
+|                      | First run | After fixes |
+| -------------------- | --------- | ----------- |
+| Caught as Fail       | 28        | 29          |
+| Flagged Needs review | 3         | 4           |
+| Missed               | 2         | 0           |
+| Wrong Fails          | 6         | 0           |
+
+The first run is the fairer figure, because the fixes came after seeing it. The labels have the same author as the code, and no real pack artwork has been tested. The numbers are also on the `/accuracy` page, and a test fails if they stop being true.
+
+## Run it
+
+Needs Node 22.13 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. Checking labels needs no setup. To try accounts without a database, put `LABELGAUGE_MEMORY_STORE=yes` in `.env.local`. For real accounts, copy `.env.example` to `.env.local` and fill it in.
+
+## Test it
+
+These need Google Chrome.
+
+| Command                                  | Checks                                               |
+| ---------------------------------------- | ---------------------------------------------------- |
+| `npm run lint` and `npm run typecheck`   | Code style and types                                 |
+| `npm run test:coverage`                  | Rules, measuring, server and accuracy                |
+| `npm run build`, then `npm run test:e2e` | The finished site, with accessibility and privacy    |
+| `npm run lighthouse`                     | Speed, accessibility and search scores of 95 or more |
+
+## Limits
+
+- It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol, wholesale packs or best-before dates.
+- Text turned into shapes has to be marked and typed in by hand.
+- Email addresses are not verified, and a forgotten password cannot be reset yet.
+- It is a checking aid, not legal advice.
+
+## Documents
+
+- [Plan and results](docs/PLAN.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Rules covered and how we read them](docs/RULES.md)
+
+---
+
+Made by [SKILLNEST](https://skillnest-beige.vercel.app)

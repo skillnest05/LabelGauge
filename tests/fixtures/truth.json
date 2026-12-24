@@ -1,0 +1,822 @@
+[
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "sans-1mm",
+    "text": "10234",
+    "letters": {
+      "digitsMm": 0.9996,
+      "narrowest": {
+        "widthMm": 0.658,
+        "heightMm": 1.0276
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "sans-2.5mm",
+    "text": "MRP Rs 125.00",
+    "letters": {
+      "digitsMm": 2.499,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.946,
+      "narrowest": {
+        "widthMm": 1.582,
+        "heightMm": 2.534
+      },
+      "narrowestOther": {
+        "widthMm": 1.3405,
+        "heightMm": 1.946
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "sans-6mm",
+    "text": "Net 500 g",
+    "letters": {
+      "digitsMm": 6.0816,
+      "capitalsMm": 5.9976,
+      "lowercaseMm": 4.6704,
+      "narrowest": {
+        "widthMm": 3.7968,
+        "heightMm": 6.0816
+      },
+      "narrowestOther": {
+        "widthMm": 2.7132,
+        "heightMm": 5.6196
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "bold",
+    "text": "Batch 7Q26",
+    "letters": {
+      "digitsMm": 2.142,
+      "capitalsMm": 2.142,
+      "lowercaseMm": 1.698,
+      "narrowest": {
+        "widthMm": 1.512,
+        "heightMm": 2.196
+      },
+      "narrowestOther": {
+        "widthMm": 1.137,
+        "heightMm": 2.016
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "serif",
+    "text": "Packed in Pune 411001",
+    "letters": {
+      "digitsMm": 2.142,
+      "capitalsMm": 2.142,
+      "lowercaseMm": 1.638,
+      "narrowest": {
+        "widthMm": 1.407,
+        "heightMm": 2.202
+      },
+      "narrowestOther": {
+        "widthMm": 1.623,
+        "heightMm": 2.31
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "thin",
+    "text": "Thin Lettering 2026",
+    "letters": {
+      "digitsMm": 2.124,
+      "capitalsMm": 2.1,
+      "lowercaseMm": 1.494,
+      "narrowest": {
+        "widthMm": 1.107,
+        "heightMm": 2.1
+      },
+      "narrowestOther": {
+        "widthMm": 0.831,
+        "heightMm": 2.043
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "condensed",
+    "text": "Condensed HEADS 389",
+    "letters": {
+      "digitsMm": 2.478,
+      "capitalsMm": 2.43,
+      "lowercaseMm": 1.758,
+      "narrowest": {
+        "widthMm": 0.948,
+        "heightMm": 2.43
+      },
+      "narrowestOther": {
+        "widthMm": 1.035,
+        "heightMm": 2.454
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "crowded-1",
+    "text": "Mfd by Kaveri 14",
+    "letters": {
+      "digitsMm": 1.785,
+      "capitalsMm": 1.785,
+      "lowercaseMm": 1.34,
+      "narrowest": {
+        "widthMm": 1.305,
+        "heightMm": 1.785
+      },
+      "narrowestOther": {
+        "widthMm": 0.93,
+        "heightMm": 1.9125
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "crowded-2",
+    "text": "Residency Rd 56",
+    "letters": {
+      "digitsMm": 1.81,
+      "capitalsMm": 1.785,
+      "lowercaseMm": 1.365,
+      "narrowest": {
+        "widthMm": 1.13,
+        "heightMm": 1.81
+      },
+      "narrowestOther": {
+        "widthMm": 1.1875,
+        "heightMm": 1.925
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "crowded-3",
+    "text": "Bengaluru 0025",
+    "letters": {
+      "digitsMm": 1.81,
+      "capitalsMm": 1.785,
+      "lowercaseMm": 1.365,
+      "narrowest": {
+        "widthMm": 1.13,
+        "heightMm": 1.81
+      },
+      "narrowestOther": {
+        "widthMm": 0.7825,
+        "heightMm": 1.365
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "touching",
+    "text": "HUB8806",
+    "letters": {
+      "digitsMm": 2.936,
+      "capitalsMm": 2.856,
+      "narrowest": {
+        "widthMm": 1.88,
+        "heightMm": 2.936
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 1,
+    "id": "spaced",
+    "text": "WIDE 442",
+    "letters": {
+      "digitsMm": 2.154,
+      "capitalsMm": 2.142,
+      "narrowest": {
+        "widthMm": 1.197,
+        "heightMm": 2.142
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "red-on-white",
+    "text": "Colour 24680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 6.07661
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "white-on-blue",
+    "text": "Colour 34680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.976,
+        "heightMm": 2.936
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 13.33562
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "yellow-on-white",
+    "text": "Colour 44680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 1.2673
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "grey-on-grey",
+    "text": "Colour 54680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.908,
+        "heightMm": 2.896
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 1.27322
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "green-on-red",
+    "text": "Colour 64680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 1.18282
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "black-on-yellow",
+    "text": "Colour 74680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "contrast": 15.48928
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "white-on-photo",
+    "text": "Colour 84680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "photo": "dark"
+  },
+  {
+    "file": "labels.pdf",
+    "page": 2,
+    "id": "white-on-busy-photo",
+    "text": "Colour 94680",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.224,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      },
+      "narrowestOther": {
+        "widthMm": 1.448,
+        "heightMm": 2.224
+      }
+    },
+    "photo": "busy"
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "turned-90",
+    "text": "Turned 90",
+    "letters": {
+      "digitsMm": 2.569,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.911,
+      "narrowest": {
+        "widthMm": 1.645,
+        "heightMm": 2.569
+      },
+      "narrowestOther": {
+        "widthMm": 1.0955,
+        "heightMm": 1.911
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "turned-30",
+    "text": "Slope 30",
+    "letters": {
+      "digitsMm": 2.569,
+      "capitalsMm": 2.569,
+      "lowercaseMm": 1.946,
+      "narrowest": {
+        "widthMm": 1.5785,
+        "heightMm": 2.569
+      },
+      "narrowestOther": {
+        "widthMm": 1.6625,
+        "heightMm": 2.751
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "upside-down",
+    "text": "Flipped 180",
+    "letters": {
+      "digitsMm": 2.499,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.946,
+      "narrowest": {
+        "widthMm": 1.3965,
+        "heightMm": 2.499
+      },
+      "narrowestOther": {
+        "widthMm": 1.6625,
+        "heightMm": 2.751
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "half-size",
+    "text": "Halved 50",
+    "letters": {
+      "digitsMm": 2.534,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.876,
+      "narrowest": {
+        "widthMm": 1.582,
+        "heightMm": 2.534
+      },
+      "narrowestOther": {
+        "widthMm": 1.6625,
+        "heightMm": 2.695
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "squeezed",
+    "text": "Squeezed 238",
+    "letters": {
+      "digitsMm": 2.896,
+      "capitalsMm": 2.936,
+      "lowercaseMm": 2.144,
+      "narrowest": {
+        "widthMm": 0.902,
+        "heightMm": 2.936
+      },
+      "narrowestOther": {
+        "widthMm": 0.95,
+        "heightMm": 3.144
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 3,
+    "id": "slanted",
+    "text": "HE 74",
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.856,
+      "narrowest": {
+        "widthMm": 1.596,
+        "heightMm": 2.856
+      }
+    },
+    "heightOnly": true
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-word",
+    "text": "कमल",
+    "letters": {
+      "otherScriptsMm": 2.488,
+      "narrowestOther": {
+        "widthMm": 2.448,
+        "heightMm": 2.488
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-digits",
+    "text": "५०० २३४",
+    "letters": {
+      "otherScriptsMm": 1.608,
+      "narrowestOther": {
+        "widthMm": 1.508,
+        "heightMm": 2.936
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-vowel-signs",
+    "text": "नीलगिरी साबुन",
+    "letters": {
+      "otherScriptsMm": 2.488,
+      "narrowestOther": {
+        "widthMm": 1.696,
+        "heightMm": 2.536
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-joined",
+    "text": "शुद्ध मात्रा",
+    "letters": {
+      "otherScriptsMm": 2.488,
+      "narrowestOther": {
+        "widthMm": 2.448,
+        "heightMm": 2.488
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-bold",
+    "text": "अधिकतम मूल्य",
+    "letters": {
+      "otherScriptsMm": 3.11,
+      "narrowestOther": {
+        "widthMm": 2.915,
+        "heightMm": 3.225
+      }
+    },
+    "contrast": 8.41779
+  },
+  {
+    "file": "labels.pdf",
+    "page": 4,
+    "id": "hindi-small",
+    "text": "निर्माता",
+    "letters": {
+      "otherScriptsMm": 1.244,
+      "narrowestOther": {
+        "widthMm": 1.138,
+        "heightMm": 1.244
+      }
+    }
+  },
+  {
+    "file": "labels.pdf",
+    "page": 5,
+    "id": "shapes-black",
+    "text": "NET 500",
+    "area": [7, 15, 21.24, 6.5],
+    "letters": {
+      "digitsMm": 3.62,
+      "capitalsMm": 3.57,
+      "narrowest": {
+        "widthMm": 1.995,
+        "heightMm": 3.57
+      }
+    },
+    "contrast": 21
+  },
+  {
+    "file": "labels.pdf",
+    "page": 5,
+    "id": "shapes-white",
+    "text": "MRP 240",
+    "area": [7, 31, 18.784, 5.2],
+    "letters": {
+      "digitsMm": 2.856,
+      "capitalsMm": 2.856,
+      "narrowest": {
+        "widthMm": 1.996,
+        "heightMm": 2.94
+      }
+    },
+    "contrast": 8.3079
+  },
+  {
+    "file": "labels.pdf",
+    "page": 5,
+    "id": "shapes-dotted",
+    "text": "Mini 8%",
+    "area": [7, 45, 20.52, 6.5],
+    "letters": {
+      "digitsMm": 3.67,
+      "capitalsMm": 3.57,
+      "lowercaseMm": 2.73,
+      "narrowest": {
+        "widthMm": 2.365,
+        "heightMm": 3.67
+      },
+      "narrowestOther": {
+        "widthMm": 2.26,
+        "heightMm": 2.73
+      }
+    },
+    "contrast": 7.14125
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "cmyk",
+    "text": "Ink 100K 20",
+    "letters": {
+      "digitsMm": 2.499,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.911,
+      "narrowest": {
+        "widthMm": 1.659,
+        "heightMm": 2.5725
+      },
+      "narrowestOther": {
+        "widthMm": 1.54,
+        "heightMm": 2.66
+      }
+    }
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "not-embedded",
+    "text": "Missing Font 77",
+    "unmeasurable": "font-not-embedded"
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "covered",
+    "text": "Covered 88",
+    "letters": {
+      "digitsMm": 2.5655,
+      "capitalsMm": 2.569,
+      "lowercaseMm": 1.911,
+      "narrowest": {
+        "widthMm": 1.7535,
+        "heightMm": 2.5655
+      },
+      "narrowestOther": {
+        "widthMm": 1.267,
+        "heightMm": 1.946
+      }
+    },
+    "contrast": 1
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "bold-by-outline",
+    "text": "HEFT 11",
+    "letters": {
+      "digitsMm": 2.699,
+      "capitalsMm": 2.699,
+      "narrowest": {
+        "widthMm": 1.5965,
+        "heightMm": 2.699
+      }
+    },
+    "contrast": 21
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "white-outline",
+    "text": "FELT 17",
+    "letters": {
+      "digitsMm": 2.299,
+      "capitalsMm": 2.299,
+      "narrowest": {
+        "widthMm": 1.1965,
+        "heightMm": 2.299
+      }
+    },
+    "contrast": 5.6043
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "shown-layer",
+    "text": "Shown Layer 22",
+    "letters": {
+      "digitsMm": 2.534,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.876,
+      "narrowest": {
+        "widthMm": 1.407,
+        "heightMm": 2.499
+      },
+      "narrowestOther": {
+        "widthMm": 1.0955,
+        "heightMm": 1.911
+      }
+    }
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "hidden-layer",
+    "text": "Hidden Layer 11",
+    "absent": true
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "invisible",
+    "text": "Invisible 33",
+    "absent": true
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "horizontal-scale",
+    "text": "Narrow 44",
+    "letters": {
+      "digitsMm": 2.513,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.876,
+      "narrowest": {
+        "widthMm": 1.1151,
+        "heightMm": 2.513
+      },
+      "narrowestOther": {
+        "widthMm": 0.6573,
+        "heightMm": 1.911
+      }
+    }
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "size-in-matrix",
+    "text": "First 55",
+    "letters": {
+      "digitsMm": 2.534,
+      "capitalsMm": 2.499,
+      "lowercaseMm": 1.911,
+      "narrowest": {
+        "widthMm": 1.3965,
+        "heightMm": 2.499
+      },
+      "narrowestOther": {
+        "widthMm": 1.1305,
+        "heightMm": 2.3415
+      }
+    }
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 1,
+    "id": "next-line",
+    "text": "Second 66",
+    "letters": {
+      "digitsMm": 2.569,
+      "capitalsMm": 2.569,
+      "lowercaseMm": 1.911,
+      "narrowest": {
+        "widthMm": 1.5785,
+        "heightMm": 2.569
+      },
+      "narrowestOther": {
+        "widthMm": 1.6625,
+        "heightMm": 2.695
+      }
+    }
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 2,
+    "id": "page-setup",
+    "text": "Turned Page 99",
+    "letters": {
+      "digitsMm": 5.138,
+      "capitalsMm": 4.998,
+      "lowercaseMm": 3.822,
+      "narrowest": {
+        "widthMm": 3.199,
+        "heightMm": 4.998
+      },
+      "narrowestOther": {
+        "widthMm": 2.191,
+        "heightMm": 3.822
+      }
+    },
+    "baselineXMm": 40,
+    "pageMm": [180, 240]
+  },
+  {
+    "file": "tricky.pdf",
+    "page": 3,
+    "id": "placed-artwork",
+    "text": "Placed 246",
+    "letters": {
+      "digitsMm": 3.7695,
+      "capitalsMm": 3.7485,
+      "lowercaseMm": 2.91375,
+      "narrowest": {
+        "widthMm": 2.39925,
+        "heightMm": 3.7485
+      },
+      "narrowestOther": {
+        "widthMm": 2.49375,
+        "heightMm": 4.0425
+      }
+    }
+  }
+]

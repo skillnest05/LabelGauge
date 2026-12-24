@@ -1,0 +1,634 @@
+[
+  {
+    "id": "floor-cleaner",
+    "size": [
+      80,
+      120
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 1
+  },
+  {
+    "id": "floor-cleaner-1",
+    "size": [
+      80,
+      120
+    ],
+    "pack": {},
+    "planted": [
+      "LG-10"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 2
+  },
+  {
+    "id": "floor-cleaner-2",
+    "size": [
+      80,
+      120
+    ],
+    "pack": {},
+    "planted": [
+      "LG-11"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 3
+  },
+  {
+    "id": "floor-cleaner-3",
+    "size": [
+      80,
+      120
+    ],
+    "pack": {},
+    "planted": [
+      "LG-12"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 4
+  },
+  {
+    "id": "candles",
+    "size": [
+      80,
+      50
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 5
+  },
+  {
+    "id": "candles-1",
+    "size": [
+      80,
+      50
+    ],
+    "pack": {},
+    "planted": [
+      "LG-06"
+    ],
+    "alsoFair": [
+      "LG-05"
+    ],
+    "absent": [],
+    "file": 1,
+    "page": 6
+  },
+  {
+    "id": "candles-2",
+    "size": [
+      80,
+      50
+    ],
+    "pack": {},
+    "planted": [
+      "LG-09"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 7
+  },
+  {
+    "id": "candles-3",
+    "size": [
+      80,
+      50
+    ],
+    "pack": {},
+    "planted": [
+      "LG-01"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 8
+  },
+  {
+    "id": "shoe-polish",
+    "size": [
+      60,
+      80
+    ],
+    "pack": {
+      "packedByAnotherCompany": true
+    },
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 9
+  },
+  {
+    "id": "shoe-polish-1",
+    "size": [
+      60,
+      80
+    ],
+    "pack": {
+      "packedByAnotherCompany": true
+    },
+    "planted": [
+      "LG-08"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 1,
+    "page": 10
+  },
+  {
+    "id": "shoe-polish-2",
+    "size": [
+      60,
+      80
+    ],
+    "pack": {
+      "packedByAnotherCompany": true
+    },
+    "planted": [
+      "LG-13"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 1
+  },
+  {
+    "id": "shoe-polish-3",
+    "size": [
+      60,
+      80
+    ],
+    "pack": {
+      "packedByAnotherCompany": true
+    },
+    "planted": [
+      "LG-01"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 2
+  },
+  {
+    "id": "extension-cable",
+    "size": [
+      150,
+      110
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 3
+  },
+  {
+    "id": "extension-cable-1",
+    "size": [
+      150,
+      110
+    ],
+    "pack": {},
+    "planted": [
+      "LG-05"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 4
+  },
+  {
+    "id": "extension-cable-2",
+    "size": [
+      150,
+      110
+    ],
+    "pack": {},
+    "planted": [
+      "LG-10"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 5
+  },
+  {
+    "id": "extension-cable-3",
+    "size": [
+      150,
+      110
+    ],
+    "pack": {},
+    "planted": [
+      "LG-14"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 6
+  },
+  {
+    "id": "detergent",
+    "size": [
+      220,
+      300
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 7
+  },
+  {
+    "id": "detergent-1",
+    "size": [
+      220,
+      300
+    ],
+    "pack": {},
+    "planted": [
+      "LG-12"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 8
+  },
+  {
+    "id": "detergent-2",
+    "size": [
+      220,
+      300
+    ],
+    "pack": {},
+    "planted": [
+      "LG-05"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 9
+  },
+  {
+    "id": "detergent-3",
+    "size": [
+      220,
+      300
+    ],
+    "pack": {},
+    "planted": [
+      "LG-10",
+      "LG-11"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 2,
+    "page": 10
+  },
+  {
+    "id": "paint-brush",
+    "size": [
+      60,
+      150
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 1
+  },
+  {
+    "id": "paint-brush-1",
+    "size": [
+      60,
+      150
+    ],
+    "pack": {},
+    "planted": [
+      "LG-11"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 2
+  },
+  {
+    "id": "paint-brush-2",
+    "size": [
+      60,
+      150
+    ],
+    "pack": {},
+    "planted": [
+      "LG-08"
+    ],
+    "alsoFair": [],
+    "absent": [
+      "madeOn"
+    ],
+    "file": 3,
+    "page": 3
+  },
+  {
+    "id": "paint-brush-3",
+    "size": [
+      60,
+      150
+    ],
+    "pack": {},
+    "planted": [
+      "LG-09",
+      "LG-12"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 4
+  },
+  {
+    "id": "desk-lamp",
+    "size": [
+      160,
+      130
+    ],
+    "pack": {
+      "imported": true,
+      "category": "electronic"
+    },
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 5
+  },
+  {
+    "id": "desk-lamp-1",
+    "size": [
+      160,
+      130
+    ],
+    "pack": {
+      "imported": true,
+      "category": "electronic"
+    },
+    "planted": [
+      "LG-02"
+    ],
+    "alsoFair": [],
+    "absent": [
+      "countryOfOrigin"
+    ],
+    "file": 3,
+    "page": 6
+  },
+  {
+    "id": "desk-lamp-2",
+    "size": [
+      160,
+      130
+    ],
+    "pack": {
+      "imported": true,
+      "category": "electronic"
+    },
+    "planted": [
+      "LG-01"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 7
+  },
+  {
+    "id": "desk-lamp-3",
+    "size": [
+      160,
+      130
+    ],
+    "pack": {
+      "imported": true,
+      "category": "electronic"
+    },
+    "planted": [
+      "LG-01"
+    ],
+    "alsoFair": [],
+    "absent": [
+      "importer"
+    ],
+    "file": 3,
+    "page": 8
+  },
+  {
+    "id": "incense",
+    "size": [
+      200,
+      40
+    ],
+    "pack": {
+      "special": "incense-sticks"
+    },
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 9
+  },
+  {
+    "id": "incense-1",
+    "size": [
+      200,
+      40
+    ],
+    "pack": {
+      "special": "incense-sticks"
+    },
+    "planted": [
+      "LG-07"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 3,
+    "page": 10
+  },
+  {
+    "id": "incense-2",
+    "size": [
+      200,
+      40
+    ],
+    "pack": {
+      "special": "incense-sticks"
+    },
+    "planted": [
+      "LG-10"
+    ],
+    "alsoFair": [],
+    "absent": [
+      "unitPrice"
+    ],
+    "file": 4,
+    "page": 1
+  },
+  {
+    "id": "incense-3",
+    "size": [
+      200,
+      40
+    ],
+    "pack": {
+      "special": "incense-sticks"
+    },
+    "planted": [
+      "LG-15"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 2
+  },
+  {
+    "id": "dish-bar-hindi",
+    "size": [
+      120,
+      83
+    ],
+    "pack": {},
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 3
+  },
+  {
+    "id": "dish-bar-hindi-1",
+    "size": [
+      120,
+      83
+    ],
+    "pack": {},
+    "planted": [
+      "LG-10"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 4
+  },
+  {
+    "id": "dish-bar-hindi-2",
+    "size": [
+      120,
+      83
+    ],
+    "pack": {},
+    "planted": [
+      "LG-14"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 5
+  },
+  {
+    "id": "dish-bar-hindi-3",
+    "size": [
+      120,
+      83
+    ],
+    "pack": {},
+    "planted": [
+      "LG-07"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 6
+  },
+  {
+    "id": "hand-cream",
+    "size": [
+      60,
+      160
+    ],
+    "pack": {
+      "category": "cosmetic"
+    },
+    "planted": [],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 7
+  },
+  {
+    "id": "hand-cream-1",
+    "size": [
+      60,
+      160
+    ],
+    "pack": {
+      "category": "cosmetic",
+      "packedOn": "2026-09-10"
+    },
+    "planted": [
+      "LG-17"
+    ],
+    "alsoFair": [],
+    "absent": [
+      "originDot"
+    ],
+    "file": 4,
+    "page": 8
+  },
+  {
+    "id": "hand-cream-2",
+    "size": [
+      60,
+      160
+    ],
+    "pack": {
+      "category": "cosmetic"
+    },
+    "planted": [
+      "LG-12"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 9
+  },
+  {
+    "id": "hand-cream-3",
+    "size": [
+      60,
+      160
+    ],
+    "pack": {
+      "category": "cosmetic"
+    },
+    "planted": [
+      "LG-05",
+      "LG-09"
+    ],
+    "alsoFair": [],
+    "absent": [],
+    "file": 4,
+    "page": 10
+  }
+]

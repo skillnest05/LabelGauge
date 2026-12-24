@@ -1,0 +1,231 @@
+import type { Mrp, NetQuantity, QuantityKind, QuantityUnit, UnitPrice } from '../rules/types';
+import { hindi } from './text';
+
+/** A value read from plain text, and where it is in that text. */
+export interface Read<T> {
+  value: T;
+  start: number;
+  end: number;
+}
+
+const NUMBER = String.raw`(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?`;
+const CURRENCY = String.raw`(?:₹|(?<!\p{L})(?:rs|inr|rupees)(?!\p{L})|` + '`)';
+
+interface Unit {
+  words: string;
+  kind: QuantityKind;
+  unit: QuantityUnit;
+  /** How many thousandths of the base unit (g, ml, cm or piece) it holds. */
+  milli: number;
+}
+
+const UNITS: Unit[] = [
+  {
+    words: `kgs?|kilograms?|kilos?|${hindi('किलोग्राम', 'किग्रा')}`,
+    kind: 'mass',
+    unit: 'kg',
+    milli: 1e6,
+  },
+  { words: `gms?|grams?|grammes?|g|${hindi('ग्राम', 'ग्रा')}`, kind: 'mass', unit: 'g', milli: 1e3 },
+  {
+    words: `ml|millilit(?:re|er)s?|${hindi('मिलीलीटर', 'मिली')}`,
+    kind: 'volume',
+    unit: 'ml',
+    milli: 1e3,
+  },
+  { words: `l|lt|ltrs?|lit(?:re|er)s?|${hindi('लीटर')}`, kind: 'volume', unit: 'L', milli: 1e6 },
+  { words: `cms?|centimet(?:re|er)s?|${hindi('सेमी')}`, kind: 'length', unit: 'cm', milli: 1e3 },
+  { words: `m|mtrs?|met(?:re|er)s?|${hindi('मीटर')}`, kind: 'length', unit: 'm', milli: 1e5 },
+  {
+    words: `numbers?|nos?|n|pieces?|pcs?|units?|u|${hindi('नग', 'पीस')}`,
+    kind: 'count',
+    unit: 'piece',
+    milli: 1e3,
+  },
+  // Not allowed on a pack, but read so that the count is right and the rules can say so.
+  { words: `dozens?|doz|${hindi('दर्जन')}`, kind: 'count', unit: 'other', milli: 12e3 },
+  { words: 'gross', kind: 'count', unit: 'other', milli: 144e3 },
+];
+const UNIT = `(?:${UNITS.map((unit) => unit.words).join('|')})(?![a-z])`;
+
+/** Words that can follow a number without being something you count. */
+const NOT_COUNTED =
+  /^(?:x|mm|sq|w|watts?|v|volts?|a|hz|months?|years?|days?|hours?|per|and|to|in|for|of|free|extra|off)$/i;
+
+const pattern = (source: string, flags = '') => new RegExp(source, `iu${flags}`);
+const toNumber = (text: string) => Number(text.replaceAll(',', ''));
+
+function unitFor(word: string): Unit | undefined {
+  return UNITS.find((unit) => pattern(`^(?:${unit.words})$`).test(word));
+}
+
+function read<T>(match: RegExpExecArray | null, value: T): Read<T> | undefined {
+  return match ? { value, start: match.index, end: match.index + match[0].length } : undefined;
+}
+
+type Amount = Pick<NetQuantity, 'kind' | 'amountMilli' | 'unitShown'>;
+
+const ONE_AMOUNT = pattern(`(?<![\\d.,/\\p{L}])(${NUMBER})\\s*(${UNIT})`);
+const TOTAL = pattern(`=\\s*(${NUMBER})\\s*(${UNIT})`);
+const PACKS_OF = pattern(
+  `(?<![\\d.,])(\\d+)\\s*(?:\\p{L}+\\.?\\s*)?[x*]\\s*(${NUMBER})\\s*(${UNIT})`,
+);
+const OF_PACKS = pattern(
+  `(?<![\\d.,])(${NUMBER})\\s*(${UNIT})\\s*[x*]\\s*(\\d+)(?!\\s*(?:mm|${UNIT}))`,
+);
+const COUNTED = pattern(`(?<![\\d.,/])(\\d+)\\s*(\\p{L}+)`);
+const BARE_NUMBER = /^[\s:.-]*(\d+)\s*$/;
+
+/** Reads "500 g", "4 x 125 g = 500 g" or "10 N". `mayCountAnything` also accepts "30 bags". */
+export function readAmount(text: string, mayCountAnything = false): Read<Amount> | undefined {
+  const amount = (number: number, word: string): Amount | undefined => {
+    const unit = unitFor(word);
+    return (
+      unit && {
+        kind: unit.kind,
+        amountMilli: Math.round(number * unit.milli),
+        unitShown: unit.unit,
+      }
+    );
+  };
+  const found = (match: RegExpExecArray | null, number: number, word: string | undefined) => {
+    const value = match && word ? amount(number, word) : undefined;
+    return value && read(match, value);
+  };
+
+  const total = TOTAL.exec(text);
+  const packs = PACKS_OF.exec(text);
+  const times = OF_PACKS.exec(text);
+  const one = ONE_AMOUNT.exec(text);
+  const calculated =
+    found(total, toNumber(total?.[1] ?? ''), total?.[2]) ??
+    found(packs, toNumber(packs?.[1] ?? '') * toNumber(packs?.[2] ?? ''), packs?.[3]) ??
+    found(times, toNumber(times?.[1] ?? '') * toNumber(times?.[3] ?? ''), times?.[2]);
+  // "500 g (4 x 125 g)" gives the total first.
+  const plain = found(one, toNumber(one?.[1] ?? ''), one?.[2]);
+  if (calculated && (!plain || total || calculated.start <= plain.start)) return calculated;
+  if (plain) return plain;
+  if (!mayCountAnything) return undefined;
+
+  const counted = COUNTED.exec(text);
+  if (counted && !NOT_COUNTED.test(counted[2] ?? '')) {
+    const value = {
+      kind: 'count',
+      amountMilli: Number(counted[1]) * 1000,
+      unitShown: 'piece',
+    } as const;
+    return read(counted, value);
+  }
+  const bare = BARE_NUMBER.exec(text);
+  return read(bare, { kind: 'count', amountMilli: Number(bare?.[1]) * 1000, unitShown: 'other' });
+}
+
+const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])(?:\\s*/-)?`, 'g');
+const PLAIN_MONEY = pattern(
+  `(?<![\\d.,/\\p{L}-])(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`,
+);
+const PLAIN_MONEY_WITH_DASH = pattern(`(?<![\\d.,/\\p{L}-])(${NUMBER})\\s*/-`);
+const PER = pattern(`(?:(?<!\\p{L})per|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`);
+
+const toPaise = (text: string) => Math.round(toNumber(text) * 100);
+
+/** The price in the text, leaving out prices per gram and so on. */
+export function readPrice(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
+  for (const match of text.matchAll(MONEY)) {
+    const after = text.slice(match.index + match[0].length);
+    const isPerUnit = PER.exec(after)?.index === after.length - after.trimStart().length;
+    if (!isPerUnit) return read(match, { paise: toPaise(match[1] as string) });
+  }
+  if (PER.test(text)) return undefined;
+  const plain = PLAIN_MONEY_WITH_DASH.exec(text) ?? PLAIN_MONEY.exec(text);
+  return read(plain, { paise: toPaise(plain?.[1] ?? '') });
+}
+
+/** Reads "₹0.25 per g", "0.25/g" or "Price per 100 g: Rs 50". */
+export function readUnitPrice(text: string, needsCurrency = false): Read<UnitPrice> | undefined {
+  const per = PER.exec(text);
+  if (!per) return undefined;
+  const perEnd = per.index + per[0].length;
+  const rest = text.slice(0, per.index) + ' '.repeat(per[0].length) + text.slice(perEnd);
+  const prices = [...rest.matchAll(MONEY)];
+  // "MRP ₹50.00  ₹0.50/ml": the price per unit is the one just before "per".
+  const nearest = prices.findLast((price) => price.index < per.index) ?? prices[0];
+  const money = nearest ?? (needsCurrency ? null : PLAIN_MONEY.exec(rest));
+  if (!money) return undefined;
+  const isOne = per[1] === undefined || Number(per[1]) === 1;
+  const unit = isOne ? unitFor(per[2] as string)?.unit : undefined;
+  return {
+    value: { paise: toPaise(money[1] as string), per: unit ?? 'other' },
+    start: Math.min(per.index, money.index),
+    end: Math.max(perEnd, money.index + money[0].length),
+  };
+}
+
+const MONTHS = [
+  ['jan(?:uary)?', 'जनवरी'],
+  ['feb(?:ruary)?', 'फरवरी'],
+  ['mar(?:ch)?', 'मार्च'],
+  ['apr(?:il)?', 'अप्रैल'],
+  ['may', 'मई'],
+  ['june?', 'जून'],
+  ['july?', 'जुलाई'],
+  ['aug(?:ust)?', 'अगस्त'],
+  ['sept?(?:ember)?', 'सितंबर', 'सितम्बर'],
+  ['oct(?:ober)?', 'अक्टूबर', 'अक्तूबर'],
+  ['nov(?:ember)?', 'नवंबर', 'नवम्बर'],
+  ['dec(?:ember)?', 'दिसंबर', 'दिसम्बर'],
+].map(([english, ...words]) => `(?:${english}|${hindi(...words)})`);
+
+const NAMED_MONTH = pattern(
+  `(?<![a-z])(?:\\d{1,2}(?:st|nd|rd|th)?[\\s./-]*)?(${MONTHS.join('|')})(?![a-z])[\\s.,/'-]*(\\d{4}|\\d{2})(?!\\d)`,
+);
+const FULL_DATE = /(?<!\d)\d{1,2}[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/;
+const YEAR_FIRST = /(?<!\d)(20\d\d)[./-](\d{1,2})(?!\d)/;
+const MONTH_YEAR = /(?<!\d)(\d{1,2})\s*[./\s-]\s*(20\d\d|\d{2})(?!\d)/;
+
+/** Reads the month and year of a date such as "11/2026", "NOV 26", "21-06-2026" or "2026-06". */
+export function readDate(text: string): Read<{ month: number; year: number }> | undefined {
+  const date = (match: RegExpExecArray | null, month: number, year: string | undefined) => {
+    const fullYear = Number(year) < 100 ? 2000 + Number(year) : Number(year);
+    return read(match, { month, year: fullYear });
+  };
+  const named = NAMED_MONTH.exec(text);
+  const month = MONTHS.findIndex((name) => pattern(`^${name}$`).test(named?.[1] ?? '')) + 1;
+  const full = FULL_DATE.exec(text);
+  const yearFirst = YEAR_FIRST.exec(text);
+  const short = MONTH_YEAR.exec(text);
+  const isRealMonth = Number(short?.[1]) <= 12 || short?.[2]?.length === 4;
+  return [
+    date(named, month, named?.[2]),
+    date(full, Number(full?.[1]), full?.[2]),
+    date(yearFirst, Number(yearFirst?.[2]), yearFirst?.[1]),
+    isRealMonth ? date(short, Number(short?.[1]), short?.[2]) : undefined,
+  ]
+    .filter((item) => item !== undefined)
+    .sort((a, b) => a.start - b.start)[0];
+}
+
+const TAXES = pattern(
+  `incl(?:usive|uding|\\.)?\\s*(?:of)?\\s*(?:all)?\\s*tax(?:es)?|${hindi('सभी करों सहित')}`,
+);
+/** Whether the text says the price includes all taxes. */
+export const saysInclusiveOfTaxes = (text: string) => TAXES.test(text);
+
+/** Six digits, together or as 3 + 3. */
+export const PIN_CODE = /(?<!\d|\d[ -])[1-9]\d{2} ?\d{3}(?!\d|[ -]\d)/;
+export const EMAIL = /[^\s@,;:|()]+@[^\s@,;:|()]+\.[a-z]{2,}/i;
+const PHONE_AFTER_WORD =
+  /(?:phone|ph|tel(?:ephone)?|toll\s*free|call|mob(?:ile)?|cell|contact(?:\s*no)?|helpline|no|number)\b[^\d+\n@]{0,20}(\+?\d[\d\s()-]{6,}\d)/i;
+const PHONE = /(?<![\d-])(\+?\d[\d ()-]{6,}\d)(?!\d)/g;
+
+export function readPhone(text: string): Read<string> | undefined {
+  const labelled = PHONE_AFTER_WORD.exec(text);
+  const matches = [...(labelled ? [labelled] : []), ...text.matchAll(PHONE)];
+  for (const match of matches) {
+    const number = (match[1] as string).trim();
+    const digits = number.replace(/\D/g, '').length;
+    const start = match.index + match[0].lastIndexOf(number);
+    if (digits >= 8 && digits <= 13) return { value: number, start, end: start + number.length };
+  }
+  return undefined;
+}

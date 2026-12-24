@@ -1,0 +1,6 @@
+node_modules
+coverage
+.next
+docs
+package-lock.json
+tests/accuracy/labels.json

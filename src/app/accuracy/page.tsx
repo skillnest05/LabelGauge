@@ -1,0 +1,150 @@
+import type { Metadata } from 'next';
+import styles from '../../components/site/site.module.css';
+import {
+  CORRECT_LABELS_WITH_REVIEW,
+  FIRST_RUN,
+  LABELS,
+  MISTAKES,
+  NOW,
+  READING,
+  type Score,
+} from '../../site/accuracy';
+
+export const metadata: Metadata = {
+  title: 'How accurate is LabelGauge?',
+  description:
+    'Results from 40 test labels with 33 planted mistakes: what was caught, what was missed on the first run, and what the test cannot tell you.',
+  alternates: { canonical: '/accuracy' },
+};
+
+function Strip({ title, score }: { title: string; score: Score }) {
+  const outcomes = [
+    { tone: 'fail', words: 'marked Fail', count: score.failed },
+    { tone: 'review', words: 'marked Needs review', count: score.review },
+    { tone: 'missed', words: 'missed', count: score.missed },
+  ];
+  return (
+    <div className={styles.strip}>
+      <h3>{title}</h3>
+      <div className={styles.patches} aria-hidden="true">
+        {outcomes.flatMap(({ tone, words, count }) =>
+          Array.from({ length: count }, (_, i) => (
+            <span key={`${tone}${i}`} data-tone={tone} title={`One mistake ${words}`} />
+          )),
+        )}
+      </div>
+      <ul className={styles.key}>
+        {outcomes.map(({ tone, words, count }) => (
+          <li key={tone}>
+            <span data-tone={tone} aria-hidden="true" />
+            {count} {words}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <div className="wrap narrow stack page">
+      <h1>How often LabelGauge is right</h1>
+      <p className={styles.answer}>
+        We drew {LABELS.total} labels and planted {LABELS.planted} mistakes in them. The first run
+        caught {FIRST_RUN.failed + FIRST_RUN.review} and missed {FIRST_RUN.missed}. After fixes, it
+        catches all {NOW.failed + NOW.review}. These are test labels, not packs from shops.
+      </p>
+
+      <section className="stack section" aria-labelledby="mistakes">
+        <h2 id="mistakes">The {LABELS.planted} planted mistakes</h2>
+        <Strip title="First run" score={FIRST_RUN} />
+        <Strip title="Now" score={NOW} />
+        <p>
+          The fixes were made after seeing these results, so the first run is the fairer guide to a
+          label LabelGauge has never seen.
+        </p>
+      </section>
+
+      <section className="stack section" aria-labelledby="wrong">
+        <h2 id="wrong">Details that were right</h2>
+        <ul className={styles.bullets}>
+          <li>
+            The first run gave {FIRST_RUN.wrongFails} Fails to details that were right.{' '}
+            {FIRST_RUN.correctLabelsFailed} of the {LABELS.correct} correct labels got one. Now
+            there are {NOW.wrongFails === 0 ? 'none' : NOW.wrongFails}.
+          </li>
+          <li>
+            {CORRECT_LABELS_WITH_REVIEW === LABELS.correct
+              ? `All ${LABELS.correct}`
+              : CORRECT_LABELS_WITH_REVIEW}{' '}
+            correct labels still say Needs review somewhere. The usual reason is lowercase letters:
+            the rule sets a height for “any numeral and letter” and does not say if that includes
+            them.
+          </li>
+        </ul>
+      </section>
+
+      <section className="stack section" aria-labelledby="kinds">
+        <h2 id="kinds">Each kind of mistake, now</h2>
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Mistake</th>
+                <th scope="col" className={styles.number}>
+                  Fail
+                </th>
+                <th scope="col" className={styles.number}>
+                  Needs review
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {MISTAKES.map(({ rule, mistake, failed, review }) => (
+                <tr key={rule}>
+                  <td>{mistake}</td>
+                  <td className={styles.number}>{failed}</td>
+                  <td className={styles.number}>{review}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="stack section" aria-labelledby="how">
+        <h2 id="how">How the test works</h2>
+        <ul className={styles.bullets}>
+          <li>
+            There are {LABELS.correct} correct labels for different products, with different sizes
+            and wording. One is partly in Hindi. Each has three copies with something wrong.
+          </li>
+          <li>The mistakes were written down before the first run.</li>
+          <li>
+            Each PDF goes through the same reading, measuring and rules as your artwork. Nobody
+            corrects a detail that was read wrongly.
+          </li>
+          <li>
+            If a detail is not on the pack, the test says so, as you would. If it is printed but was
+            not found, it stays unconfirmed.
+          </li>
+        </ul>
+      </section>
+
+      <section className="stack section" aria-labelledby="limits">
+        <h2 id="limits">What it cannot tell you</h2>
+        <ul className={styles.bullets}>
+          <li>
+            The labels and the code have the same author, so real packs will be harder to read.
+          </li>
+          <li>All the text was real text. Text turned into shapes has to be typed in by hand.</li>
+          <li>
+            In an earlier test of reading alone, the first run read {READING.right} of{' '}
+            {READING.details} details exactly right on {READING.labels} other labels. That is why
+            you confirm every detail before the check.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}

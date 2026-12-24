@@ -1,0 +1,196 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  answersFrom,
+  emptyPack,
+  factsFrom,
+  fieldsToAsk,
+  type Details,
+  type PackAnswers,
+  type Problems,
+} from '../../checker/draft';
+import { checkLabel } from '../../core/rules';
+import type { CheckResult, FieldName, LabelFacts } from '../../core/rules';
+import type { LoadedLabel } from '../../pdf/load';
+import type { Box } from '../../pdf/artwork';
+import { ArtworkView, type Highlight } from './artwork-view';
+import styles from './checker.module.css';
+import { DetailsStep } from './details-step';
+import { PackStep } from './pack-step';
+import { ResultStep } from './result-step';
+import { UploadStep } from './upload-step';
+import { FIELD_LABELS } from './wording';
+
+const STEPS = ['Artwork', 'Pack', 'Details', 'Result'] as const;
+
+/** Today on this computer, as YYYY-MM-DD. */
+function today(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function Checker() {
+  const [step, setStep] = useState(0);
+  const [label, setLabel] = useState<LoadedLabel>();
+  const [fileName, setFileName] = useState('');
+  const [pack, setPack] = useState<PackAnswers>(() => emptyPack(''));
+  const [details, setDetails] = useState<Details>();
+  const [problems, setProblems] = useState<Problems>({});
+  const [outcome, setOutcome] = useState<{ facts: LabelFacts; result: CheckResult }>();
+  const [pageNumber, setPageNumber] = useState(1);
+  const [active, setActive] = useState<Highlight>();
+  const [markedArea, setMarkedArea] = useState<Box>();
+  const top = useRef<HTMLDivElement>(null);
+
+  // Frees the memory that the PDF uses.
+  useEffect(() => () => void label?.artwork.close(), [label]);
+
+  const goTo = (next: number) => {
+    setStep(next);
+    setActive(undefined);
+    setMarkedArea(undefined);
+    requestAnimationFrame(() => {
+      top.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+      top.current?.scrollIntoView({ block: 'start' });
+    });
+  };
+  const show = (highlight: Highlight | undefined) => {
+    setActive(highlight);
+    if (highlight) setPageNumber(highlight.page);
+  };
+
+  const start = (loaded: LoadedLabel, name: string) => {
+    const size = loaded.pages[0];
+    const inMm = (value = 0) => String(Math.round(value * 10) / 10);
+    setLabel(loaded);
+    setFileName(name);
+    setPack({
+      ...emptyPack(today()),
+      widthMm: inMm(size?.widthMm),
+      heightMm: inMm(size?.heightMm),
+    });
+    setDetails(answersFrom(loaded.reading.suggestions));
+    setProblems({});
+    setOutcome(undefined);
+    setPageNumber(1);
+    goTo(1);
+  };
+  const startAgain = () => {
+    setLabel(undefined);
+    setDetails(undefined);
+    goTo(0);
+  };
+
+  const check = () => {
+    if (!details || !label) return;
+    const { facts, problems: found } = factsFrom(pack, details, label.reading.otherText);
+    setProblems(found);
+    if (!facts) {
+      requestAnimationFrame(() =>
+        top.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
+    setOutcome({ facts, result: checkLabel(facts, pack.packedOn) });
+    goTo(3);
+  };
+
+  const highlights = useMemo((): Highlight[] => {
+    if (!details || step < 2) return [];
+    const worst = (field: FieldName) => {
+      if (step !== 3 || outcome?.result.status !== 'checked') return 'neutral';
+      const verdicts = outcome.result.findings
+        .filter((finding) => finding.field === field)
+        .map((finding) => finding.verdict);
+      if (verdicts.includes('fail')) return 'fail';
+      return verdicts.includes('review') ? 'review' : 'pass';
+    };
+    return fieldsToAsk(pack).flatMap((field) => {
+      const { mark, answer } = details[field];
+      if (!mark || answer === 'missing') return [];
+      const { page, box } = mark.evidence;
+      return [{ page, box, label: FIELD_LABELS[field], tone: worst(field) } as const];
+    });
+  }, [details, outcome, pack, step]);
+
+  const page = label?.pages[pageNumber - 1];
+  return (
+    <div className={`wrap ${styles.checker}`} ref={top}>
+      <nav aria-label="Progress" className="no-print">
+        <ol className={styles.steps}>
+          {STEPS.map((name, index) => (
+            <li key={name} aria-current={index === step ? 'step' : undefined}>
+              {index < step ? (
+                <button type="button" onClick={() => (index === 0 ? startAgain() : goTo(index))}>
+                  {index + 1}. {name}
+                </button>
+              ) : (
+                <span>
+                  {index + 1}. {name}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {!label || !page || !details || step === 0 ? (
+        <UploadStep onLoaded={start} />
+      ) : (
+        <div className={styles.split}>
+          <div className={styles.artwork}>
+            <ArtworkView
+              page={page}
+              pageNumber={pageNumber}
+              pageCount={label.pages.length}
+              onPage={setPageNumber}
+              highlights={highlights}
+              active={active}
+              {...(step < 3 && { onMark: setMarkedArea, marked: markedArea })}
+            />
+          </div>
+          <div>
+            {step === 1 && (
+              <PackStep
+                pack={pack}
+                onChange={(changes) => setPack((old) => ({ ...old, ...changes }))}
+                page={page}
+                pageNumber={pageNumber}
+                marked={markedArea}
+                onDone={() => goTo(2)}
+              />
+            )}
+            {step === 2 && (
+              <DetailsStep
+                label={label}
+                pack={pack}
+                details={details}
+                problems={problems}
+                onChange={(field, changes) =>
+                  setDetails((old) => old && { ...old, [field]: { ...old[field], ...changes } })
+                }
+                onShow={show}
+                marked={markedArea && { page: pageNumber, box: markedArea }}
+                onBack={() => goTo(1)}
+                onCheck={check}
+              />
+            )}
+            {step === 3 && outcome && (
+              <ResultStep
+                {...outcome}
+                fileName={fileName}
+                label={label}
+                active={active}
+                onShow={show}
+                onEdit={() => goTo(2)}
+                onStartAgain={startAgain}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

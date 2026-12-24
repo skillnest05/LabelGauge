@@ -1,0 +1,56 @@
+import type { RuleId } from '../core/rules';
+
+/** What happened to the planted mistakes, and to details that were right. */
+export interface Score {
+  failed: number;
+  review: number;
+  missed: number;
+  /** Fails given to details that were right. */
+  wrongFails: number;
+  /** Correct labels that got at least one Fail. */
+  correctLabelsFailed: number;
+}
+
+export const LABELS = { total: 40, correct: 10, planted: 33 };
+
+/** The first run on 24 December 2026, before anything was changed. Never edit these numbers. */
+export const FIRST_RUN: Score = {
+  failed: 28,
+  review: 3,
+  missed: 2,
+  wrongFails: 6,
+  correctLabelsFailed: 1,
+};
+
+/** The same labels with the code as it is now. A test keeps these numbers true. */
+export const NOW: Score = {
+  failed: 29,
+  review: 4,
+  missed: 0,
+  wrongFails: 0,
+  correctLabelsFailed: 0,
+};
+
+/** Correct labels that still ask the user to look at something. */
+export const CORRECT_LABELS_WITH_REVIEW = 10;
+
+/** The planted mistakes and what the check says about them now. */
+export const MISTAKES: { rule: RuleId; mistake: string; failed: number; review: number }[] = [
+  { rule: 'LG-01', mistake: 'Company or PIN code left out', failed: 4, review: 0 },
+  { rule: 'LG-02', mistake: 'No country of origin on an import', failed: 1, review: 0 },
+  { rule: 'LG-05', mistake: 'Wrong unit, such as 2500 g for 2.5 kg', failed: 3, review: 0 },
+  { rule: 'LG-06', mistake: '“1 dozen” as the quantity', failed: 1, review: 0 },
+  { rule: 'LG-07', mistake: '“When packed” or “approx.”', failed: 1, review: 1 },
+  { rule: 'LG-08', mistake: 'Date missing or in the future', failed: 2, review: 0 },
+  { rule: 'LG-09', mistake: 'No “inclusive of all taxes”', failed: 3, review: 0 },
+  { rule: 'LG-10', mistake: 'Unit price wrong or missing', failed: 5, review: 0 },
+  { rule: 'LG-11', mistake: 'Phone or email left out', failed: 2, review: 1 },
+  { rule: 'LG-12', mistake: 'Letters too small', failed: 4, review: 0 },
+  { rule: 'LG-13', mistake: 'Letters too narrow', failed: 1, review: 0 },
+  { rule: 'LG-14', mistake: 'Text too close to the quantity', failed: 1, review: 1 },
+  { rule: 'LG-15', mistake: 'Pale MRP on white', failed: 0, review: 1 },
+  { rule: 'LG-17', mistake: 'No dot on a cosmetic', failed: 1, review: 0 },
+];
+
+/** An earlier test of the reading step alone, on 20 other labels. Its first run. */
+export const READING = { labels: 20, details: 137, right: 131 };
