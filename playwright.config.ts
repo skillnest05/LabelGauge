@@ -10,6 +10,8 @@ export default defineConfig({
   // Nothing on a page takes this long, so a missing button fails quickly.
   expect: { timeout: 7_000 },
   forbidOnly: !!process.env.CI,
+  // On GitHub, the reason for a failure is also shown on the page of the run.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',

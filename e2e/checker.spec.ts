@@ -155,10 +155,10 @@ test('works with the keyboard alone', async ({ page, isMobile }) => {
   await expect(heading(page)).toBeFocused();
 });
 
-test('never sends the artwork anywhere', async ({ page }) => {
+test('never sends the artwork anywhere', async ({ page, baseURL }) => {
   const sent: string[] = [];
   page.on('request', (request) => {
-    const isOurs = new URL(request.url()).host === 'localhost:3217';
+    const isOurs = new URL(request.url()).origin === baseURL;
     const hasBody = request.method() !== 'GET' || request.postDataBuffer() !== null;
     const isInside = /^(blob|data):/.test(request.url());
     if (!isInside && (!isOurs || hasBody)) sent.push(`${request.method()} ${request.url()}`);
