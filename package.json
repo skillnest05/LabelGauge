@@ -54,7 +54,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^5.0.1",
     "fontkit": "^3.1.1",
-    "demo": "node scripts/record-demo.mjs",
     "lighthouse": "^13.9.1",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.66.1",
