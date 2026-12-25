@@ -256,8 +256,16 @@ const HAS_RUPEES = /₹|(?<!\p{L})(?:rs|inr|rupees?)(?!\p{L})/iu;
 
 /** Whether something is missing that would fail the label. It may only have been hard to read. */
 function hasGap(field: string, value: object): boolean {
-  const { name, address, phone, email, saysInclusiveOfAllTaxes } = value as Record<string, unknown>;
+  const { name, address, phone, email, saysInclusiveOfAllTaxes, unitShown, per } = value as Record<
+    string,
+    unknown
+  >;
   switch (field) {
+    case 'netQuantity':
+      // The reader sometimes misses the last letter of "250 g".
+      return unitShown === 'other';
+    case 'unitPrice':
+      return per === 'other';
     case 'mrp':
       return saysInclusiveOfAllTaxes === false;
     case 'consumerCare':

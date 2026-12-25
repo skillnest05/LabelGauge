@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import font from '@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff?url';
+import { beforeAll, expect, it } from 'vitest';
 import { answersFrom } from '../../src/checker/draft';
 import { PhotoError, readPhotos } from '../../src/photo/read-photos';
 import { PHOTOS } from '../../src/site/accuracy';
@@ -11,6 +12,11 @@ const LONG = 90_000;
 /** Reading many photos is slow, so `npm run test:photos` has its own job on GitHub. */
 const whenAll = it.runIf(import.meta.env.MODE === 'photos');
 
+// Every computer has other fonts, and how sure the reader is depends on the font.
+beforeAll(async () => {
+  document.fonts.add(await new FontFace('Test', `url(${font})`).load());
+});
+
 async function drawing(paint?: (context: CanvasRenderingContext2D) => void): Promise<Blob> {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [900, 700];
@@ -18,7 +24,7 @@ async function drawing(paint?: (context: CanvasRenderingContext2D) => void): Pro
   context.fillStyle = '#fff';
   context.fillRect(0, 0, 900, 700);
   context.fillStyle = '#000';
-  context.font = '40px Arial';
+  context.font = '40px Test';
   paint?.(context);
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob as Blob)));
 }
@@ -85,6 +91,20 @@ it('asks about a price without a rupee sign', { timeout: LONG }, async () => {
   const { mrp, netQuantity } = answersFrom(reading.suggestions);
   expect(mrp).toMatchObject({ answer: 'unknown', values: { rupees: '260.00' } });
   expect(netQuantity.answer).toBe('present');
+  close();
+});
+
+it('asks about a missing unit, which may only be hard to read', { timeout: LONG }, async () => {
+  const photo = await drawing((context) => {
+    context.fillText('Net Quantity: 250', 60, 200);
+    context.fillText('Unit Sale Price: Rs. 0.36 per', 60, 400);
+    context.fillText('MRP Rs. 90.00 (incl. of all taxes)', 60, 300);
+  });
+  const { reading, close } = await readPhotos([photo]);
+  const { mrp, netQuantity, unitPrice } = answersFrom(reading.suggestions);
+  expect(netQuantity).toMatchObject({ answer: 'unknown', values: { amount: '250' } });
+  expect(unitPrice.answer).toBe('unknown');
+  expect(mrp.answer).toBe('present');
   close();
 });
 

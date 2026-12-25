@@ -96,7 +96,7 @@ The panel is set in Lato, whose letters are wide enough for rule 7(3). It covers
 2. The photo is turned and straightened, and shadows are removed by comparing each dot with its surroundings.
 3. Tesseract reads it three times: as one column, as scattered text, and for light letters on a dark colour. The three are put together.
 4. The same finder as for PDFs picks out the details.
-5. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label.
+5. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label, such as the unit after a quantity or unit price.
 
 The user sees each detail next to its part of the photo. Letter height, width, spacing and contrast are always Needs review.
 
