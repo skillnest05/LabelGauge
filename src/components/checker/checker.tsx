@@ -6,6 +6,7 @@ import {
   emptyPack,
   factsFrom,
   fieldsToAsk,
+  packedOnFrom,
   type Details,
   type PackAnswers,
   type Problems,
@@ -22,7 +23,7 @@ import { ResultStep } from './result-step';
 import { UploadStep } from './upload-step';
 import { FIELD_LABELS } from './wording';
 
-const STEPS = ['Artwork', 'Pack', 'Details', 'Result'] as const;
+const STEPS = ['Label', 'Pack', 'Details', 'Result'] as const;
 
 /** Today on this computer, as YYYY-MM-DD. */
 function today(): string {
@@ -44,8 +45,7 @@ export function Checker() {
   const [markedArea, setMarkedArea] = useState<Box>();
   const top = useRef<HTMLDivElement>(null);
 
-  // Frees the memory that the PDF uses.
-  useEffect(() => () => void label?.artwork.close(), [label]);
+  useEffect(() => () => label?.close(), [label]);
 
   const goTo = (next: number) => {
     setStep(next);
@@ -64,14 +64,16 @@ export function Checker() {
   const start = (loaded: LoadedLabel, name: string) => {
     const size = loaded.pages[0];
     const inMm = (value = 0) => String(Math.round(value * 10) / 10);
+    const found = answersFrom(loaded.reading.suggestions);
     setLabel(loaded);
     setFileName(name);
     setPack({
       ...emptyPack(today()),
-      widthMm: inMm(size?.widthMm),
-      heightMm: inMm(size?.heightMm),
+      ...(size?.isPhoto
+        ? packedOnFrom(found)
+        : { widthMm: inMm(size?.widthMm), heightMm: inMm(size?.heightMm) }),
     });
-    setDetails(answersFrom(loaded.reading.suggestions));
+    setDetails(found);
     setProblems({});
     setOutcome(undefined);
     setPageNumber(1);
@@ -148,7 +150,7 @@ export function Checker() {
               onPage={setPageNumber}
               highlights={highlights}
               active={active}
-              {...(step < 3 && { onMark: setMarkedArea, marked: markedArea })}
+              {...(step < 3 && !page.isPhoto && { onMark: setMarkedArea, marked: markedArea })}
             />
           </div>
           <div>

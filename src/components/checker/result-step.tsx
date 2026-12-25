@@ -34,6 +34,9 @@ export function ResultStep({
   onStartAgain: () => void;
 }) {
   const { commonName } = facts.fields;
+  const page = label.pages[0];
+  // The width of a photo says nothing about the pack.
+  const artworkWidthMm = page && !page.isPhoto ? page.widthMm : 0;
   const productName = commonName.state === 'present' ? commonName.value.text : '';
   return (
     <div className={`stack ${styles.form}`}>
@@ -51,7 +54,7 @@ export function ResultStep({
         <PanelSection
           facts={facts}
           packedOn={result.packedOn}
-          suggestedWidthMm={Math.min(Math.max(label.pages[0]?.widthMm ?? 0, 60), 120)}
+          suggestedWidthMm={Math.min(Math.max(artworkWidthMm, 60), 120)}
           onEdit={onEdit}
         />
       )}

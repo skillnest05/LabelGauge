@@ -109,7 +109,7 @@ export async function measureDetail(
   const { letters, box } = page.measure(parts);
   if (!box) return undefined;
   const result: Measured = { letters, evidence: { page: number, box } };
-  if (field !== 'mrp' && field !== 'netQuantity') return result;
+  if (page.isPhoto || (field !== 'mrp' && field !== 'netQuantity')) return result;
 
   const contrastRatio = await page.measureContrast(parts);
   if (contrastRatio !== undefined) result.contrastRatio = contrastRatio;

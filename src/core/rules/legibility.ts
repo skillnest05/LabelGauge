@@ -52,7 +52,12 @@ const WHY_UNMEASURABLE: Record<UnmeasurableReason, string> = {
     'it uses an older Hindi font. Turn the text into shapes or use a Unicode font',
   'unknown-letters': 'the PDF does not say which letters are used',
   'no-letters': 'it has no letters or digits',
+  photo: 'a photo does not show real sizes',
 };
+
+/** Said once, because the same is true of every detail in a photo. */
+const PHOTO_NOTE =
+  'A photo does not show real sizes. Measure the letters on the pack, or check the artwork PDF.';
 
 type MeasuredLetters = Extract<Letters, { state: 'measured' }>;
 
@@ -63,6 +68,17 @@ function checkLetters(
 ): Outcome[] {
   const { category } = facts.product;
   const anotherLawApplies = category === 'food' || category === 'cosmetic';
+
+  const required = requiredFields(facts).map((name) => facts.fields[name]);
+  const lettersShown = required.flatMap((field) =>
+    field.state === 'present' && field.letters ? [field.letters] : [],
+  );
+  const isPhoto = lettersShown.some(
+    (letters) => letters.state === 'unmeasurable' && letters.reason === 'photo',
+  );
+  if (isPhoto && lettersShown.every((letters) => letters.state === 'unmeasurable')) {
+    return [{ verdict: 'review', message: PHOTO_NOTE }];
+  }
 
   const outcomes = requiredFields(facts).flatMap((name) => {
     const field = facts.fields[name];

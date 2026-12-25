@@ -34,7 +34,9 @@ export function PackStep({
     other: [pack.surfaceCm2],
   }[pack.shape];
   const isReady =
-    isRealSize === 'yes' && sizes.every((size) => Number(size) > 0) && pack.packedOn !== '';
+    (page.isPhoto || isRealSize === 'yes') &&
+    sizes.every((size) => Number(size) > 0) &&
+    pack.packedOn !== '';
 
   return (
     <form
@@ -48,33 +50,37 @@ export function PackStep({
     >
       <h1 tabIndex={-1}>Tell us about the pack</h1>
 
-      <section className={`stack ${styles.group}`}>
-        <Choices
-          legend={`Page ${pageNumber} of the file is ${mm(page.widthMm)} × ${mm(page.heightMm)} mm. Is that its real printed size?`}
-          value={isRealSize}
-          options={[
-            ['yes', 'Yes'],
-            ['no', 'No'],
-          ]}
-          onChange={setIsRealSize}
-        />
-        {isRealSize === 'no' && (
-          <p role="alert" className={styles.alert}>
-            Letter sizes would come out wrong. Export the artwork at 100% size and add it again.
-          </p>
-        )}
-        {showProblems && isRealSize === '' && (
-          <p className="problem" role="alert">
-            Answer this first, because every measurement depends on it.
-          </p>
-        )}
-      </section>
+      {!page.isPhoto && (
+        <section className={`stack ${styles.group}`}>
+          <Choices
+            legend={`Page ${pageNumber} of the file is ${mm(page.widthMm)} × ${mm(page.heightMm)} mm. Is that its real printed size?`}
+            value={isRealSize}
+            options={[
+              ['yes', 'Yes'],
+              ['no', 'No'],
+            ]}
+            onChange={setIsRealSize}
+          />
+          {isRealSize === 'no' && (
+            <p role="alert" className={styles.alert}>
+              Letter sizes would come out wrong. Export the artwork at 100% size and add it again.
+            </p>
+          )}
+          {showProblems && isRealSize === '' && (
+            <p className="problem" role="alert">
+              Answer this first, because every measurement depends on it.
+            </p>
+          )}
+        </section>
+      )}
 
       <section className={`stack ${styles.group}`}>
         <h2>Main panel</h2>
         <p>
           The side a buyer sees first. Its size sets how large the letters must be.
-          {pack.shape === 'box' && ' You can also drag across it on the artwork.'}
+          {page.isPhoto
+            ? ' Measure it on the pack with a ruler.'
+            : pack.shape === 'box' && ' You can also drag across it on the artwork.'}
         </p>
         <Choices
           legend="Pack shape"
@@ -179,7 +185,11 @@ export function PackStep({
           type="date"
           min="2024-01-01"
           value={pack.packedOn}
-          hint="The rules in force on this date are used."
+          hint={
+            page.isPhoto
+              ? 'The month printed on the pack, if we could read it. The rules in force on this date are used.'
+              : 'The rules in force on this date are used.'
+          }
           problem={showProblems && !pack.packedOn ? 'Choose the packing date.' : undefined}
           onChange={(packedOn) => onChange({ packedOn })}
         />

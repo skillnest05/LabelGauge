@@ -4,7 +4,7 @@ import styles from '../../components/site/site.module.css';
 export const metadata: Metadata = {
   title: 'Privacy',
   description:
-    'Your artwork never leaves your browser. What LabelGauge keeps if you make an account and save a check, and how to delete all of it.',
+    'Your artwork and photos never leave your browser. What LabelGauge keeps if you make an account and save a check, and how to delete all of it.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -13,8 +13,8 @@ export default function Page() {
     <div className="wrap narrow stack page">
       <h1>What we keep</h1>
       <p className={styles.answer}>
-        Checking a label sends us nothing about it. The artwork is opened and measured in your
-        browser and is never uploaded.
+        Checking a label sends us nothing about it. Artwork and photos are read in your browser and
+        are never uploaded.
       </p>
       <section className="stack section">
         <h2>If you save a check</h2>

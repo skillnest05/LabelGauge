@@ -133,7 +133,7 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 ## 7. Out of scope for V1
 | Deferred | Why |
 |---|---|
-| Phone photos of packs | Needs a size reference in the photo; planned for V2 |
+| Letter sizes from photos | Needs a size reference in the photo. Reading the details from photos was added after V1 |
 | Food-safety (FSSAI) label rules | A separate, larger rule set |
 | Medicines, medical devices, alcohol, loose garments, wholesale packs | Different rules |
 | Saving artwork files | Privacy and cost; V1 saves results only |

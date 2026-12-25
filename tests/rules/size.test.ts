@@ -114,6 +114,22 @@ describe('LG-12 letter height', () => {
     );
   });
 
+  it('says once that a photo does not show sizes, not for every detail', () => {
+    const letters = { state: 'unmeasurable', reason: 'photo' } as const;
+    const facts = goodLabel();
+    for (const field of Object.values(facts.fields)) {
+      if (field.state === 'present') field.letters = letters;
+    }
+    for (const rule of ['LG-12', 'LG-13'] as const) {
+      expect(findingsFor(facts, rule)).toMatchObject([
+        { verdict: 'review', message: expect.stringContaining('photo does not show real sizes') },
+      ]);
+    }
+    // A detail that was measured in another way is still checked.
+    facts.fields.mrp = present(mrp, measured({ digitsMm: 1 }));
+    expect(findingsFor(facts, 'LG-12').some(({ verdict }) => verdict === 'fail')).toBe(true);
+  });
+
   it('gives the measured size of a detail that passes too', () => {
     const passed = findingsFor(goodLabel(), 'LG-12').find(({ field }) => field === 'mrp');
     expect(passed).toMatchObject({ expected: 'at least 2.5 mm', actual: '2.7 mm' });

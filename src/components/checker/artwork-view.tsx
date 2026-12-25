@@ -88,14 +88,22 @@ export function ArtworkView({
               aria-pressed={i + 1 === pageNumber}
               onClick={() => onPage?.(i + 1)}
             >
-              Page {i + 1}
+              {page.isPhoto ? 'Photo' : 'Page'} {i + 1}
             </button>
           ))}
         </div>
       )}
-      <div className={styles.proof} style={{ '--ratio': widthMm / heightMm } as CSSProperties}>
-        <Ruler lengthMm={widthMm} side="top" pixels={width} />
-        <Ruler lengthMm={heightMm} side="left" pixels={(width * heightMm) / widthMm} />
+      <div
+        className={styles.proof}
+        data-photo={page.isPhoto}
+        style={{ '--ratio': widthMm / heightMm } as CSSProperties}
+      >
+        {!page.isPhoto && (
+          <>
+            <Ruler lengthMm={widthMm} side="top" pixels={width} />
+            <Ruler lengthMm={heightMm} side="left" pixels={(width * heightMm) / widthMm} />
+          </>
+        )}
         <div
           ref={sheet}
           className={styles.sheet}
@@ -117,7 +125,13 @@ export function ArtworkView({
             page={page}
             area={[0, 0, widthMm, heightMm]}
             width={width}
-            label={pageCount > 1 ? `Page ${pageNumber} of ${name}` : name}
+            label={
+              page.isPhoto
+                ? `Photo ${pageNumber} of the pack`
+                : pageCount > 1
+                  ? `Page ${pageNumber} of ${name}`
+                  : name
+            }
           />
           {highlights
             .filter((highlight) => highlight.page === pageNumber)
@@ -142,8 +156,9 @@ export function ArtworkView({
         </div>
       </div>
       <p className={styles.sizeNote}>
-        {Math.round(widthMm * 10) / 10} × {Math.round(heightMm * 10) / 10} mm. The rulers show real
-        millimetres.
+        {page.isPhoto
+          ? 'A photo does not show real sizes, so letter sizes are not checked.'
+          : `${Math.round(widthMm * 10) / 10} × ${Math.round(heightMm * 10) / 10} mm. The rulers show real millimetres.`}
       </p>
     </div>
   );
@@ -181,6 +196,43 @@ export function PageDrawing({
   }, [page, width, x, y, w, h]);
 
   return <canvas ref={canvas} role="img" aria-label={label} className={styles.canvas} />;
+}
+
+/** The words next to a detail help to compare it, such as "incl. of all taxes" after a price. */
+function wholeLines(page: ArtworkPage, [x, y, w, h]: Box): Box {
+  const near = page.lines
+    .map((line) => line.box)
+    .filter(([left, top, width, height]) => {
+      const middle = top + height / 2;
+      return middle > y && middle < y + h && left < x + w && left + width > x;
+    });
+  const left = Math.min(x, ...near.map((line) => line[0]));
+  const right = Math.max(x + w, ...near.map((line) => line[0] + line[2]));
+  return [left, y, right - left, h];
+}
+
+/** The part of a photo that a detail was read from, so the two can be compared at a glance. */
+export function PhotoStrip({ page, box, name }: { page: ArtworkPage; box: Box; name: string }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => setWidth(frame.current?.clientWidth ?? 0), []);
+
+  const [x, y, w, h] = wholeLines(page, box);
+  const edge = 1.5;
+  const left = Math.max(0, x - edge);
+  const top = Math.max(0, y - edge);
+  const area: Box = [
+    left,
+    top,
+    // A short detail is not enlarged until it is a blur.
+    Math.min(page.widthMm - left, Math.max(w + 2 * edge, 60)),
+    Math.min(page.heightMm - top, h + 2 * edge),
+  ];
+  return (
+    <div ref={frame} className={styles.strip} style={{ aspectRatio: `${area[2]} / ${area[3]}` }}>
+      <PageDrawing page={page} area={area} width={width} label={`${name} in your photo`} />
+    </div>
+  );
 }
 
 function Ruler({

@@ -134,6 +134,13 @@ export function answersFrom(suggestions: MeasuredSuggestions): Details {
   ) as Details;
 }
 
+/** A pack in the hand was packed in the month printed on it. The user can still change it. */
+export function packedOnFrom({ madeOn }: Details): Partial<PackAnswers> {
+  const { month = '', year = '' } = madeOn.values;
+  if (madeOn.answer !== 'present') return {};
+  return { packedOn: `${year}-${month.padStart(2, '0')}-01` };
+}
+
 /** The details that matter for this pack, in the order they are asked. */
 export function fieldsToAsk(pack: PackAnswers): FieldName[] {
   const parties: FieldName[] = pack.imported

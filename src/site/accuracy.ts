@@ -54,3 +54,6 @@ export const MISTAKES: { rule: RuleId; mistake: string; failed: number; review: 
 
 /** An earlier test of the reading step alone, on 20 other labels. Its first run. */
 export const READING = { labels: 20, details: 137, right: 131 };
+
+/** First run of reading photos, on labels that the photo reader was not adjusted on. */
+export const PHOTOS = { labels: 20, boxes: 282, right: 249, wrongWithoutWarning: 0 };

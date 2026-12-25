@@ -10,8 +10,8 @@ A pack sold in India must show details such as the MRP, unit price and net quant
 
 ## What it does
 
-1. Reads the label PDF in your browser. The artwork is never uploaded.
-2. Finds the details and asks you to confirm them.
+1. Reads the label PDF, or photos of a pack, in your browser. Nothing is uploaded.
+2. Fills in the details and asks you to confirm them.
 3. Measures the letters in millimetres and runs 17 checks. Each result shows its rule number and its place on the artwork.
 4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
 5. Saves a check and shares a report link, if you make an account.
@@ -21,13 +21,14 @@ It also has a unit price calculator, a label text size tool and eight plain guid
 ## How it works
 
 - **Letter outlines, not font sizes.** Two fonts at the same point size can differ in height, so it measures the outline of each letter in the PDF. Sizes are within 0.03 mm on every test PDF.
-- **Fixed rules, no AI.** The same label always gets the same answer.
+- **Fixed rules, no AI verdicts.** The same details always get the same answer.
+- **Photos are read on your device.** The open-source reader Tesseract finds the text. Anything it is unsure about is marked for you to check.
 - **Rules by date.** A pack is judged by the rules in force on its packing date.
 - **Never a hopeful pass.** Anything uncertain is Needs review.
 
 The rules are plain TypeScript with no browser, clock or network in them. The checker, the server, the calculators and the guides all use the same code. See [the architecture](docs/ARCHITECTURE.md).
 
-**Built with** TypeScript, Next.js, React, pdf.js, MongoDB, Better Auth, Vitest and Playwright.
+**Built with** TypeScript, Next.js, React, pdf.js, Tesseract.js, MongoDB, Better Auth, Vitest and Playwright.
 
 ## How accurate it is
 
@@ -41,6 +42,8 @@ Tested on 40 made-up labels with 33 planted mistakes, from PDF to verdict:
 | Wrong Fails          | 6         | 0           |
 
 The first run is the fairer figure, because the fixes came after seeing it. The labels have the same author as the code, and no real pack artwork has been tested. The numbers are also on the `/accuracy` page, and a test fails if they stop being true.
+
+Photos were tested on tilted, shaded, made-up photos of 20 labels that the reader was not adjusted on. The first run filled in 249 of 282 boxes correctly. The other 33 were empty or marked as not sure, and none was wrong without a warning.
 
 ## Run it
 
@@ -61,12 +64,15 @@ These need Google Chrome.
 | ---------------------------------------- | ---------------------------------------------------- |
 | `npm run lint` and `npm run typecheck`   | Code style and types                                 |
 | `npm run test:coverage`                  | Rules, measuring, server and accuracy                |
+| `npm run test:photos`                    | Reading photos of all 20 labels                      |
 | `npm run build`, then `npm run test:e2e` | The finished site, with accessibility and privacy    |
 | `npm run lighthouse`                     | Speed, accessibility and search scores of 95 or more |
 
 ## Limits
 
 - It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol, wholesale packs or best-before dates.
+- A photo does not show real sizes, so letter sizes, spacing and contrast are not checked from photos.
+- Photos are read in English only. Shiny, curved or blurred packs will be harder to read than the test photos.
 - Text turned into shapes has to be marked and typed in by hand.
 - Email addresses are not verified, and a forgotten password cannot be reset yet.
 - It is a checking aid, not legal advice.

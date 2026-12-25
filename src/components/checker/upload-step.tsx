@@ -3,6 +3,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import type { LoadedLabel } from '../../pdf/load';
 import styles from './checker.module.css';
+import { PhotoPicker } from './photo-picker';
 import { ARTWORK_PROBLEMS } from './wording';
 
 export function UploadStep({
@@ -13,6 +14,8 @@ export function UploadStep({
   const [status, setStatus] = useState<'ready' | 'reading'>('ready');
   const [problem, setProblem] = useState('');
   const [isOver, setIsOver] = useState(false);
+  const [isReadingPhotos, setIsReadingPhotos] = useState(false);
+  const isBusy = status === 'reading' || isReadingPhotos;
   const input = useRef<HTMLInputElement>(null);
 
   const read = async (getData: () => Promise<ArrayBuffer>, name: string, size = 0) => {
@@ -34,13 +37,13 @@ export function UploadStep({
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setIsOver(false);
-    if (status === 'ready') readFile(event.dataTransfer.files[0]);
+    if (!isBusy) readFile(event.dataTransfer.files[0]);
   };
 
   return (
     <div className={styles.upload}>
       <div className="stack">
-        <h1 tabIndex={-1}>Add your pack artwork</h1>
+        <h1 tabIndex={-1}>Add your label</h1>
         <div
           className={styles.drop}
           data-over={isOver}
@@ -71,7 +74,7 @@ export function UploadStep({
             <button
               type="button"
               className="button primary"
-              disabled={status === 'reading'}
+              disabled={isBusy}
               onClick={() => input.current?.click()}
             >
               Choose a PDF
@@ -79,7 +82,7 @@ export function UploadStep({
             <button
               type="button"
               className="button"
-              disabled={status === 'reading'}
+              disabled={isBusy}
               onClick={() =>
                 void read(
                   async () => (await fetch('/sample-label.pdf')).arrayBuffer(),
@@ -100,8 +103,13 @@ export function UploadStep({
             {problem}
           </p>
         )}
+        <PhotoPicker
+          isDisabled={status === 'reading'}
+          onBusy={setIsReadingPhotos}
+          onLoaded={onLoaded}
+        />
         <p className="label">
-          Your artwork is read and measured in this browser. It is never uploaded.
+          Artwork and photos are read in this browser. They are never uploaded.
         </p>
       </div>
       <aside className={`stack ${styles.scope}`}>
@@ -116,7 +124,7 @@ export function UploadStep({
           <li>Medicines, medical devices and alcohol</li>
           <li>Wholesale packs and loose garments</li>
           <li>Best-before dates and stickers</li>
-          <li>Photos of packs</li>
+          <li>Letter sizes, spacing and contrast in photos</li>
         </ul>
       </aside>
     </div>

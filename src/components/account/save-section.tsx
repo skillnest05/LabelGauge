@@ -56,7 +56,7 @@ export function SaveSection({
         <>
           <p>
             We keep the details you confirmed, the other text on the label and the result. The
-            artwork is not sent.
+            artwork or photos are not sent.
           </p>
           <TextField
             label="Name for this check"

@@ -14,7 +14,7 @@ import {
 import type { FieldName, Letters } from '../../core/rules/types';
 import type { Box } from '../../pdf/artwork';
 import type { LoadedLabel } from '../../pdf/load';
-import type { Highlight } from './artwork-view';
+import { PhotoStrip, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { Choices, SelectField, TextField } from './form-parts';
 import { FIELD_HINTS, FIELD_LABELS, UNIT_OPTIONS } from './wording';
@@ -48,6 +48,7 @@ export function DetailsStep({
   const fields = fieldsToAsk(pack);
   const open = fields.filter((field) => details[field].answer === 'unknown');
   const hasText = label.reading.lines.length > 0;
+  const isPhoto = label.pages[0]?.isPhoto === true;
   return (
     <form
       noValidate
@@ -58,7 +59,12 @@ export function DetailsStep({
       }}
     >
       <h1 tabIndex={-1}>Confirm the details</h1>
-      {hasText ? (
+      {isPhoto ? (
+        <p>
+          We filled these in from your photos. Compare each one with its picture. Yellow boxes were
+          hard to read, so check them carefully.
+        </p>
+      ) : hasText ? (
         <p>
           We read these from the artwork. Correct anything that is wrong, because the result is only
           as good as these answers.
@@ -118,6 +124,8 @@ function DetailCard({
   const { answer, values, mark } = detail;
   const name = FIELD_LABELS[field];
   const suggestions = field === 'originDot' ? [] : label.reading.suggestions[field];
+  const markedPage = mark && label.pages[mark.evidence.page - 1];
+  const isPhoto = label.pages[0]?.isPhoto === true;
   const others = suggestions.filter((item) => item.evidence !== mark?.evidence);
   const show = (shown = mark) =>
     onShow(shown && { ...shown.evidence, label: name, tone: 'neutral' });
@@ -138,9 +146,12 @@ function DetailCard({
     >
       <div className={styles.cardHead}>
         <h2 id={`detail-${field}`}>{name}</h2>
-        {mark && <p className={styles.size}>{describeLetters(mark.letters)}</p>}
+        {mark && !isPhoto && <p className={styles.size}>{describeLetters(mark.letters)}</p>}
       </div>
       {FIELD_HINTS[field] && <p className="hint">{FIELD_HINTS[field]}</p>}
+      {isPhoto && mark && markedPage && (
+        <PhotoStrip page={markedPage} box={mark.evidence.box} name={name} />
+      )}
 
       <Choices
         legend={
@@ -276,7 +287,7 @@ function DetailCard({
               })}
             </div>
           )}
-          {field !== 'originDot' && (
+          {field !== 'originDot' && !isPhoto && (
             <PlacePicker
               field={field}
               hasMark={mark !== undefined}

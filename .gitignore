@@ -6,6 +6,7 @@ coverage
 *.tsbuildinfo
 next-env.d.ts
 public/pdfjs
+public/ocr
 public/panel-font.woff
 test-results
 playwright-report

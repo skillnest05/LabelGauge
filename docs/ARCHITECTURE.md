@@ -1,7 +1,7 @@
 # LabelGauge: system architecture
 
 ## 1. Main idea
-The heavy work happens in the user's browser. The server only handles accounts and saved results. Artwork is never uploaded, which gives better privacy, lower cost and no file-upload attack surface.
+The heavy work happens in the user's browser. The server only handles accounts and saved results. Artwork and photos are never uploaded, which gives better privacy, lower cost and no file-upload attack surface.
 
 ```mermaid
 flowchart TB
@@ -36,6 +36,7 @@ flowchart TB
 |---|---|---|
 | Checker screens | Upload, confirm, results | Next.js, React, TypeScript |
 | PDF reader | Text, positions, page size | pdf.js in a Web Worker |
+| Photo reader | Text and positions from photos of a pack | Tesseract.js in a Web Worker |
 | Letter measurer | Real height and width in mm | Letter outlines from the PDF; canvas for contrast and shapes |
 | Field finder | Suggest MRP, quantity, dates, addresses and more; measure the space around the quantity | Patterns plus position; no AI |
 | Rules engine | Facts in, findings out | Pure TypeScript, no I/O |
@@ -58,6 +59,8 @@ Colour, photos and touching letters cannot affect the size, because no pixels ar
 
 **Text turned into shapes** has no letters left to read. The user marks the line and types what it says. We draw that area at up to 2400 dpi and give sizes only when there is exactly one shape per letter on a plain background.
 
+**Photos of a pack** have no known scale, so nothing in them is measured (see 3a).
+
 **Contrast** is the only other thing that uses drawn pixels: the lowest WCAG contrast between any letter and what surrounds it.
 
 **When we do not measure.** Each of these gives Needs review, with the reason:
@@ -67,6 +70,7 @@ Colour, photos and touching letters cannot affect the size, because no pixels ar
 | Older Hindi font (Kruti Dev and similar) | Hindi shapes are stored under English letters |
 | Unknown letters | The PDF does not say which letters it uses |
 | No letters | The line has only signs |
+| Photo | A photo does not show real sizes |
 
 **Hindi:** letters are measured without vowel signs. Hindi digits differ in height by design (the zero is about half as tall as the five), so they are reviewed like Hindi letters and never fail.
 
@@ -86,6 +90,17 @@ The finder never says a detail is missing. It only says what it found, and the u
 3. `makePanel` writes the PDF and SVG, opens the finished PDF again, measures it and runs the rules. If anything fails, the panel is not handed over.
 
 The panel is set in Lato, whose letters are wide enough for rule 7(3). It covers English letters only and has no rupee sign, so prices use "Rs.".
+
+## 3a. How photos are read
+1. A quick look finds which way up the photo is and how its lines slope.
+2. The photo is turned and straightened, and shadows are removed by comparing each dot with its surroundings.
+3. Tesseract reads it three times: as one column, as scattered text, and for light letters on a dark colour. The three are put together.
+4. The same finder as for PDFs picks out the details.
+5. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label.
+
+The user sees each detail next to its part of the photo. Letter height, width, spacing and contrast are always Needs review.
+
+The reader is about 7 MB, comes from our own site and loads only when photos are used. Photos never leave the device. Code: `src/core/photo` has the maths, and `src/photo` runs the reader.
 
 ## 4. Rules engine contract
 ```ts
@@ -167,6 +182,7 @@ labelgauge/
   src/site/           words and numbers for the public pages
   tests/fixtures/     test PDFs with known answers
   tests/accuracy/     40 labels with planted mistakes
+  tests/photo/        makes photos of the test labels and scores the reading
   e2e/                browser tests
   docs/               plan, architecture, decisions
 ```
@@ -185,6 +201,7 @@ npm run typecheck    npm test             npm run test:e2e
 | Property tests (fast-check) | Unit-price maths; larger text never turns a height pass into a fail |
 | Measuring (Vitest in real Chrome) | Generated PDFs with exact known sizes. `npm run fixtures` makes them again |
 | Accuracy (Vitest in real Chrome) | 40 labels from PDF to verdict. The test fails if the numbers on `/accuracy` stop being true |
+| Photos (Vitest in real Chrome) | Made-up photos of labels, compared box by box with the PDF. Fails if a value is wrong without a warning. `npm run test:photos` runs all 20 |
 | API | Access rules with two accounts, bad input, limits |
 | Browser (Playwright) | Full journey, keyboard only, phone size |
 | Privacy | Watches all network traffic and fails if artwork is sent |
@@ -202,6 +219,7 @@ pdf-lib (1.17.1) was last released in November 2021, so it stays behind an adapt
 |---|---|---|---|
 | Where to check | Browser | Server | Privacy, cost, no uploads |
 | Measuring | Letter outlines | Font point size, or drawn ink | True height, exact, and not affected by colour, photos or nearby lines |
+| Reading photos | Tesseract in the browser | A paid AI service, or PaddleOCR | Private and free. PaddleOCR was about 30 MB, slower, and lost ₹ and spaces |
 | Verdicts | Fixed rules | AI model | Repeatable and explainable |
 | Field finding | Suggest, then user confirms | Fully automatic | A wrong match would give a wrong verdict |
 | Database | MongoDB | PostgreSQL | Fits the stack; results are whole documents |

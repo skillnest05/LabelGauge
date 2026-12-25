@@ -4,6 +4,7 @@ import {
   emptyPack,
   factsFrom,
   fieldsToAsk,
+  packedOnFrom,
   type Details,
   type PackAnswers,
 } from '../../src/checker/draft';
@@ -227,4 +228,11 @@ describe('fieldsToAsk', () => {
   it('marks details that were not asked as missing, so rules for them can say why', () => {
     expect(facts(answersFrom(suggestions)).fields.importer).toEqual({ state: 'missing' });
   });
+});
+
+it('takes the packing date from the month printed on a pack, if it is clear', () => {
+  const from = (isGuess: boolean) =>
+    packedOnFrom(answersFrom({ ...nothing, madeOn: found({ month: 9, year: 2026 }, isGuess) }));
+  expect(from(false)).toEqual({ packedOn: '2026-09-01' });
+  expect(from(true)).toEqual({});
 });

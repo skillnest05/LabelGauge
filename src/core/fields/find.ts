@@ -328,7 +328,8 @@ function guessUnitPrice(rows: Row[]): Suggestion<ValueOf<'unitPrice'>>[] {
   });
 }
 
-const NOT_A_NAME = /[%₹@]|(?<!\p{L})(?:save|free|extra|new|offer|rs|worth|buy)(?!\p{L})/iu;
+const NOT_A_NAME =
+  /[%₹@]|\d{6}|(?<!\p{L})(?:save|free|extra|new|offer|rs|worth|buy|taxes|per|tel|phone|pvt|ltd)(?!\p{L})/iu;
 
 /** Without a caption, the product name is usually the largest text after the brand. */
 function guessName(rows: Row[], parties: Suggestion<Party>[]): Suggestion<{ text: string }>[] {

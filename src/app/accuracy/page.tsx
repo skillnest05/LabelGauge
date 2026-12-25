@@ -8,6 +8,7 @@ import {
   NOW,
   READING,
   type Score,
+  PHOTOS,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -142,6 +143,11 @@ export default function Page() {
             In an earlier test of reading alone, the first run read {READING.right} of{' '}
             {READING.details} details exactly right on {READING.labels} other labels. That is why
             you confirm every detail before the check.
+          </li>
+          <li>
+            Photos are harder to read. We made tilted, shaded photos of {PHOTOS.labels} other
+            labels, and the first run filled in {PHOTOS.right} of {PHOTOS.boxes} boxes correctly.
+            The rest were empty or marked as not sure. No photo of a real pack has been tested.
           </li>
         </ul>
       </section>

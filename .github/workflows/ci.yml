@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, format:check, typecheck, test:coverage]
+        task: [lint, format:check, typecheck, test:coverage, test:photos]
     steps:
       - uses: actions/checkout@v7
         with:

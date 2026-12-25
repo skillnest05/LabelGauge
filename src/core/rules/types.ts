@@ -39,7 +39,9 @@ export type UnmeasurableReason =
   /** The PDF does not say which letters some shapes stand for. */
   | 'unknown-letters'
   /** The text has no letters or digits. */
-  | 'no-letters';
+  | 'no-letters'
+  /** It was read from a photo, which does not show real sizes. */
+  | 'photo';
 
 /**
  * One detail on the label.

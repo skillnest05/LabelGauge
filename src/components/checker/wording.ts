@@ -1,5 +1,6 @@
 import type { FieldName, QuantityUnit, Verdict } from '../../core/rules/types';
 import type { ArtworkProblem } from '../../pdf/artwork';
+import type { PhotoProblem } from '../../photo/read-photos';
 
 export const FIELD_LABELS: Record<FieldName, string> = {
   commonName: 'Product name',
@@ -40,6 +41,15 @@ export const ARTWORK_PROBLEMS: Record<ArtworkProblem, string> = {
   'too-many-pages': 'This PDF has more than 10 pages. Export only the pages with the label.',
   'too-slow': 'This PDF took too long to read. Export a simpler copy and add it again.',
   damaged: 'This PDF could not be read. Export it again from your design program.',
+};
+
+export const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
+  'not-a-photo': 'One of these files is not a photo we can open. Use JPEG or PNG.',
+  'too-large': 'One of these photos is over 40 MB. Use a smaller copy.',
+  'too-many': 'You can add up to 6 photos. Remove some and try again.',
+  'no-text':
+    'We could not find any text. Move closer, hold the phone steady and avoid shine on the pack.',
+  'not-loaded': 'The text reader did not load. Check your internet connection and try again.',
 };
 
 export const VERDICT_WORDS: Record<Verdict, string> = {

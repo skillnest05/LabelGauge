@@ -21,7 +21,7 @@ const letters = z.discriminatedUnion('state', [
   z.strictObject({
     state: z.literal('unmeasurable'),
     reason: z
-      .enum(['font-not-embedded', 'legacy-hindi-font', 'unknown-letters', 'no-letters'])
+      .enum(['font-not-embedded', 'legacy-hindi-font', 'unknown-letters', 'no-letters', 'photo'])
       .exactOptional(),
   }),
 ]);

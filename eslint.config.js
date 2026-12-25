@@ -2,12 +2,12 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'coverage', '.next', 'public/pdfjs', 'next-env.d.ts'] },
+  { ignores: ['node_modules', 'coverage', '.next', 'public/pdfjs', 'public/ocr', 'next-env.d.ts'] },
   ...tseslint.configs.strict,
   { files: ['src/**/*.tsx'], ...reactHooks.configs.flat.recommended },
   {
     // Browser code must never pull in the database or its keys.
-    files: ['src/components/**', 'src/checker/**', 'src/pdf/**'],
+    files: ['src/components/**', 'src/checker/**', 'src/pdf/**', 'src/photo/**'],
     rules: {
       'no-restricted-imports': [
         'error',

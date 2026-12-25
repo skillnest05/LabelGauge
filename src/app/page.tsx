@@ -48,7 +48,7 @@ export default function Home() {
               Check a label
             </Link>
           </div>
-          <p>Free, with no account. A sample label is ready if you have no artwork yet.</p>
+          <p>Free, with no account. Use artwork, photos of a pack or the sample label.</p>
         </div>
         <SizeDemo />
       </div>
@@ -61,6 +61,7 @@ export default function Home() {
               The PDF is opened, measured and checked inside your browser. It is never uploaded, so
               an unreleased design stays private.
             </p>
+            <p>Photos of a pack are read the same way, on your own device.</p>
             <p>
               If you choose to save a check, we keep the details you confirmed and the result, not
               the artwork.{' '}
@@ -125,7 +126,10 @@ export default function Home() {
         <h2 id="limits">What it cannot do</h2>
         <ul className={styles.bullets}>
           <li>It is a checking aid, not legal advice or government approval.</li>
-          <li>It needs a PDF with text or drawn shapes. It cannot read a photo or a scan.</li>
+          <li>
+            It measures letters only in a PDF with text or drawn shapes. From photos of a pack it
+            fills in the details, but a photo does not show real sizes.
+          </li>
           <li>
             Food, cosmetics and medicines also follow other laws. It checks only the packaged goods
             rules and tells you where another law applies.

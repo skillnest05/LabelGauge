@@ -173,6 +173,79 @@ test('never sends the artwork anywhere', async ({ page, baseURL }) => {
   expect(sent).toEqual([]);
 });
 
+async function addPhoto(page: Page) {
+  await page.goto('/check');
+  await page
+    .getByLabel('Photos of the pack', { exact: true })
+    .setInputFiles('tests/photo/pack.jpg');
+  await expect(page.getByRole('img', { name: 'Photo 1' })).toBeVisible();
+}
+
+test('fills in the details from a photo, and never sends the photo', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    const isOurs = new URL(request.url()).origin === baseURL;
+    const hasBody = request.method() !== 'GET' || request.postDataBuffer() !== null;
+    if (!/^(blob|data):/.test(request.url()) && (!isOurs || hasBody)) sent.push(request.url());
+    if (/nirjal|156\.00/i.test(decodeURIComponent(request.url()))) sent.push(request.url());
+  });
+  await addPhoto(page);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await next(page, 'Read the photo');
+  await expect(heading(page)).toHaveText('Tell us about the pack', { timeout: 60_000 });
+  await expect(page.getByLabel('First packing date')).toHaveValue('2026-11-01');
+  await expect(page.getByLabel('Height in mm')).toHaveValue('');
+  await expect(page.getByText(/real printed size/)).toHaveCount(0);
+  await expectAccessible(page);
+
+  await page.getByLabel('Height in mm').fill('220');
+  await page.getByLabel('Width in mm').fill('80');
+  await next(page, 'Continue to details');
+  await expect(heading(page)).toHaveText('Confirm the details');
+  const mrp = card(page, 'MRP');
+  await expect(mrp.getByLabel('Price in rupees')).toHaveValue('156.00');
+  await expect(mrp.getByRole('img', { name: 'MRP in your photo' })).toBeVisible();
+  await expect(mrp.getByText('Wrong place on the artwork?')).toHaveCount(0);
+  await expect(card(page, 'Consumer care').getByLabel('Email')).toHaveValue(
+    'care@nirjal.example.com',
+  );
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await mrp.getByText('No', { exact: true }).click();
+  await next(page, 'Check the label');
+  await expect(heading(page)).toHaveText('1 problem on this pack');
+  const review = page.getByRole('region', { name: 'Check these yourself' });
+  await expect(review.getByRole('heading', { name: 'Letter height' })).toHaveCount(1);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  expect(sent).toEqual([]);
+});
+
+test('lets the user remove photos, and explains ones it cannot read', async ({ page }) => {
+  await addPhoto(page);
+  await next(page, 'Remove photo 1');
+  await expect(page.getByRole('img', { name: 'Photo 1' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Read the/ })).toHaveCount(0);
+
+  const add = (count: number) =>
+    page.getByLabel('Photos of the pack', { exact: true }).setInputFiles(
+      Array.from({ length: count }, (_, i) => ({
+        name: `${i}.jpg`,
+        mimeType: 'image/jpeg',
+        buffer: Buffer.from('not a photo'),
+      })),
+    );
+  const alert = page.getByRole('main').getByRole('alert');
+  await add(7);
+  await expect(alert).toContainText('up to 6 photos');
+  await expect(page.getByRole('button', { name: 'Add more photos' })).toBeDisabled();
+  await next(page, 'Read the 6 photos');
+  await expect(alert).toContainText('not a photo we can open', { timeout: 20_000 });
+});
+
 test('makes a corrected panel that passes when it is checked as artwork', async ({ page }) => {
   await openSample(page);
   await toDetails(page);
@@ -207,7 +280,7 @@ test('makes a corrected panel that passes when it is checked as artwork', async 
   const file = await (await pdf).path();
 
   await next(page, 'Check another label');
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.getByLabel('Artwork PDF').setInputFiles({
     name: 'label-panel.pdf',
     mimeType: 'application/pdf',
     buffer: await readFile(file),

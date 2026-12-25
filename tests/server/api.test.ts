@@ -125,6 +125,18 @@ describe('saving', () => {
     },
   });
 
+  it('saves a check that was made from photos', async () => {
+    const user = await signUp('a@example.com');
+    const facts = goodLabel();
+    for (const field of Object.values(facts.fields)) {
+      if (field.state === 'present') field.letters = { state: 'unmeasurable', reason: 'photo' };
+    }
+    const id = await save(user, { facts });
+    expect(JSON.stringify(await (await read(user, id)).json())).toContain(
+      'photo does not show real sizes',
+    );
+  });
+
   it('refuses a body that is too large before reading it as JSON', async () => {
     const user = await signUp('a@example.com');
     const response = await api.saveCheck(

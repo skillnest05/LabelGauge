@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RULES, type CheckResult, type Finding, type Verdict } from '../../core/rules';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
-import { PageDrawing, type Highlight } from './artwork-view';
+import { PageDrawing, PhotoStrip, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { FIELD_LABELS, VERDICT_WORDS } from './wording';
 
@@ -23,13 +23,15 @@ function titleOf({ ruleId, field }: Finding): string {
   return `${title.split(' of ')[0]}: ${FIELD_LABELS[field].toLowerCase().replace('mrp', 'MRP')}`;
 }
 
-function headline(result: CheckResult): string {
+function headline(result: CheckResult, isPrinted: boolean): string {
   if (result.status === 'exempt') return 'This pack is exempt';
   if (result.status === 'unsupported') return 'LabelGauge does not cover this pack';
   const count = (verdict: Verdict) =>
     result.findings.filter((finding) => finding.verdict === verdict).length;
   const things = (number: number) => `${number} ${number === 1 ? 'problem' : 'problems'}`;
-  if (result.verdict === 'fail') return `${things(count('fail'))} to fix before you print`;
+  if (result.verdict === 'fail') {
+    return `${things(count('fail'))} ${isPrinted ? 'on this pack' : 'to fix before you print'}`;
+  }
   if (result.verdict === 'review') {
     const number = count('review');
     return `No failures found, but ${number === 1 ? '1 thing needs' : `${number} things need`} your review`;
@@ -56,6 +58,8 @@ export function Report({
 }) {
   const tone = result.status === 'checked' ? result.verdict : 'review';
   const findings = result.status === 'checked' ? result.findings : [];
+  // A photo is of a pack that is already printed.
+  const isPrinted = pages[0]?.isPhoto === true;
 
   // A printed report shows every check, so the closed groups are opened while it prints.
   useEffect(() => {
@@ -81,7 +85,7 @@ export function Report({
       <div className={styles.verdict} data-tone={tone}>
         <VerdictIcon verdict={tone} />
         <div>
-          <h1 tabIndex={-1}>{headline(result)}</h1>
+          <h1 tabIndex={-1}>{headline(result, isPrinted)}</h1>
           <p>{children}</p>
         </div>
       </div>
@@ -110,7 +114,9 @@ export function Report({
         );
         return verdict === 'fail' || verdict === 'review' ? (
           <section key={verdict} className="stack" aria-labelledby={`group-${verdict}`}>
-            <h2 id={`group-${verdict}`}>{title}</h2>
+            <h2 id={`group-${verdict}`}>
+              {verdict === 'fail' && isPrinted ? 'Problems on this pack' : title}
+            </h2>
             {list}
           </section>
         ) : (
@@ -193,7 +199,10 @@ function FindingItem({
           </button>
         )}
       </div>
-      {isActive && evidence && page && (
+      {isActive && evidence && page?.isPhoto && (
+        <PhotoStrip page={page} box={evidence.box} name={titleOf(finding)} />
+      )}
+      {isActive && evidence && page && !page.isPhoto && (
         <Loupe page={page} box={evidence.box} {...(finding.ruleId === 'LG-12' && { requiredMm })} />
       )}
     </li>
