@@ -30,7 +30,7 @@ const PACKED = String.raw`(?:re-?packed|packed|pkd)\.?`;
 const SOLD = String.raw`(?:marketed|mktd|mkt|distributed|sold)\.?`;
 const IMPORTED = String.raw`(?:imported|imp)\.?`;
 const ANY_ROLE = `(?:${[MADE, PACKED, SOLD, IMPORTED].join('|')})`;
-const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*(?:in\s*india\s*)?by`;
+const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*(?:in\s*india\s*)?by(?:\s*/\s*for)?`;
 /** A noun is a caption only when something follows it like a caption, not inside a sentence. */
 const AS_CAPTION = String.raw`(?:'?s)?(?:\s*(?:name|address|details)(?:${AND}address)?)?(?=\s*(?:[:|/-]|$))`;
 /** "at the manufacturer's address" is not a caption. */
@@ -45,6 +45,8 @@ const BUYER = String.raw`(?:consumer|customer|cust\.?)`;
 
 const SOURCES: [CaptionKind, string][] = [
   ['maker', `${MADE}${BY}`],
+  // Only an address follows, without the name of the company.
+  ['maker', String.raw`${MADE}\s*at(?=\s*:)`],
   [
     'maker',
     String.raw`for\s*(?:mfg|mfd|manufacturing)\.?\s*(?:unit|address)(?=\s*,?\s*(?:see|refer))`,
@@ -68,6 +70,10 @@ const SOURCES: [CaptionKind, string][] = [
   [
     'other',
     String.raw`(?:pkg|pack(?:ag)?ing)\.?\s*(?:material|mat|mtrl|mtl|film)\.?\s*(?:is\s*)?${ANY_ROLE}${BY}`,
+  ],
+  [
+    'other',
+    String.raw`(?:blister|case|carton|box|bottle|tube|tub|jar|cap|pouch|laminate|container|wrapper|sachet)(?:\s*(?:case|pack))?\s*(?:is\s*)?(?:${ANY_ROLE}${BY}|manufacturer|mfr\.?)`,
   ],
   ['other', String.raw`(?:old|earlier|was)\s*m\.?\s?r\.?\s?p\.?`],
   [
@@ -99,7 +105,7 @@ const SOURCES: [CaptionKind, string][] = [
   ['importedOn', String.raw`${PERIOD}import|import\s*(?:date|month)`],
   [
     'consumerCare',
-    String.raw`(?:for\s*(?:any\s*)?)?${BUYER}\s*(?:care|complaints?|support|help\s?line|services?|relations?|feedback|quer(?:y|ies))`,
+    String.raw`(?:for\s*(?:any\s*)?|(?:reach|contact)\s*(?:our\s*)?)?${BUYER}\s*(?:care|complaints?|support|help\s?line|services?|relations?|feedback|quer(?:y|ies))`,
   ],
   [
     'consumerCare',

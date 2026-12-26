@@ -110,7 +110,7 @@ export function findDetails(lines: LabelLine[]): Suggestions {
 
   const parties = (kind: 'maker' | 'packer' | 'importer') =>
     of(kind).flatMap((item) => bestParty(item, rows));
-  const maker = parties('maker');
+  const maker = asked(parties('maker'));
   const packer = parties('packer');
   const importer = parties('importer');
 
@@ -208,6 +208,12 @@ function firstDates(captioned: DateSuggestion[], stamped: DateSuggestion[]): Dat
   });
   if (earlier.length === 0) return captioned;
   return [...earlier, ...captioned].map((other) => ({ ...other, isGuess: true }));
+}
+
+/** Only one company made the product, so the user has to choose when two are named. */
+function asked(makers: Suggestion<Party>[]): Suggestion<Party>[] {
+  const names = new Set(makers.map(({ value }) => value.name.toLowerCase()));
+  return names.size > 1 ? makers.map((maker) => ({ ...maker, isGuess: true })) : makers;
 }
 
 function distinct<T>(suggestions: Suggestion<T>[]): Suggestion<T>[] {
@@ -356,7 +362,12 @@ function bestParty(item: Found, rows: Row[]): Suggestion<Party>[] {
     read.find((party) => party.hasPin) ?? read.find((party) => party.address !== '') ?? read[0];
   if (!best) return [];
   const { name, address, end, flow } = best;
-  return [{ value: { name, address }, parts: partsOf(flow, 0, end), isGuess: false }];
+  const parts = partsOf(flow, 0, end);
+  if (/(?<!\p{L})at$/iu.test(item.row.plain.text.slice(item.caption.start, item.caption.end))) {
+    const whole = [name, address].filter((text) => text !== '').join(', ');
+    return [{ value: { name: '', address: whole }, parts, isGuess: true }];
+  }
+  return [{ value: { name, address }, parts, isGuess: false }];
 }
 
 function bestContact(

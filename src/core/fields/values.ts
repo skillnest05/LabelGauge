@@ -120,7 +120,9 @@ export function readAmount(text: string, mayCountAnything = false): Read<Amount>
   return read(bare, { kind: 'count', amountMilli: Number(bare?.[1]) * 1000, unitShown: 'other' });
 }
 
-const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])(?:\\s*/-)?`, 'g');
+/** Not the start of "02/30", a date after a sign that looks like "₹". */
+const NOT_A_DATE = '(?!/\\d{2}(?!\\d|\\s*\\p{L}))';
+const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])${NOT_A_DATE}(?:\\s*/-)?`, 'g');
 const PLAIN_MONEY = `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`;
 const ONE_PLAIN_MONEY = pattern(PLAIN_MONEY);
 const ALL_PLAIN_MONEY = pattern(PLAIN_MONEY, 'g');
@@ -146,20 +148,30 @@ export function readMoney(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
   return read(stamped, { paise: toPaise(stamped?.[1] ?? '') });
 }
 
+/** "40.00/2 UNITS" is the price of a pack of two, but "50/10 g" is a price per unit. */
+function isForPack(text: string): boolean {
+  const per = PER.exec(text);
+  return Number(per?.[1]) > 1 && unitFor(per?.[2] ?? '')?.unit === 'piece';
+}
+
 /** The price in the text, leaving out prices per gram and so on. */
-export function readPrice(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
+export function readPrice(written: string): Read<Pick<Mrp, 'paise'>> | undefined {
+  // The dash in "MRP:-149/-" belongs to the colon.
+  const text = written.replace(/^(\s*:\s*)-/, '$1 ');
   for (const match of text.matchAll(MONEY)) {
     const after = text.slice(match.index + match[0].length);
     const isPerUnit = PER.exec(after)?.index === after.length - after.trimStart().length;
-    if (!isPerUnit) return read(match, { paise: toPaise(match[1] as string) });
+    if (!isPerUnit || isForPack(after)) return read(match, { paise: toPaise(match[1] as string) });
   }
-  if (PER.test(text)) return undefined;
+  if (PER.test(text) && !isForPack(text)) return undefined;
   const plain = PLAIN_MONEY_WITH_DASH.exec(text) ?? ONE_PLAIN_MONEY.exec(text);
   return read(plain, { paise: toPaise(plain?.[1] ?? '') });
 }
 
 /** Reads "₹0.25 per g", "0.25/g" or "Price per 100 g: Rs 50". */
-export function readUnitPrice(text: string, needsCurrency = false): Read<UnitPrice> | undefined {
+export function readUnitPrice(written: string, needsCurrency = false): Read<UnitPrice> | undefined {
+  // "313/-1.79/ml" is a price and a price per unit.
+  const text = written.replace(/\/-(?=\d)/g, '  ');
   const per = PER.exec(text);
   if (!per) return undefined;
   const perEnd = per.index + per[0].length;

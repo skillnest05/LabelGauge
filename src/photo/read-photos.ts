@@ -4,6 +4,7 @@ import type { Letters } from '../core/rules/types';
 import type { ArtworkPage, Box, TextLine, TextPart } from '../pdf/artwork';
 import type { LoadedLabel } from '../pdf/load';
 import { readPages, type LabelReading, type MeasuredSuggestions } from '../pdf/read-label';
+import { clearFirst } from './clear-first';
 import { drawPhoto, type PhotoText } from './reader';
 import type { Reply, Request } from './reader.worker';
 
@@ -230,7 +231,10 @@ function markUnsure(
   return Object.fromEntries(
     Object.entries(suggestions).map(([field, items]) => [
       field,
-      items.map((item) => check(field, item)).sort((a, b) => Number(a.isGuess) - Number(b.isGuess)),
+      clearFirst(
+        items,
+        items.map((item) => check(field, item)),
+      ),
     ]),
   ) as unknown as MeasuredSuggestions;
 }

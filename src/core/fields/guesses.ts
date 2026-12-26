@@ -78,9 +78,13 @@ function isInTable(row: Row, rows: Row[]): boolean {
 export function guessQuantity(rows: Row[]): Guess<'netQuantity'>[] {
   return rows.flatMap((row) => {
     const amount = readAmount(row.plain.text);
+    // A colon is left over from a caption that could not be read.
     const isWholeLine =
-      amount?.start === 0 &&
-      /^\s*(?:\(.*|\+.*(?:extra|free)\W*)?$/i.test(row.plain.text.slice(amount.end));
+      amount &&
+      /^\s*:?\s*$/.test(row.plain.text.slice(0, amount.start)) &&
+      /^\s*(?:\(.*|\+.*(?:extra|free)\W*|net(?!\p{L}).*)?$/iu.test(
+        row.plain.text.slice(amount.end),
+      );
     if (!isWholeLine || amount.value.kind === 'count' || isInTable(row, rows)) return [];
     const flow = flowOf(row, 0);
     const text = printed(flow, 0, flow.text.length);
@@ -91,6 +95,9 @@ export function guessQuantity(rows: Row[]): Guess<'netQuantity'>[] {
 /** A price per unit, such as "₹0.50/ml". */
 export function guessUnitPrice(rows: Row[]): Guess<'unitPrice'>[] {
   return rows.flatMap((row) => {
+    // What is paid for empty packs. The words can be on the line above.
+    const above = rows.find((other) => below(other, rows) === row);
+    if ([row, above].some((line) => /buy\s*back/i.test(line?.plain.text ?? ''))) return [];
     // Printers that stamp with dots draw a "g" much like a 9.
     const text = row.plain.text.replace(/(\d\.\d{2}\s*\/\s*)9(?![\d.])/, '$1g');
     const stamped = /(?<![\d.])\d+\.\d{2}\s*(?:\/|per\s)/i.test(text)
@@ -157,7 +164,14 @@ function loneNumber(text: string, expected: number[]): Read<{ paise: number }> |
 
 /** A date that is not part of a licence number or a code. */
 const LONE_DATE =
-  /(?<![^\s:,(#*@])(?:\d{1,2}[/.-])?\d{1,2}\s?[/-]\s?(?:20)?\d{2}(?![^\s:,)(])(?!\s*(?:min|sec|h(?:ou)?rs?|days?|weeks?|months?|years?|times|pieces|pcs)(?:s|utes|onds)?(?!\p{L}))/giu;
+  /(?<![^\s:,(#*@$₹¥^+])(?:\d{1,2}[/.-])?\d{1,2}\s?[/-]\s?(?:20)?\d{2}(?![^\s:,)($₹¥])(?!\s*(?:min|sec|h(?:ou)?rs?|days?|weeks?|months?|years?|times|pieces|pcs)(?:s|utes|onds)?(?!\p{L}))/giu;
+
+/** "the period Oct 2025 in this category" */
+const isInSentence = (before: string, after: string) =>
+  /\p{Ll}{2}/u.test(before) && /\p{Ll}{2}/u.test(after);
+
+/** Signs that a note explains, as in "For #Mfd. and @Use before, see the cap". */
+const AFTER_SIGN = /[#*@$₹¥^+]\s*$/;
 
 /** Stamped dates. The earliest is the date of making, and the other is the last date of use. */
 export function guessDate(rows: Row[]): Guess<'madeOn'>[] {
@@ -169,18 +183,24 @@ export function guessDate(rows: Row[]): Guess<'madeOn'>[] {
         [LONE_DATE, STAMPED_MONTH]
           .flatMap((dates) => [...row.plain.text.matchAll(dates)])
           // "15 November 2026 at 15:35" is when the photo was taken.
-          .filter(
-            ({ 0: text, index }) => !/^\s*at\s/i.test(row.plain.text.slice(index + text.length)),
-          )
+          .filter(({ 0: text, index }) => {
+            const after = row.plain.text.slice(index + text.length);
+            return !/^\s*at\s/i.test(after) && !isInSentence(row.plain.text.slice(0, index), after);
+          })
           .flatMap((match) => {
             const date = readDate(match[0]);
             if (!date || date.value.month < 1 || date.value.month > 12) return [];
             const [start, end] = [match.index, match.index + match[0].length];
-            return [guess(flowOf(row, 0), { value: date.value, start, end })];
+            const hasSign = AFTER_SIGN.test(row.plain.text.slice(0, start));
+            return [{ hasSign, ...guess(flowOf(row, 0), { value: date.value, start, end }) }];
           }),
       )
-      .sort((a, b) => a.value.year - b.value.year || a.value.month - b.value.month)
+      .sort(
+        (a, b) =>
+          +b.hasSign - +a.hasSign || a.value.year - b.value.year || a.value.month - b.value.month,
+      )
       .slice(0, 1)
+      .map(({ value, parts, isGuess }) => ({ value, parts, isGuess }))
   );
 }
 
@@ -268,7 +288,8 @@ const GOODS =
   'nuggets|paneer|poha|upma|oats|muesli|bhujia|papad|mixture|rusk|cakes?|bread|wafers|popcorn|' +
   'peanuts|almonds|cashews|raisins|dates|dry ?fruits|makhana|lassi|curd|soup|vinegar|syrup|drink|' +
   'butter|juice|masala|spices|chocolates?|candy|bulbs?|batter(?:y|ies)|cable|charger|bottles?|' +
-  'notebooks?|pens?|pencils?|toys?|socks|brush(?:es)?|razors?|masks?|gloves|repellent';
+  'books?|notebooks?|mouse|keyboard|adhesive|glue|concealer|eyeliner|kajal|lipstick|foundation|' +
+  '(?:eye|gel) patches|(?:antiseptic|disinfectant|dishwash|cleaning) liquid|pens?|pencils?|toys?|socks|brush(?:es)?|razors?|masks?|gloves|repellent';
 const ENDS_WITH_GOODS = new RegExp(String.raw`(?:^|\s|\p{L}(?=oil))(?:${GOODS})[\s.]*$`, 'iu');
 
 /** Words from advice, tables and addresses, which are often set larger than the product name. */
@@ -350,7 +371,7 @@ export function guessRepeatedGoods(rows: Row[]): Guess<'commonName'>[] {
 }
 
 const NOT_A_NAME =
-  /[%₹@]|\d{6}|(?<!\p{L})(?:save|free|extra|new|offer|rs|worth|buy|taxes|per|tel|phone|pvt|ltd)(?!\p{L})/iu;
+  /[%₹@]|\d{6}|\/\S*\d|(?<!\p{L})(?:save|free|extra|new|offer|rs|worth|buy|taxes|per|tel|phone|pvt|ltd)(?!\p{L})|(?<!\p{L})india\.$/iu;
 
 /** Without a caption, the product name is usually the largest text after the brand. */
 export function guessName(rows: Row[], parties: Suggestion<Party>[]): Guess<'commonName'>[] {

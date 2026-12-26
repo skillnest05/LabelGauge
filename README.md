@@ -47,7 +47,9 @@ Photos were tested on tilted, shaded, made-up photos of 20 labels that the reade
 
 Photos of real packs are much harder. We tested 11 openly licensed photos of Indian packs, most of them held in a hand, curved or creased. The first run got 6 of 57 printed details right. With a better reader, and changes made with the same photos, it now gets 46 right. The rest were empty or marked as not sure.
 
-Expect fewer on a pack it has not seen. We then used 27 other photos that shoppers had put on Open Food Facts, in two sets. The first runs, before any change made because of them, got 31 of 68 and 11 of 31 printed details right. One detail in the first set was wrong without a warning: on a curved pack, the last date was given as the date of making. That cause is fixed and has a test. Take a sharp, flat, close photo, and check every detail.
+Expect fewer on a pack it has not seen. We then used 27 other photos that shoppers had put on Open Food Facts, in two sets. The first runs, before any change made because of them, got 31 of 68 and 11 of 31 printed details right. One detail in the first set was wrong without a warning: on a curved pack, the last date was given as the date of making. That cause is fixed and has a test.
+
+A later round used 25 more packs from Open Beauty Facts and Open Products Facts, such as creams, batteries, glue and a computer mouse. The first runs got 57 of 89 and, after fixes, 30 of 47 on packs that no fix was made for. In the first of these, two details were wrong without a warning: the company that made the plastic case of a lip balm was given as the maker. That is fixed too, and the reader now always asks when two companies are named as the maker. Take a sharp, flat, close photo, and check every detail.
 
 ## Run it
 

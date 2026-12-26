@@ -69,3 +69,9 @@ export const REAL_PHOTOS = { photos: 11, details: 57, firstRight: 6, right: 46 }
  * because of them: 31 of 68 details, one of them wrong without a warning, and then 11 of 31 and none.
  */
 export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithoutWarning: 1 };
+
+/**
+ * A later round with 25 more packs, food left out. Again first runs only: 57 of 89 details, two of
+ * them wrong without a warning, and then, after that was fixed, 30 of 47 and none.
+ */
+export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWithoutWarning: 2 };

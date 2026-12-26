@@ -11,6 +11,7 @@ import {
   PHOTOS,
   REAL_PHOTOS,
   NEW_PHOTOS,
+  LATER_PHOTOS,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -159,10 +160,17 @@ export default function Page() {
             the same photos, it now gets {REAL_PHOTOS.right} right.
           </li>
           <li>
-            Expect fewer on your pack. On shoppers’ photos of {NEW_PHOTOS.photos} other packs, the
-            first run got {NEW_PHOTOS.firstRight} of {NEW_PHOTOS.details} printed details right. One
-            was wrong without a warning: a last date given as the date of making. That cause is
-            fixed. The rest were empty or marked as not sure, so check every detail.
+            Expect fewer on your pack. We then used shoppers’ photos of packs that the reader had
+            never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
+            {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
+            fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue.
+          </li>
+          <li>
+            In those photos, {NEW_PHOTOS.wrongWithoutWarning + LATER_PHOTOS.wrongWithoutWarning}{' '}
+            details were wrong without a warning: a last date given as the date of making, and twice
+            the company that made the plastic case given as the maker. Both causes are fixed. The
+            rest were empty or marked as not sure, so check every detail.
           </li>
         </ul>
       </section>

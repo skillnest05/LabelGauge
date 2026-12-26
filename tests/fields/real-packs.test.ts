@@ -414,6 +414,7 @@ describe('findDetails on layouts from real packs', () => {
     'NORTH LEVEL CROSSING ROAD',
     'Added Sugar',
     'the',
+    'M-TRN/C/29.',
   ])('does not suggest "%s" as the name of the product', (text) => {
     // The line is large, because small text is not suggested at all.
     const lines = label('Tarana', 'made', 'with', 'care', text);
@@ -508,5 +509,124 @@ describe('findDetails on layouts from real packs', () => {
     expect(commonName[0]?.value).toEqual({ text: 'BISCUITS' });
     expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 26_000 }, isGuess: true });
     expect(mrp[0]?.value).toMatchObject({ paise: 1_000, saysInclusiveOfAllTaxes: true });
+  });
+
+  it.each([
+    'Blister case manufactured by: Tarana Blisters Co, Pune 411001',
+    'Blister case manufacturer: Tarana Blisters Co, Pune 411001',
+    'Carton mfd. by: Tarana Blisters Co, Pune 411001',
+    'Bottle manufactured by Tarana Blisters Co, Pune 411001',
+  ])('does not take the company that made the case for the maker in "%s"', (text) => {
+    expect(findDetails(label(text)).maker).toEqual([]);
+    const both = findDetails(label('Manufactured by: Betwa Balms, Amritsar-143001', '', text));
+    expect(both.maker.map(({ value }) => value.name)).toEqual(['Betwa Balms']);
+  });
+
+  it('asks which one it is when two companies are named as the maker', () => {
+    const { maker } = findDetails(
+      label(
+        'Manufactured by: Betwa Balms, Amritsar-143001',
+        '',
+        'Manufactured by: Tarana Ltd., Pune 411001',
+      ),
+    );
+    expect(maker.map(({ isGuess }) => isGuess)).toEqual([true, true]);
+  });
+
+  it('leaves "/For" out of the name of the maker, and stops before the contact', () => {
+    const { maker } = findDetails(
+      label(
+        'MFD BY/FOR:',
+        'Tarana Brands Ltd,No.5,17/F, 50',
+        'Betwa Strand, Hong Kong.',
+        'Reach our customer care executive',
+      ),
+    );
+    expect(maker[0]?.value).toEqual({
+      name: 'Tarana Brands Ltd',
+      address: 'No.5,17/F, 50 Betwa Strand, Hong Kong',
+    });
+  });
+
+  it('suggests the address after "Manufactured at", and asks for the name', () => {
+    const { maker } = findDetails(
+      label('Manufactured At : 17 Betwa Nagar, 8th Cross', 'Kodihalli, Bangalore,', 'India-560097'),
+    );
+    expect(maker[0]).toMatchObject({
+      value: { name: '', address: '17 Betwa Nagar, 8th Cross Kodihalli, Bangalore, India-560097' },
+      isGuess: true,
+    });
+  });
+
+  it.each(['MRP:-149/-', 'MRP :- 149/-', 'MRP:-₹149/-'])('reads the price in "%s"', (text) => {
+    expect(findDetails(label(text)).mrp[0]?.value.paise).toBe(14_900);
+  });
+
+  it('does not take the price for returned packs for the price per unit', () => {
+    const { unitPrice } = findDetails(
+      label('Buy back price: Rs. 12.00 per kg in dry condition', '', '14.90/GM'),
+    );
+    expect(unitPrice.map(({ value }) => value)).toEqual([{ paise: 1_490, per: 'g' }]);
+    const { unitPrice: none } = findDetails(
+      label('BUY BACK PRICE FOR EMPTY PACKS IN MH:', '₹6/kg. FOR COLLECTION CENTRES'),
+    );
+    expect(none).toEqual([]);
+  });
+
+  it('suggests a quantity after a colon whose caption was not readable', () => {
+    const { netQuantity } = findDetails(label('GHT', [':900 g', 60, 10]));
+    expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 900_000 }, isGuess: true });
+  });
+
+  it('suggests a quantity before the word "net"', () => {
+    const { netQuantity } = findDetails(label('125ml net 3336909'));
+    expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 125_000 }, isGuess: true });
+  });
+
+  it('does not take a month in a sentence for a stamped date', () => {
+    const { madeOn } = findDetails(
+      label('the period MAT Oct 2025 in the Battery Category.', '', 'MFD: 07-26'),
+    );
+    expect(madeOn).toHaveLength(1);
+    expect(madeOn[0]).toMatchObject({ value: { month: 7, year: 2026 }, isGuess: false });
+  });
+
+  it.each(['#08/26 B0522 @ 07/28', '$08/26₹07/28', '$08/26 ¥07/28'])(
+    'prefers a date after a sign, as in "%s", to a piece of a phone number',
+    (text) => {
+      const { madeOn, mrp } = findDetails(label('1-10-22', '', text));
+      expect(madeOn[0]).toMatchObject({ value: { month: 8, year: 2026 }, isGuess: true });
+      expect(mrp).toEqual([]);
+    },
+  );
+
+  it('still reads a price for several units', () => {
+    expect(findDetails(label('MRP:₹40.00/2UNITS')).mrp[0]?.value.paise).toBe(4_000);
+    expect(findDetails(label('MRP ₹50/10 g')).mrp).toEqual([]);
+  });
+
+  it('reads a price and a price per unit that run together', () => {
+    const { mrp, unitPrice } = findDetails(label('AA*313/-1.79/ml'));
+    expect(mrp[0]).toMatchObject({ value: { paise: 31_300 }, isGuess: true });
+    expect(unitPrice[0]).toMatchObject({ value: { paise: 179, per: 'ml' }, isGuess: true });
+  });
+
+  it.each([
+    'WHITE ADHESIVE',
+    'Liquid Concealer',
+    'Black Eyeliner',
+    'HYDRO GEL EYE PATCHES',
+    'Exercise Book',
+    'Wired Mouse',
+    'TARANA ANTISEPTIC LIQUID',
+  ])('suggests "%s" as the name of the product', (text) => {
+    const { commonName } = findDetails(label('Tarana uses fine paper and', '', text));
+    expect(commonName[0]).toMatchObject({ value: { text }, isGuess: true });
+  });
+
+  it('does not suggest the end of an address as the name of the product', () => {
+    const lines = label('Tarana', 'made', 'with', 'care', '(D. & N. H. & D. & D.) India.');
+    const larger = lines.map((line, i) => (i === 4 ? { ...line, sizeMm: 9 } : line));
+    expect(findDetails(larger).commonName[0]?.value.text ?? '').not.toContain('India');
   });
 });
