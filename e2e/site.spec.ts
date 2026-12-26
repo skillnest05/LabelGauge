@@ -105,3 +105,16 @@ test('keeps private pages out of search engines', async ({ request }) => {
   }
   expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: .+\/sitemap\.xml/);
 });
+
+test('loads a linked page before anyone presses the link', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const ahead = page.waitForRequest(/\/rules\/mrp\?/);
+  await page.getByRole('link', { name: 'MRP', exact: true }).scrollIntoViewIfNeeded();
+  await ahead;
+});
+
+test('has the icon that browsers ask for by name', async ({ request }) => {
+  const icon = await request.get('/favicon.ico');
+  expect(icon.status()).toBe(200);
+  expect((await icon.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+});

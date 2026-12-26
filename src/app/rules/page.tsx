@@ -21,9 +21,7 @@ export default function Page() {
         {GUIDES.map(({ slug, name, answer }) => (
           <li key={slug}>
             <span className="grow">
-              <Link href={`/rules/${slug}`} prefetch={false}>
-                {name}
-              </Link>
+              <Link href={`/rules/${slug}`}>{name}</Link>
               <span>{answer}</span>
             </span>
           </li>

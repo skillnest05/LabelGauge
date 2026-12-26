@@ -58,9 +58,7 @@ export default function Page() {
         <h2>Space and privacy</h2>
         <p>
           The app first loads about 4 MB. Artwork and photos stay on your device, as on the website.{' '}
-          <Link href="/privacy" prefetch={false}>
-            What we keep
-          </Link>
+          <Link href="/privacy">What we keep</Link>
         </p>
       </section>
     </div>

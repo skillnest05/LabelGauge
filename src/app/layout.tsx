@@ -6,6 +6,10 @@ import { SiteFooter, SiteHeader } from '../components/site-frame';
 import { SITE_URL } from '../site/url';
 import { fonts } from './fonts';
 import './globals.css';
+// Every page shares one set of styles. Styles of their own would be loaded ahead with each link, and
+// the browser warns about those when the link is not used.
+import '../components/checker/checker.module.css';
+import '../components/site/site.module.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

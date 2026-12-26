@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { PageLink } from '../../components/page-link';
 import { AccountSection } from '../../components/account/account-section';
 import { VerdictIcon } from '../../components/checker/report';
 import { VERDICT_WORDS } from '../../components/checker/wording';
@@ -29,8 +29,8 @@ export default async function Page({
       <h1>Saved checks</h1>
       {checks.length === 0 ? (
         <p>
-          Nothing saved yet. <Link href="/check">Check a label</Link> and choose “Save the check” on
-          the result.
+          Nothing saved yet. <PageLink href="/check">Check a label</PageLink> and choose “Save the
+          check” on the result.
         </p>
       ) : (
         <ul className="rows">
@@ -38,7 +38,7 @@ export default async function Page({
             <li key={id}>
               <VerdictIcon verdict={toneOf(result)} />
               <span className="grow">
-                <Link href={`/saved/${id}`}>{name}</Link>
+                <PageLink href={`/saved/${id}`}>{name}</PageLink>
                 <span className="hint">Saved on {formatDay(createdAt)}</span>
               </span>
               <strong>{VERDICT_WORDS[toneOf(result)]}</strong>
@@ -48,14 +48,14 @@ export default async function Page({
       )}
       <div className="actions">
         {isCursor && (
-          <Link className="button" href="/saved">
+          <PageLink className="button" href="/saved">
             Newest checks
-          </Link>
+          </PageLink>
         )}
         {next && (
-          <Link className="button" href={`/saved?cursor=${next}`}>
+          <PageLink className="button" href={`/saved?cursor=${next}`}>
             Older checks
-          </Link>
+          </PageLink>
         )}
       </div>
       <AccountSection />

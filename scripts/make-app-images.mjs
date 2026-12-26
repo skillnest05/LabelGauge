@@ -9,6 +9,20 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const logo = readFileSync(`${root}/src/app/icon.svg`, 'utf8');
 mkdirSync(`${root}/public/app`, { recursive: true });
 
+/** Some browsers ask for an .ico file. It is a PNG with a short header in front. */
+function asIco(png, size) {
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(1, 4);
+  header.writeUInt8(size, 6);
+  header.writeUInt8(size, 7);
+  header.writeUInt16LE(1, 10);
+  header.writeUInt16LE(32, 12);
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(header.length, 18);
+  return Buffer.concat([header, png]);
+}
+
 const { address, stop } = await startSite(3220);
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -18,12 +32,14 @@ try {
     // A phone may cut off everything outside a circle that is 80% as wide.
     ['public/app/icon-cut.png', 512, 0.72],
     ['src/app/apple-icon.png', 180, 0.86],
+    ['src/app/favicon.ico', 48, 1],
   ]) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
     await page.setContent(
       `<style>body{margin:0;background:${scale === 1 ? 'none' : '#1d2733'}}svg{display:block;width:100vw;transform:scale(${scale})}</style>${logo}`,
     );
-    writeFileSync(`${root}/${path}`, await page.screenshot({ omitBackground: true }));
+    const picture = await page.screenshot({ omitBackground: true });
+    writeFileSync(`${root}/${path}`, path.endsWith('.ico') ? asIco(picture, size) : picture);
     await page.close();
   }
 

@@ -7,18 +7,14 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="wrap">
-        <Link className="wordmark" href="/" prefetch={false}>
+        <Link className="wordmark" href="/">
           <LogoMark />
           LabelGauge
         </Link>
         <nav className="site-nav no-print" aria-label="Main">
           <Link href="/check">Check a label</Link>
-          <Link href="/rules" prefetch={false}>
-            Label rules
-          </Link>
-          <Link href="/saved" prefetch={false}>
-            Saved checks
-          </Link>
+          <Link href="/rules">Label rules</Link>
+          <Link href="/saved">Saved checks</Link>
         </nav>
       </div>
     </header>
@@ -48,21 +44,13 @@ export function SiteFooter() {
           Commodities) Rules, 2011.
         </p>
         <nav className="site-nav no-print" aria-label="More">
-          <Link href="/tools/unit-price-calculator" prefetch={false}>
-            Unit price calculator
-          </Link>
-          <Link href="/tools/label-text-size" prefetch={false}>
-            Label text size
-          </Link>
-          <Link href="/accuracy" prefetch={false}>
-            Accuracy
-          </Link>
-          <Link className="browser-only" href="/install" prefetch={false}>
+          <Link href="/tools/unit-price-calculator">Unit price calculator</Link>
+          <Link href="/tools/label-text-size">Label text size</Link>
+          <Link href="/accuracy">Accuracy</Link>
+          <Link className="browser-only" href="/install">
             Install the app
           </Link>
-          <Link href="/privacy" prefetch={false}>
-            Privacy
-          </Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
         <p>
           Made by <a href="https://skillnest-beige.vercel.app">SKILLNEST</a>

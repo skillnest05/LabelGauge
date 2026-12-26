@@ -47,7 +47,7 @@ export default function Home() {
             <Link className="button primary" href="/check">
               Check a label
             </Link>
-            <Link className="button browser-only" href="/install" prefetch={false}>
+            <Link className="button browser-only" href="/install">
               Install the app
             </Link>
           </div>
@@ -146,9 +146,7 @@ export default function Home() {
               <dt>Sent only if you save a check</dt>
               <dd>
                 The details you confirmed, the other label text and the result.{' '}
-                <Link href="/privacy" prefetch={false}>
-                  What we keep
-                </Link>
+                <Link href="/privacy">What we keep</Link>
               </dd>
             </div>
           </dl>
@@ -164,13 +162,7 @@ export default function Home() {
               const guide = GUIDES.find(({ rules }) => rules.includes(id));
               return (
                 <li key={id}>
-                  {guide ? (
-                    <Link href={`/rules/${guide.slug}`} prefetch={false}>
-                      {title}
-                    </Link>
-                  ) : (
-                    title
-                  )}
+                  {guide ? <Link href={`/rules/${guide.slug}`}>{title}</Link> : title}
                 </li>
               );
             })}
@@ -198,18 +190,14 @@ export default function Home() {
         <ul className={styles.tools}>
           <li className="glass">
             <h3>
-              <Link href="/tools/unit-price-calculator" prefetch={false}>
-                Unit price calculator
-              </Link>
+              <Link href="/tools/unit-price-calculator">Unit price calculator</Link>
             </h3>
             <strong>Rs 0.25 per g</strong>
             <p>The unit price to print when 500 g costs Rs 125.</p>
           </li>
           <li className="glass">
             <h3>
-              <Link href="/tools/label-text-size" prefetch={false}>
-                Label text size
-              </Link>
+              <Link href="/tools/label-text-size">Label text size</Link>
             </h3>
             <strong>1.5 mm tall</strong>
             <p>The smallest letters allowed on a main panel of 120 × 80 mm.</p>
