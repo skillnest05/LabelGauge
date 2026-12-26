@@ -51,7 +51,7 @@ export function PackStep({
       <h1 tabIndex={-1}>Tell us about the pack</h1>
 
       {!page.isPhoto && (
-        <section className={`stack ${styles.group}`}>
+        <section className="glass stack">
           <Choices
             legend={`Page ${pageNumber} of the file is ${mm(page.widthMm)} × ${mm(page.heightMm)} mm. Is that its real printed size?`}
             value={isRealSize}
@@ -74,7 +74,7 @@ export function PackStep({
         </section>
       )}
 
-      <section className={`stack ${styles.group}`}>
+      <section className="glass stack">
         <h2>Main panel</h2>
         <p>
           The side a buyer sees first. Its size sets how large the letters must be.
@@ -150,7 +150,7 @@ export function PackStep({
         />
       </section>
 
-      <section className={`stack ${styles.group}`}>
+      <section className="glass stack">
         <h2>Product</h2>
         <SelectField
           label="Type of product"

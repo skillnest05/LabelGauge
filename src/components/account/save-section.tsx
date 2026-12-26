@@ -40,7 +40,7 @@ export function SaveSection({
   };
 
   return (
-    <section className="stack section no-print" aria-labelledby="save-check">
+    <section className="glass stack no-print" aria-labelledby="save-check">
       <h2 id="save-check">Save this check</h2>
       {state.is === 'saved' ? (
         <p role="status">

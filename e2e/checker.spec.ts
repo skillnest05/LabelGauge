@@ -60,6 +60,10 @@ test('checks the sample label and points to its three mistakes', async ({ page }
     /Consumer care details/,
     /Letter height: MRP/,
   ]);
+  // Numbers beside the artwork and in the list show which problem is where.
+  for (const number of ['1', '2', '3']) {
+    await expect(page.getByText(number, { exact: true })).toHaveCount(2);
+  }
   await fixes.getByRole('button', { name: 'Look closer' }).last().click();
   await expect(page.getByText(/The bar is 1.5 mm/)).toBeVisible();
   await expectAccessible(page);
@@ -324,8 +328,8 @@ test('prints rulers that still match the artwork', async ({ page, isMobile }) =>
     const found = texts.find(({ str, transform }) => str === text && transform[1] === 0);
     return Number(found?.transform[4]) + Number(found?.width) / 2;
   };
-  // The artwork prints 90 mm wide, less 29 pixels for the side ruler and frame.
-  const sheetPoints = ((90 - (29 * 25.4) / 96) * 72) / 25.4;
+  // The artwork prints 90 mm wide, less 24 pixels for the side ruler.
+  const sheetPoints = ((90 - (24 * 25.4) / 96) * 72) / 25.4;
   test.skip(isMobile, 'Paper is the same size for every device');
   expect((across('70') - across('10')) / sheetPoints).toBeCloseTo(60 / 80, 2);
 });

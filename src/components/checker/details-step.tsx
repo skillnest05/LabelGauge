@@ -139,7 +139,7 @@ function DetailCard({
   );
   return (
     <section
-      className={`stack ${styles.card}`}
+      className={`glass stack ${styles.card}`}
       data-open={answer === 'unknown'}
       aria-labelledby={`detail-${field}`}
       onFocus={() => show()}

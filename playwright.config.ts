@@ -28,7 +28,12 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/check`,
     // Accounts work without a database, and are gone when the server stops.
-    env: { LABELGAUGE_MEMORY_STORE: 'yes', BETTER_AUTH_URL: `http://localhost:${PORT}` },
+    env: {
+      // Empty, so that tests never reach the real database named in .env.local.
+      MONGODB_URI: '',
+      LABELGAUGE_MEMORY_STORE: 'yes',
+      BETTER_AUTH_URL: `http://localhost:${PORT}`,
+    },
     reuseExistingServer: !process.env.CI,
   },
 });

@@ -29,7 +29,7 @@ export function SignInForm({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <form className="stack sign-in" onSubmit={(event) => void submit(event)} noValidate>
+    <form className="stack" onSubmit={(event) => void submit(event)} noValidate>
       <div className="field">
         <label htmlFor={`${id}-email`}>Email</label>
         <input

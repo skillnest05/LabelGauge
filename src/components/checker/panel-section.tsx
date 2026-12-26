@@ -80,7 +80,7 @@ export function PanelSection({
   };
 
   return (
-    <section className="stack section no-print" aria-labelledby="corrected-panel">
+    <section className="glass stack no-print" aria-labelledby="corrected-panel">
       <h2 id="corrected-panel">Get a corrected panel</h2>
       {plan.needs.length > 0 ? (
         <>

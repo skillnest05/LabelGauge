@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/check',
     scope: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#ffe100',
+    background_color: '#dfe9f3',
+    theme_color: '#dfe9f3',
     categories: ['business', 'productivity', 'utilities'],
     icons: [
       { src: '/app/icon-192.png', sizes: '192x192', type: 'image/png' },

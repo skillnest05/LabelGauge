@@ -19,6 +19,7 @@ import { ArtworkView, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { DetailsStep } from './details-step';
 import { PackStep } from './pack-step';
+import { failedChecks } from './report';
 import { ResultStep } from './result-step';
 import { UploadStep } from './upload-step';
 import { FIELD_LABELS } from './wording';
@@ -101,6 +102,10 @@ export function Checker() {
 
   const highlights = useMemo((): Highlight[] => {
     if (!details || step < 2) return [];
+    const failed =
+      step === 3 && outcome?.result.status === 'checked'
+        ? failedChecks(outcome.result.findings)
+        : [];
     const worst = (field: FieldName) => {
       if (step !== 3 || outcome?.result.status !== 'checked') return 'neutral';
       const verdicts = outcome.result.findings
@@ -113,36 +118,39 @@ export function Checker() {
       const { mark, answer } = details[field];
       if (!mark || answer === 'missing') return [];
       const { page, box } = mark.evidence;
-      return [{ page, box, label: FIELD_LABELS[field], tone: worst(field) } as const];
+      const numbers = failed.flatMap((finding, i) => (finding.field === field ? [i + 1] : []));
+      return [{ page, box, label: FIELD_LABELS[field], tone: worst(field), numbers } as const];
     });
   }, [details, outcome, pack, step]);
 
   const page = label?.pages[pageNumber - 1];
+  const progress = (
+    <nav aria-label="Progress" className="no-print">
+      <ol className={styles.steps}>
+        {STEPS.map((name, index) => (
+          <li key={name} aria-current={index === step ? 'step' : undefined}>
+            {index < step ? (
+              <button type="button" onClick={() => (index === 0 ? startAgain() : goTo(index))}>
+                {name}
+              </button>
+            ) : (
+              <span>{name}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
   return (
     <div className={`wrap ${styles.checker}`} ref={top}>
-      <nav aria-label="Progress" className="no-print">
-        <ol className={styles.steps}>
-          {STEPS.map((name, index) => (
-            <li key={name} aria-current={index === step ? 'step' : undefined}>
-              {index < step ? (
-                <button type="button" onClick={() => (index === 0 ? startAgain() : goTo(index))}>
-                  {index + 1}. {name}
-                </button>
-              ) : (
-                <span>
-                  {index + 1}. {name}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
-
       {!label || !page || !details || step === 0 ? (
-        <UploadStep onLoaded={start} />
+        <>
+          {progress}
+          <UploadStep onLoaded={start} />
+        </>
       ) : (
         <div className={styles.split}>
-          <div className={styles.artwork}>
+          <div className={`glass ${styles.artwork}`}>
             <ArtworkView
               page={page}
               pageNumber={pageNumber}
@@ -154,6 +162,7 @@ export function Checker() {
             />
           </div>
           <div>
+            {progress}
             {step === 1 && (
               <PackStep
                 pack={pack}

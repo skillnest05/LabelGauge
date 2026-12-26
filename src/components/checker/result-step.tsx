@@ -46,6 +46,21 @@ export function ResultStep({
         pages={label.pages}
         active={active}
         onShow={onShow}
+        actions={
+          <div className="actions no-print">
+            {result.status === 'checked' && (
+              <a className="button primary" href="#corrected-panel">
+                Get a corrected panel
+              </a>
+            )}
+            <a className="button" href="#save-check">
+              Save this check
+            </a>
+            <button type="button" className="button" onClick={() => window.print()}>
+              Print or save the report
+            </button>
+          </div>
+        }
       >
         {fileName}, checked against the rules for packs made on {formatDate(result.packedOn)}.
       </Report>
@@ -67,9 +82,6 @@ export function ResultStep({
       <div className="actions no-print">
         <button type="button" className="button" onClick={onEdit}>
           Change the details
-        </button>
-        <button type="button" className="button" onClick={() => window.print()}>
-          Print or save the report
         </button>
         <button type="button" className="button" onClick={onStartAgain}>
           Check another label

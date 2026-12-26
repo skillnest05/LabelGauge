@@ -17,7 +17,7 @@ function addOverlay() {
   const make = () => {
     const caption = document.createElement('div');
     caption.style.cssText =
-      'position:fixed;z-index:99999;left:0;right:0;bottom:0;padding:16px 40px;background:#ffe100;color:#000;border-top:4px solid #000;font:800 25px/1.25 var(--display);text-align:center';
+      'position:fixed;z-index:99999;left:0;right:0;bottom:0;padding:16px 40px;background:#1d2733;color:#fff;font:480 25px/1.25 var(--text);text-align:center';
     caption.textContent = sessionStorage.getItem('caption') ?? '';
     const pointer = document.createElement('div');
     pointer.innerHTML =

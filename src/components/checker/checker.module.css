@@ -1,43 +1,39 @@
 .checker {
-  padding-block: 1.5rem 2rem;
+  /* As wide as the screen on a phone, so the clipping below spares the soft shadows. */
+  box-sizing: content-box;
+  padding: 0.5rem 1rem 2rem;
   scroll-margin-top: 0.5rem;
+  /* The name of a detail at the edge of the artwork may be wider than a phone. */
+  overflow-x: clip;
 }
 .steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border: var(--rule);
-  margin-bottom: 2rem;
-}
-.steps li {
   display: flex;
-  background: var(--white);
-}
-.steps li + li {
-  border-left: var(--rule);
+  gap: 0.25rem;
+  margin: 0 0 0.75rem -0.75rem;
 }
 .steps li > * {
   display: flex;
   align-items: center;
-  flex: 1;
   min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.25rem 0.75rem;
   border: 0;
+  border-radius: 99px;
   background: none;
-  font-weight: 650;
-  text-align: left;
+  color: var(--soft);
 }
 .steps button {
-  cursor: pointer;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--cyan);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .steps button:hover {
-  background: var(--yellow-tint);
+  background: var(--white);
 }
-.steps li[aria-current] {
-  background: var(--black);
-  color: var(--white);
+.steps li[aria-current] > * {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .upload {
@@ -51,33 +47,24 @@
   align-content: end;
   gap: 1.25rem;
   min-height: 21rem;
-  padding: 1.75rem;
-  border: var(--rule);
-  background:
-    linear-gradient(var(--black), var(--black)) 1.75rem 1.25rem / 2px 22px no-repeat,
-    linear-gradient(var(--black), var(--black)) calc(1.75rem - 10px) calc(1.25rem + 10px) / 22px 2px
-      no-repeat,
-    linear-gradient(var(--black), var(--black)) calc(100% - 1.75rem) 1.25rem / 2px 22px no-repeat,
-    linear-gradient(var(--black), var(--black)) calc(100% - 1.75rem + 10px) calc(1.25rem + 10px) /
-      22px 2px no-repeat,
-    var(--cyan-tint);
-  box-shadow: 8px 8px 0 var(--black);
+  outline: 2px dashed var(--line);
+  outline-offset: -0.75rem;
+  padding: 2.25rem;
 }
 .drop[data-over='true'] {
-  background-color: var(--yellow);
+  outline-color: var(--cyan);
+  background: var(--cyan-tint);
 }
 .dropTitle {
-  font: 900 clamp(2rem, 1rem + 4vw, 3.75rem) / 1 var(--display);
-  font-stretch: 130%;
+  font-size: clamp(2.25rem, 1.2rem + 4vw, 4rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 .photos {
   display: grid;
   justify-items: start;
   gap: 1rem;
-  margin-top: 1rem;
-  padding: 1.5rem 1.75rem 1.75rem;
-  border: var(--rule);
-  background: var(--yellow-tint);
 }
 .thumbs {
   display: flex;
@@ -93,7 +80,7 @@
   width: 100%;
   height: 8rem;
   object-fit: cover;
-  border: 2px solid var(--black);
+  border-radius: var(--round-small);
 }
 /* A laptop has no camera to point at a pack. */
 .cameraButton {
@@ -105,11 +92,12 @@
   }
 }
 .progress {
-  font-weight: 650;
+  font-weight: 560;
 }
 .strip {
   width: 100%;
-  border: 2px solid var(--black);
+  border: 1px solid var(--line);
+  border-radius: var(--round-small);
   background: var(--white);
   overflow: hidden;
 }
@@ -120,20 +108,22 @@
   margin-top: 1.75rem;
 }
 .bullets li {
-  padding: 0.35rem 0;
-  border-top: 1.5px solid var(--black);
+  padding: 0.45rem 0;
+}
+.bullets li + li {
+  border-top: 1px solid var(--line);
 }
 .alert {
-  padding: 0.85rem 1rem;
-  border: var(--rule);
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--round-small);
   background: var(--magenta-tint);
-  font-weight: 650;
+  font-weight: 560;
 }
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: 2.75rem;
   align-items: start;
 }
 .artwork {
@@ -147,20 +137,19 @@
   margin-bottom: 0.75rem;
 }
 .pages [aria-pressed='true'] {
-  background: var(--black);
+  background: var(--ink);
   color: var(--white);
 }
 .proof {
   display: grid;
   grid-template: 24px auto / 24px minmax(0, 1fr);
   /* Keeps the whole page in view while the form scrolls. */
-  max-width: calc((100vh - 7rem) * var(--ratio) + 29px);
-  border: var(--rule);
-  background: var(--yellow);
+  max-width: calc((100vh - 9.5rem) * var(--ratio) + 24px);
+  margin-inline: auto;
 }
 .proof[data-photo] {
   display: block;
-  max-width: calc((100vh - 7rem) * var(--ratio));
+  max-width: calc((100vh - 9.5rem) * var(--ratio));
 }
 .rulerTop,
 .rulerLeft {
@@ -171,29 +160,28 @@
   grid-area: 1 / 2;
   width: 100%;
   height: 24px;
-  border-bottom: 2px solid var(--black);
 }
 .rulerLeft {
   grid-area: 2 / 1;
   width: 24px;
   height: 100%;
-  border-right: 2px solid var(--black);
 }
 .rulerTop line,
 .rulerLeft line,
 .loupeRuler line {
-  stroke: var(--black);
-  stroke-width: 1.25;
+  stroke: var(--soft);
+  stroke-width: 1;
 }
 .rulerTop text,
 .rulerLeft text {
-  font: 700 10px var(--text);
+  fill: var(--soft);
+  font: 500 10px var(--text);
 }
 .sheet {
   grid-area: 2 / 2;
   position: relative;
   background: var(--white);
-  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
 }
 .sheet[data-markable='true'] {
   cursor: crosshair;
@@ -213,6 +201,7 @@
   --tone: var(--cyan-deep);
   outline: 1.5px solid var(--tone);
   outline-offset: 2px;
+  border-radius: 2px;
 }
 .frame[data-tone='fail'] {
   --tone: var(--magenta);
@@ -231,43 +220,60 @@
   outline-style: solid;
   z-index: 1;
 }
+.badge {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 5px);
+  display: grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding-inline: 0.35rem;
+  border-radius: 99px;
+  background: var(--tone);
+  color: var(--white);
+  font: 600 0.8125rem/1 var(--text);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
 .frameLabel {
   position: absolute;
   bottom: calc(100% + 7px);
   left: -6px;
-  padding: 0.1rem 0.45rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 99px;
   background: var(--tone);
   color: var(--white);
-  font: 700 0.8125rem/1.4 var(--text);
+  font: 560 0.8125rem/1.5 var(--text);
   white-space: nowrap;
 }
 .marked {
-  border: 2px dashed var(--black);
-  background: rgb(255 225 0 / 0.35);
+  border: 2px dashed var(--ink);
+  background: rgb(255 216 0 / 0.3);
 }
 .sizeNote {
   margin-top: 0.5rem;
+  color: var(--soft);
   font-size: 0.9375rem;
 }
 
 .form {
-  gap: 1.75rem;
+  gap: 1.25rem;
 }
-.group {
-  padding-top: 1.25rem;
-  border-top: var(--rule);
+.form h2,
+.quietGroup > summary {
+  font-size: 1.3125rem;
 }
-.card {
-  padding: 1.1rem 1.25rem 1.25rem;
-  border: 2px solid var(--black);
+.form :is(h2, section) {
   scroll-margin-top: 1rem;
 }
 .card[data-open='true'] {
   background: var(--yellow-tint);
-  border-left-width: 10px;
 }
 .card:focus-within {
-  outline: 2px solid var(--black);
+  box-shadow:
+    0 0 0 2px var(--cyan),
+    var(--glass-edge);
 }
 .cardHead {
   display: flex;
@@ -277,7 +283,7 @@
   gap: 0.25rem 1rem;
 }
 .size {
-  font-weight: 650;
+  font-weight: 560;
   font-variant-numeric: tabular-nums;
 }
 .others {
@@ -292,125 +298,123 @@
 .picker summary,
 .quietGroup > summary {
   min-height: 2rem;
-  font-weight: 650;
+  font-weight: 560;
   cursor: pointer;
 }
 .picker > div {
   padding-top: 0.75rem;
 }
 
-.verdict {
+.summary {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.1rem;
-  align-items: start;
-  padding: 1.35rem;
-  border: var(--rule);
-  box-shadow: 8px 8px 0 var(--black);
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
 }
-.verdict[data-tone='fail'] {
-  background: var(--magenta);
-  color: var(--white);
-}
-.verdict[data-tone='review'] {
-  background: var(--yellow);
-}
-.verdict[data-tone='pass'] {
-  background: var(--green);
-  color: var(--white);
-}
-.verdict h1 {
-  margin-bottom: 0.4rem;
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+.summary p:first-of-type {
+  font-size: 1.125rem;
 }
 .icon {
-  width: 1.75rem;
-  height: 1.75rem;
   flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
 }
-.verdict .icon {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-.icon rect {
-  fill: var(--white);
-  stroke: var(--black);
-  stroke-width: 2;
+.icon circle {
+  fill: var(--soft);
 }
 .icon path {
   fill: none;
-  stroke: var(--black);
-  stroke-width: 3.5;
+  stroke: var(--white);
+  stroke-width: 2.75;
 }
-.icon[data-tone='fail'] path {
-  stroke: var(--magenta);
+.icon[data-tone='fail'] circle {
+  fill: var(--magenta);
 }
-.icon[data-tone='pass'] path {
-  stroke: var(--green);
+.icon[data-tone='pass'] circle {
+  fill: var(--green);
+}
+.icon[data-tone='review'] circle {
+  fill: var(--yellow);
+}
+.icon[data-tone='review'] path {
+  stroke: var(--ink);
+}
+.number {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--magenta);
+  color: var(--white);
+  font-weight: 600;
 }
 .findings {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
 }
+/* Its number, what is wrong, and what is printed against what is needed. */
 .finding {
   display: grid;
-  gap: 0.7rem;
-  padding: 1rem 1.15rem;
-  border: 2px solid var(--black);
-}
-.finding[data-tone='fail'] {
-  border-left: 10px solid var(--magenta);
-}
-.finding[data-tone='review'] {
-  border-left: 10px solid var(--yellow);
-}
-.findingHead {
-  display: flex;
+  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  gap: 0.6rem 0.9rem;
   align-items: center;
-  gap: 0.7rem;
+  padding: 1rem 1.35rem;
+  border-radius: var(--round);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
 }
-.findingHead h3 {
-  flex: 1;
+.finding p {
+  color: var(--soft);
 }
-.stamp {
-  padding: 0.05rem 0.5rem;
-  font-weight: 700;
-  white-space: nowrap;
-  border: 2px solid var(--black);
+.look,
+.finding > figure,
+.finding > .strip {
+  grid-column: 2 / -1;
 }
-.stamp[data-tone='fail'] {
-  background: var(--magenta-tint);
+.look {
+  justify-self: start;
 }
-.stamp[data-tone='review'] {
-  background: var(--yellow);
-}
-.stamp[data-tone='pass'] {
-  background: var(--green-tint);
+.quietGroup .look {
+  min-height: 1.75rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-decoration: underline var(--cyan) 1.5px;
+  text-underline-offset: 4px;
 }
 .compare {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 0.5rem 1.5rem;
+  max-width: 15rem;
+  text-align: right;
 }
-.compare dt {
-  font-size: 0.9375rem;
+.compare dt,
+.compare dd {
+  display: inline;
 }
 .compare dd {
-  font-size: 1.1875rem;
-  font-weight: 750;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.findingFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+.compare div:first-child:not(:only-child) dd {
+  font-size: 1.25rem;
+  font-weight: 520;
+  line-height: 1.3;
+}
+.finding[data-tone='fail'] .compare div:first-child:not(:only-child) dd {
+  color: var(--magenta);
+}
+/* Checks that passed are one quiet list, so the problems stand out. */
+.quietGroup {
+  padding-block: 0.65rem;
 }
 .quietGroup .findings {
-  margin-top: 1rem;
+  gap: 0;
+  padding-bottom: 0.5rem;
+}
+.quietGroup .finding {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 .loupe {
   margin: 0;
@@ -418,12 +422,15 @@
 .loupe > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  border: 2px solid var(--black);
+  border: 1px solid var(--line);
+  border-radius: var(--round-small);
+  background: var(--white);
+  overflow: hidden;
 }
 .loupeSide {
   position: relative;
   width: 5.25rem;
-  border-left: 2px solid var(--black);
+  border-left: 1px solid var(--line);
 }
 .needed {
   position: absolute;
@@ -432,9 +439,9 @@
   display: flex;
   align-items: center;
   padding-inline: 0.5rem;
-  background: var(--cyan);
-  border-block: 2px solid var(--black);
-  font-weight: 750;
+  background: rgb(0 159 227 / 0.22);
+  border-block: 1.5px solid var(--cyan-deep);
+  font-weight: 560;
   font-size: 0.9375rem;
   white-space: nowrap;
 }
@@ -457,18 +464,24 @@
   }
   .artwork {
     position: static;
+    padding: 0.75rem;
   }
   .proof {
-    max-width: calc(48vh * var(--ratio) + 29px);
+    max-width: calc(44vh * var(--ratio) + 24px);
   }
-  .steps li > * {
-    padding-inline: 0.4rem;
-    font-size: 0.875rem;
+  .steps {
+    justify-content: space-between;
+  }
+  /* Small enough that the marks of two lines of print do not cover each other. */
+  .badge {
+    min-width: 0.95rem;
+    height: 0.95rem;
+    padding-inline: 0.2rem;
+    font-size: 0.6875rem;
   }
   .drop {
-    min-height: 17rem;
-    /* Keeps the title clear of the crop marks. */
-    padding-top: 3.5rem;
+    min-height: 15rem;
+    padding: 1.9rem;
   }
 }
 .needs {
@@ -479,11 +492,24 @@
   list-style: none;
 }
 .needs li {
-  padding-left: 0.9rem;
-  border-left: 8px solid var(--yellow);
+  padding: 0.7rem 1rem;
+  border-radius: var(--round-small);
+  background: var(--yellow-tint);
 }
 .needs strong {
   display: block;
+}
+
+@media (max-width: 34rem) {
+  .finding {
+    align-items: start;
+    padding: 1rem;
+  }
+  .compare {
+    grid-column: 2 / -1;
+    max-width: none;
+    text-align: left;
+  }
 }
 
 @media print {
@@ -493,56 +519,39 @@
   .artwork {
     position: static;
     margin-bottom: 1.5rem;
+    padding: 0;
+    box-shadow: none;
   }
   .proof {
     max-width: 90mm;
+    margin-inline: 0;
   }
-  .finding,
-  .verdict {
+  .finding {
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
     box-shadow: none;
     break-inside: avoid;
   }
-  /* Checks that passed are a list, so the problems stand out. */
+  .findings {
+    gap: 0;
+  }
   .quietGroup {
     margin-top: 1rem;
-  }
-  .quietGroup .findings {
-    gap: 0;
-    margin-top: 0.5rem;
+    padding: 0;
+    box-shadow: none;
   }
   .quietGroup .finding {
-    grid-template-columns: 15rem 1fr 9rem;
-    gap: 0 1rem;
+    grid-template-columns: 1.1rem 1fr 13rem;
+    gap: 0 0.75rem;
     padding: 0.4rem 0;
     font-size: 0.8125rem;
-    border: 0;
-    border-top: 1px solid var(--black);
   }
-  .quietGroup .finding h3 {
-    font: 700 0.8125rem / 1.35 var(--text);
+  .quietGroup .finding :is(h3, dd, p, span) {
+    font-size: 0.8125rem !important;
   }
   .quietGroup .icon {
     width: 1.1rem;
     height: 1.1rem;
-  }
-  .quietGroup .stamp {
-    display: none;
-  }
-  .quietGroup .findingFoot {
-    grid-area: 1 / 3;
-    align-items: start;
-  }
-  .quietGroup .compare {
-    grid-area: 2 / 2 / auto / 4;
-    display: flex;
-    gap: 0 1.25rem;
-  }
-  .quietGroup .compare > div {
-    display: flex;
-    gap: 0.35rem;
-  }
-  .quietGroup .compare dt,
-  .quietGroup .compare dd {
-    font-size: inherit;
   }
 }

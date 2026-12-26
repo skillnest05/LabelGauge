@@ -25,13 +25,16 @@ export function SiteHeader() {
   );
 }
 
-/** A printer's registration mark, with the letter height marked at its side. */
+/** A letter with its height marked at its side. */
 function LogoMark() {
   return (
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-      <path d="M0 0h30v30H0z" />
-      <path d="M7 5v20M4 5h6M4 25h6" stroke="#ffe100" strokeWidth="2.5" fill="none" />
-      <path d="M14 25 19 5h2l5 20h-3.6l-1-4.6h-3.8l-1 4.6zm4.2-7.6h2.6L19.5 11z" fill="#fff" />
+    <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" rx="15" fill="#1d2733" />
+      <path d="M8 7.5v15M5.5 7.5h5M5.5 22.5h5" stroke="#ffd800" strokeWidth="2.5" fill="none" />
+      <path
+        d="M13.5 23 17.6 7h2l4.1 16h-3l-.8-3.7h-3.1l-.8 3.7zm3.5-6.1h2.1l-1.1-5.1z"
+        fill="#fff"
+      />
     </svg>
   );
 }

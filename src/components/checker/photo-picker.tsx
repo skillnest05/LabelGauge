@@ -73,7 +73,7 @@ export function PhotoPicker({
   const isOff = isDisabled || isBusy;
   const isFull = photos.length >= MOST;
   return (
-    <section className={styles.photos} aria-labelledby="photos-title">
+    <section className={`glass ${styles.photos}`} aria-labelledby="photos-title">
       <h2 id="photos-title">Only have the pack? Use photos</h2>
       <p>
         We read the text and fill in the details for you. Take one close, sharp photo of each side

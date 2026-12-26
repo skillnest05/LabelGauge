@@ -22,7 +22,7 @@ test('every public page is findable, complete and accessible', async ({ page, re
     titles.add(await page.title());
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     // Fonts found later make the browser lay out the whole page a second time.
-    await expect(page.locator('link[rel=preload][as=font]')).toHaveCount(2);
+    await expect(page.locator('link[rel=preload][as=font]')).toHaveCount(1);
     const { canonical, robots, description, picture, data, links, extra } = await page.evaluate(
       () => {
         const meta = (name: string) =>

@@ -144,15 +144,15 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 The app states these limits before a check starts. LabelGauge is a checking aid, not legal advice.
 
 ## 8. Design
-**Style:** neobrutalism in print-shop language.
-- Flat process inks (cyan, magenta, yellow, black) on pure white stock, 2-3 px black rules, hard offset shadows, square corners.
-- Crop marks, registration marks and a working millimetre ruler as the signature element.
-- Hero: a real label being measured live, with a slider that shrinks the text until it fails.
-- One expressive display font for headings and a highly readable font for data.
-- Pass, Fail and Needs review use a word, an icon and a colour, never colour alone.
-- Motion only where it explains: the ruler snapping to a letter. Honours reduced-motion settings.
+**Style:** a printer's light table. Printing films lie on glowing glass, so you see through the label.
+- Pale blue light, sheets of clear glass, and the process inks (cyan, magenta, yellow) as see-through films.
+- One idea carries it: the label lifted apart into artwork, colour, text and measurements.
+- One font, Geologica, light and large for headings.
+- Numbers on the artwork match the numbers in the list of problems. Every verdict has a word, so colour is never the only sign.
+- Made for cheap phones: the glass is a plain see-through colour, because blurring what is behind it is slow. Nothing moves all the time. The layers lift apart once, on wide screens only, and not at all for people who turn motion off.
+- WCAG 2.2 AA for contrast, keyboard use and target size.
 
-**Avoid:** purple gradients, glass cards, three identical feature boxes, stock dashboards, fake testimonials or numbers.
+**Avoid:** purple gradients, blurred glass, three identical feature boxes, stock dashboards, fake testimonials or numbers.
 **Every page footer:** "Made by SKILLNEST", linking to https://skillnest-beige.vercel.app
 
 ## 9. SEO

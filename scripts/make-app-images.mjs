@@ -21,9 +21,9 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
     await page.setContent(
-      `<style>body{margin:0;background:#000}svg{display:block;width:100vw;transform:scale(${scale})}</style>${logo}`,
+      `<style>body{margin:0;background:${scale === 1 ? 'none' : '#1d2733'}}svg{display:block;width:100vw;transform:scale(${scale})}</style>${logo}`,
     );
-    writeFileSync(`${root}/${path}`, await page.screenshot());
+    writeFileSync(`${root}/${path}`, await page.screenshot({ omitBackground: true }));
     await page.close();
   }
 

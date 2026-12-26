@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RULES, type CheckResult, type Finding, type Verdict } from '../../core/rules';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
 import { PageDrawing, PhotoStrip, type Highlight } from './artwork-view';
@@ -39,10 +39,24 @@ function headline(result: CheckResult, isPrinted: boolean): string {
   return 'Every check passed';
 }
 
+/** The failed checks in the order they are numbered, in the list and on the artwork. */
+export const failedChecks = (findings: readonly Finding[]) =>
+  findings.filter((finding) => finding.verdict === 'fail');
+
+function counts(findings: readonly Finding[]): string {
+  const count = (verdict: Verdict) =>
+    findings.filter((finding) => finding.verdict === verdict).length;
+  const [passed, review] = [count('pass'), count('review')];
+  const done = `${passed} ${passed === 1 ? 'check' : 'checks'} passed.`;
+  if (review === 0) return done;
+  return `${done} ${review} ${review === 1 ? 'needs' : 'need'} your own check.`;
+}
+
 /** The result of a check. With `pages`, each finding can also be shown on the artwork. */
 export function Report({
   result,
   children,
+  actions,
   requiredMm = 0,
   pages = [],
   active,
@@ -51,12 +65,13 @@ export function Report({
   result: CheckResult;
   /** One line under the headline, such as what was checked. */
   children: ReactNode;
+  /** What to do next, shown after the problems. */
+  actions?: ReactNode;
   requiredMm?: number;
   pages?: ArtworkPage[];
   active?: Highlight | undefined;
   onShow?: (highlight: Highlight | undefined) => void;
 }) {
-  const tone = result.status === 'checked' ? result.verdict : 'review';
   const findings = result.status === 'checked' ? result.findings : [];
   // A photo is of a pack that is already printed.
   const isPrinted = pages[0]?.isPhoto === true;
@@ -82,12 +97,10 @@ export function Report({
   }, []);
   return (
     <>
-      <div className={styles.verdict} data-tone={tone}>
-        <VerdictIcon verdict={tone} />
-        <div>
-          <h1 tabIndex={-1}>{headline(result, isPrinted)}</h1>
-          <p>{children}</p>
-        </div>
+      <div className={styles.summary}>
+        <h1 tabIndex={-1}>{headline(result, isPrinted)}</h1>
+        {findings.length > 0 && <p>{counts(findings)}</p>}
+        <p className="hint">{children}</p>
       </div>
       {result.status !== 'checked' && (
         <p>
@@ -97,13 +110,15 @@ export function Report({
       )}
       {GROUPS.map(([verdict, title]) => {
         const items = findings.filter((finding) => finding.verdict === verdict);
-        if (items.length === 0) return null;
+        if (items.length === 0)
+          return verdict === 'fail' ? <Fragment key={verdict}>{actions}</Fragment> : null;
         const list = (
           <ul className={styles.findings}>
             {items.map((finding, i) => (
               <FindingItem
                 key={`${finding.ruleId}-${i}`}
                 finding={finding}
+                number={verdict === 'fail' ? i + 1 : undefined}
                 requiredMm={requiredMm}
                 pages={pages}
                 active={active}
@@ -118,9 +133,10 @@ export function Report({
               {verdict === 'fail' && isPrinted ? 'Problems on this pack' : title}
             </h2>
             {list}
+            {verdict === 'fail' && actions}
           </section>
         ) : (
-          <details key={verdict} className={styles.quietGroup} data-print-open>
+          <details key={verdict} className={`glass ${styles.quietGroup}`} data-print-open>
             <summary>
               {title} ({items.length})
             </summary>
@@ -134,12 +150,14 @@ export function Report({
 
 function FindingItem({
   finding,
+  number,
   requiredMm,
   pages,
   active,
   onShow,
 }: {
   finding: Finding;
+  number: number | undefined;
   requiredMm: number;
   pages: ArtworkPage[];
   active: Highlight | undefined;
@@ -152,53 +170,55 @@ function FindingItem({
   const isActive = isOpen && active !== undefined && active.box === evidence?.box;
   return (
     <li className={styles.finding} data-tone={tone}>
-      <div className={styles.findingHead}>
+      {number === undefined ? (
         <VerdictIcon verdict={verdict} />
+      ) : (
+        <span className={styles.number} aria-hidden="true">
+          {number}
+        </span>
+      )}
+      <div>
         <h3>
           {titleOf(finding)}
           <span className="visually-hidden">: {VERDICT_WORDS[verdict]}</span>
         </h3>
-        <span className={styles.stamp} data-tone={tone} aria-hidden="true">
-          {VERDICT_WORDS[verdict]}
-        </span>
+        <p>
+          {message} <span className="hint">{clause}</span>
+        </p>
       </div>
-      <p>{message}</p>
       {(expected || actual) && (
         <dl className={styles.compare}>
           {actual && (
             <div>
-              <dt>On the label</dt>
+              <dt className="visually-hidden">On the label</dt>
               <dd>{actual}</dd>
             </div>
           )}
           {expected && (
             <div>
-              <dt>Needed</dt>
+              <dt>Needs </dt>
               <dd>{expected}</dd>
             </div>
           )}
         </dl>
       )}
-      <div className={styles.findingFoot}>
-        <span className="hint">{clause}</span>
-        {evidence && page && onShow && (
-          <button
-            type="button"
-            className="button small no-print"
-            aria-expanded={isActive}
-            onClick={() => {
-              setIsOpen(!isActive);
-              onShow(
-                isActive
-                  ? undefined
-                  : { ...evidence, tone, label: field ? FIELD_LABELS[field] : titleOf(finding) },
-              );
-            }}
-          >
-            {isActive ? 'Close' : 'Look closer'}
-          </button>
-        )}
-      </div>
+      {evidence && page && onShow && (
+        <button
+          type="button"
+          className={`button small no-print ${styles.look}`}
+          aria-expanded={isActive}
+          onClick={() => {
+            setIsOpen(!isActive);
+            onShow(
+              isActive
+                ? undefined
+                : { ...evidence, tone, label: field ? FIELD_LABELS[field] : titleOf(finding) },
+            );
+          }}
+        >
+          {isActive ? 'Close' : 'Look closer'}
+        </button>
+      )}
       {isActive && evidence && page?.isPhoto && (
         <PhotoStrip page={page} box={evidence.box} name={titleOf(finding)} />
       )}
@@ -269,14 +289,14 @@ function Loupe({
 
 export function VerdictIcon({ verdict }: { verdict: Verdict }) {
   const paths: Record<Verdict, string> = {
-    pass: 'M6 13l5 5 9-11',
-    fail: 'M7 7l12 12M19 7L7 19',
-    review: 'M13 6v9M13 18.5v2',
-    'not-applicable': 'M7 13h12',
+    pass: 'M7.5 13.5l4 4 7-8.5',
+    fail: 'M8.5 8.5l9 9M17.5 8.5l-9 9',
+    review: 'M13 6.5v8M13 17.5v2.5',
+    'not-applicable': 'M8 13h10',
   };
   return (
     <svg className={styles.icon} data-tone={verdict} viewBox="0 0 26 26" aria-hidden="true">
-      <rect x="1" y="1" width="24" height="24" />
+      <circle cx="13" cy="13" r="13" />
       <path d={paths[verdict]} />
     </svg>
   );

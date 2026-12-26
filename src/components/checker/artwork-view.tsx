@@ -9,6 +9,8 @@ export interface Highlight {
   box: Box;
   label: string;
   tone: 'neutral' | 'pass' | 'review' | 'fail';
+  /** The problems in the list that this place belongs to. */
+  numbers?: readonly number[];
 }
 
 /** The artwork with rulers in real millimetres, and a frame around each detail. */
@@ -141,7 +143,11 @@ export function ArtworkView({
                 className={styles.frame}
                 data-tone={highlight.tone}
                 style={place(highlight.box)}
-              />
+              >
+                {highlight.numbers && highlight.numbers.length > 0 && (
+                  <span className={styles.badge}>{highlight.numbers.join(', ')}</span>
+                )}
+              </span>
             ))}
           {activeHere && (
             <span

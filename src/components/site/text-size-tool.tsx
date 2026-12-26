@@ -29,52 +29,56 @@ export function TextSizeTool() {
 
   return (
     <div className="stack">
-      <Choices
-        legend="Shape of the pack"
-        value={shape}
-        options={[
-          ['box', 'Box or pouch'],
-          ['cylinder', 'Can, jar or bottle'],
-        ]}
-        onChange={setShape}
-      />
-      <Choices
-        legend="How the letters are made"
-        value={marking}
-        options={[
-          ['printed', 'Printed'],
-          ['moulded', 'Moulded into the pack'],
-        ]}
-        onChange={setMarking}
-      />
-      <div className="grid-2">
-        <TextField
-          label={shape === 'box' ? 'Height of the main side in mm' : 'Height in mm'}
-          value={height}
-          numeric
-          onChange={setHeight}
-        />
-        <TextField
-          label={shape === 'box' ? 'Width of the main side in mm' : 'Distance around it in mm'}
-          value={across}
-          numeric
-          onChange={setAcross}
-        />
-      </div>
-      <div className={styles.result} role="status">
-        {size ? (
-          <>
-            <p>Letters and digits must be at least</p>
-            <strong>{size.minimumMm} mm tall</strong>
-            <p>
-              The main panel is {Number(size.areaCm2.toFixed(1))} cm². Keep {size.minimumMm} mm
-              clear above and below the net quantity and {size.minimumMm * 2} mm on each side, or
-              more if its digits are taller.
-            </p>
-          </>
-        ) : (
-          <p>Enter both sizes in mm, such as 120 and 80.</p>
-        )}
+      <div className={`glass ${styles.tool}`}>
+        <div className="stack">
+          <Choices
+            legend="Shape of the pack"
+            value={shape}
+            options={[
+              ['box', 'Box or pouch'],
+              ['cylinder', 'Can, jar or bottle'],
+            ]}
+            onChange={setShape}
+          />
+          <Choices
+            legend="How the letters are made"
+            value={marking}
+            options={[
+              ['printed', 'Printed'],
+              ['moulded', 'Moulded into the pack'],
+            ]}
+            onChange={setMarking}
+          />
+          <div className="grid-2">
+            <TextField
+              label={shape === 'box' ? 'Height of the main side in mm' : 'Height in mm'}
+              value={height}
+              numeric
+              onChange={setHeight}
+            />
+            <TextField
+              label={shape === 'box' ? 'Width of the main side in mm' : 'Distance around it in mm'}
+              value={across}
+              numeric
+              onChange={setAcross}
+            />
+          </div>
+        </div>
+        <div className={styles.result} role="status">
+          {size ? (
+            <>
+              <p>Letters and digits must be at least</p>
+              <strong>{size.minimumMm} mm tall</strong>
+              <p>
+                The main panel is {Number(size.areaCm2.toFixed(1))} cm². Keep {size.minimumMm} mm
+                clear above and below the net quantity and {size.minimumMm * 2} mm on each side, or
+                more if its digits are taller.
+              </p>
+            </>
+          ) : (
+            <p>Enter both sizes in mm, such as 120 and 80.</p>
+          )}
+        </div>
       </div>
       {size && (
         <div className={styles.scroll} role="region" aria-label="Font sizes" tabIndex={0}>

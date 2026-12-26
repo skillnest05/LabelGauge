@@ -45,7 +45,7 @@ export function UploadStep({
       <div className="stack">
         <h1 tabIndex={-1}>Add your label</h1>
         <div
-          className={styles.drop}
+          className={`glass ${styles.drop}`}
           data-over={isOver}
           onDragOver={(event) => {
             event.preventDefault();

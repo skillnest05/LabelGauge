@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'LabelGauge' },
 };
 
-export const viewport: Viewport = { themeColor: '#ffe100' };
+export const viewport: Viewport = { themeColor: '#dfe9f3' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

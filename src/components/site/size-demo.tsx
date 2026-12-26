@@ -1,15 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DEMO_PANEL, demoFinding } from '../../site/demo';
+import { PackArt } from './pack-art';
 import styles from './site.module.css';
 import { Verdict } from './verdict';
 
 const START_MM = 2;
 const NEEDED_MM = 1.5;
 /** Digit height of the font in the drawing, as a share of its size. */
-const DIGIT_SHARE = 0.668;
-const ZOOM = 9;
+const DIGIT_SHARE = 0.715;
+const ZOOM = 8;
+/** The centre of the magnifier, and the line that its digits stand on. */
+const [LENS_X, LENS_Y] = [131, 66];
+const LINE_Y = LENS_Y + 9;
 
 /** A mark every 2 mm along the top and the side, longer at each centimetre. One path loads faster. */
 const marks = (length: number, draw: (mm: number, size: number) => string) =>
@@ -20,82 +24,76 @@ const RULERS = [
 ].join('');
 
 /** The sample pack with an MRP that can be resized, checked by the same rules as real artwork. */
-export function SizeDemo() {
+export function SizeDemo({ children }: { children: ReactNode }) {
   const [letterMm, setLetterMm] = useState(START_MM);
   const finding = demoFinding(letterMm);
   const fontMm = letterMm / DIGIT_SHARE;
-  // The frame ends after the price, which is 7.2 times as wide as the font is tall.
-  const frameMm = 7.2 * fontMm + 2.2;
+  // The frame ends after the price, which is 7.1 times as wide as the font is tall.
+  const frameMm = 7.1 * fontMm + 2.4;
   const { widthMm, heightMm } = DEMO_PANEL;
+  const neededTop = LINE_Y - NEEDED_MM * ZOOM;
 
   return (
-    <div className={styles.demo}>
-      <svg viewBox="0 0 150 131" role="img" aria-label="A sample pack with its MRP magnified">
-        <rect width={widthMm + 10} height={heightMm + 10} fill="#ffe100" stroke="#000" />
-        <path d={RULERS} stroke="#000" strokeWidth=".4" />
+    <div className={`glass ${styles.demo}`}>
+      <svg viewBox="0 0 184 131" role="img" aria-label="A sample pack with its MRP magnified">
+        <path d={RULERS} stroke="#43566a" strokeWidth=".4" />
         <g transform="translate(9.5 9.5)">
-          <path d="M0 0h80v120H0z" fill="#fff" stroke="#000" strokeWidth=".8" />
-          <path d="M0 0h80v60H0z" fill="#1f3fae" />
-          <circle cx="58" cy="40" r="16" fill="#ffd21f" />
-          <circle cx="58" cy="40" r="11" fill="#fff" />
-          <circle cx="58" cy="40" r="7" fill="#ff5a3c" />
-          <path d="M0 51q14.5-9 29 0t29 0 29 0v9H0z" fill="#7fd6ff" clipPath="inset(0 7px 0 0)" />
-          <text x="6" y="16" className={styles.brand}>
-            Vashmo
-          </text>
-          <text x="6" y="24" fontSize="5" fontWeight="700" fill="#ffd21f">
-            Dishwash Powder
-          </text>
-          <text x="6" y="70" fontSize="4.4">
+          <PackArt />
+          <text x="6" y="100" fontSize="3.7">
             Net Qty: 500 g
           </text>
-          <text x="6" y="78" fontSize={fontMm}>
-            MRP Rs 125.00 (incl. of all taxes)
+          <text x="6" y="82" fontSize={fontMm}>
+            MRP Rs 125.00 (Incl. of all taxes)
           </text>
+          <path d="M6 91h52M6 108h44M6 113h48" stroke="#c3d1df" strokeWidth="1.6" />
           <path
-            d={`M4.5 74h${frameMm}v5.8h-${frameMm}z`}
+            d={`M0 0h${widthMm}v${heightMm}H0z`}
             fill="none"
-            stroke="#000"
-            strokeWidth=".7"
+            stroke="#c3d1df"
+            strokeWidth=".4"
           />
         </g>
-        <path
-          d={`M${14 + frameMm} 89.3 62 97.4M${14 + frameMm} 83.5 62 73`}
-          stroke="#000"
-          strokeWidth=".7"
-        />
-        <path d="M64.5 75.5h85v51h-85z" />
-        <path d="M62 73h84.5v50H62z" fill="#fff" stroke="#000" strokeWidth="1.2" />
-        <svg x="62.6" y="73.6" width="83.3" height="48.8" viewBox="0 0 83.3 48.8">
-          <path d={`M0 ${38 - NEEDED_MM * ZOOM}h84v${NEEDED_MM * ZOOM}H0z`} fill="#dff3fb" />
+        <g stroke="#009fe3" strokeWidth=".7" fill="none">
+          <rect x="14.3" y="87.2" width={frameMm} height="5.6" rx="1" />
+          <path d={`M${14.3 + frameMm} 87.2 86 42M${14.3 + frameMm} 92.8 104 109`} />
+        </g>
+        <circle cx={LENS_X} cy={LENS_Y} r="51" fill="#fff" stroke="#1d2733" strokeWidth="2.4" />
+        <clipPath id="lens">
+          <circle cx={LENS_X} cy={LENS_Y} r="49.8" />
+        </clipPath>
+        <g clipPath="url(#lens)">
           <path
-            d={`M7 ${38 - NEEDED_MM * ZOOM}v${NEEDED_MM * ZOOM}M4.5 ${38 - NEEDED_MM * ZOOM}h5M4.5 38h5`}
-            stroke="#00587c"
-            strokeWidth="1.2"
+            d={`M80 ${neededTop}h102v${NEEDED_MM * ZOOM}H80z`}
+            fill="#009fe3"
+            fillOpacity=".22"
           />
-          <text x="13" y="38" fontSize={fontMm * ZOOM}>
+          <path d={`M80 ${neededTop}h102M80 ${LINE_Y}h102`} stroke="#00587c" strokeWidth=".5" />
+          <text x={LENS_X} y={LINE_Y} fontSize={fontMm * ZOOM} textAnchor="middle">
             125.00
           </text>
-          <text x="4.5" y="46" fontSize="5" fontWeight="700" fill="#00587c">
-            Blue band: the {NEEDED_MM} mm needed
+          <text x={LENS_X} y={LINE_Y + 12} fontSize="5" textAnchor="middle" fill="#00587c">
+            The blue band is {NEEDED_MM} mm
           </text>
-        </svg>
+        </g>
       </svg>
-      <div className={styles.controls}>
-        <label htmlFor="letter-height">Drag to resize the MRP: {letterMm.toFixed(1)} mm</label>
-        <input
-          id="letter-height"
-          type="range"
-          min="0.8"
-          max="2.6"
-          step="0.1"
-          value={letterMm}
-          aria-valuetext={`${letterMm.toFixed(1)} mm`}
-          onChange={(event) => setLetterMm(Number(event.target.value))}
-        />
-        <p role="status">
-          <Verdict verdict={finding.verdict} /> {finding.message}
-        </p>
+      <div className="stack">
+        {children}
+        <div className={styles.controls}>
+          <label htmlFor="letter-height">Drag to resize the MRP: {letterMm.toFixed(1)} mm</label>
+          <input
+            id="letter-height"
+            type="range"
+            min="0.8"
+            max="2.6"
+            step="0.1"
+            value={letterMm}
+            aria-valuetext={`${letterMm.toFixed(1)} mm`}
+            onChange={(event) => setLetterMm(Number(event.target.value))}
+          />
+          <p role="status">
+            <Verdict verdict={finding.verdict} /> {finding.message}
+          </p>
+        </div>
       </div>
     </div>
   );

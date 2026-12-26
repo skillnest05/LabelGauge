@@ -23,8 +23,8 @@ export function UnitPriceTool() {
   const answer = unitPriceFor(price, amount, unit);
 
   return (
-    <div className="stack">
-      <div className="grid-2">
+    <div className={`glass ${styles.tool}`}>
+      <div className="stack">
         <TextField label="MRP in rupees" value={price} numeric onChange={setPrice} />
         <TextField label="Net quantity" value={amount} numeric onChange={setAmount} />
         <SelectField
