@@ -171,6 +171,14 @@ Errors share one shape: `{ error: { code, message, fields? } }`. Another user's 
 
 **Known limits:** email addresses are not verified and forgotten passwords cannot be reset, because both need an email service. Shared reports show the result, never the contact details.
 
+## 7a. The installed app
+The site can be installed from the browser (`src/app/manifest.ts`). The app opens at `/check`.
+
+- **Only an installed app keeps an offline copy.** `src/components/app/app-updates.tsx` starts the service worker, `public/sw.js`, in the installed app. Website visitors download nothing extra.
+- **It keeps a fixed list.** The build writes `/offline-files.js` with the public pages, the browser files and what pdf.js needs. The photo reader is added when it is first used. `/api`, accounts, saved checks and shared reports are not on the list, and pages are fetched without cookies.
+- **One version at a time.** All kept pages and files come from the same build. A new version is loaded beside it and starts when the user chooses "Update now", or when the app is next opened after closing.
+- **No keys.** Database and sign-in keys are read only by server code. A test in `e2e/app.spec.ts` looks through everything a browser can load for them.
+
 ## 8. Folder structure
 ```
 labelgauge/

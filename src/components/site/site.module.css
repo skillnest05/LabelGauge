@@ -114,6 +114,12 @@
   padding-left: 1.4rem;
   list-style: square;
 }
+.numbered {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.6rem;
+  list-style: decimal;
+}
 .scroll {
   overflow-x: auto;
 }

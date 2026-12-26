@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { AppUpdates } from '../components/app/app-updates';
+import { KEEP_INSTALL_PROMPT } from '../components/app/installed';
 import { SiteFooter, SiteHeader } from '../components/site-frame';
 import { SITE_URL } from '../site/url';
 import { fonts } from './fonts';
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'LabelGauge', type: 'website', locale: 'en_IN' },
   twitter: { card: 'summary_large_image' },
   description: "Check pack artwork against India's packaged-goods label rules before you print.",
+  appleWebApp: { capable: true, title: 'LabelGauge' },
 };
 
 export const viewport: Viewport = { themeColor: '#ffe100' };
@@ -19,7 +22,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={fonts}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: KEEP_INSTALL_PROMPT }} />
         <SiteHeader />
+        <AppUpdates />
         <main id="main">{children}</main>
         <SiteFooter />
       </body>

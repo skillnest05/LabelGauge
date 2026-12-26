@@ -16,6 +16,8 @@ A pack sold in India must show details such as the MRP, unit price and net quant
 4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
 5. Saves a check and shares a report link, if you make an account.
 
+It can be [installed as an app](https://labelgauge.vercel.app/install) on a phone or computer, free and without an app store. The installed app checks labels without internet.
+
 It also has a unit price calculator, a label text size tool and eight plain guides to the rules.
 
 ## How it works
@@ -80,6 +82,7 @@ These need Google Chrome.
 - A photo does not show real sizes, so letter sizes, spacing and contrast are not checked from photos.
 - Photos are read in English only. Shiny, curved, blurred or hand-held packs are harder to read.
 - The photo reader is about 30 MB. It loads the first time you use photos, and the browser then keeps it.
+- Without internet, the installed app cannot sign in or save checks, and it reads photos only after it has read one with internet.
 - Text turned into shapes has to be marked and typed in by hand.
 - Email addresses are not verified, and a forgotten password cannot be reset yet.
 - It is a checking aid, not legal advice.

@@ -47,6 +47,9 @@ export default function Home() {
             <Link className="button primary" href="/check">
               Check a label
             </Link>
+            <Link className="button browser-only" href="/install" prefetch={false}>
+              Install the app
+            </Link>
           </div>
           <p>Free, with no account. Use artwork, photos of a pack or the sample label.</p>
         </div>
@@ -55,7 +58,7 @@ export default function Home() {
 
       <section className={`${styles.band} ${styles.cyan}`} aria-labelledby="private">
         <div className={`wrap ${styles.split}`}>
-          <h2 id="private">Your artwork stays on your computer</h2>
+          <h2 id="private">Your artwork stays on your device</h2>
           <div className="stack">
             <p className={styles.lead}>
               The PDF is opened, measured and checked inside your browser. It is never uploaded, so

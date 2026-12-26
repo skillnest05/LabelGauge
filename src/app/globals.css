@@ -360,6 +360,26 @@ details[open] > summary {
 .site-nav a {
   padding-block: 0.4rem;
 }
+.update-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: var(--rule);
+  background: var(--yellow-tint);
+}
+.install-message {
+  min-height: 3rem;
+}
+/* There is nothing to install from inside the installed app. */
+@media (display-mode: standalone) {
+  .browser-only {
+    display: none !important;
+  }
+}
 .site-footer {
   margin-top: 5rem;
   border-top: var(--rule);

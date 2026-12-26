@@ -66,7 +66,7 @@ test('every public page is findable, complete and accessible', async ({ page, re
 test('the demo fails when the letters get too small', async ({ page }) => {
   await page.goto('/');
   const slider = page.getByRole('slider', { name: /resize the MRP/ });
-  const verdict = page.getByRole('status');
+  const verdict = page.getByRole('main').getByRole('status');
   await expect(verdict).toContainText('Pass');
   await slider.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
@@ -77,7 +77,7 @@ test('the demo fails when the letters get too small', async ({ page }) => {
 });
 
 test('the calculators answer, and explain what they need', async ({ page }) => {
-  const answer = page.getByRole('status');
+  const answer = page.getByRole('main').getByRole('status');
   await page.goto('/tools/unit-price-calculator');
   await expect(answer).toContainText('Rs 0.25 per g');
   await page.getByLabel('Net quantity').fill('1.5');

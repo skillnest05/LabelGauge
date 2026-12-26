@@ -14,6 +14,7 @@ const PAGES = [
   '/tools/label-text-size',
   '/rules/letter-size',
   '/accuracy',
+  '/install',
 ];
 
 const { address: site, stop } = await startSite(PORT);

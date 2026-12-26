@@ -38,6 +38,7 @@
     "demo": "node scripts/record-demo.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "sample": "node scripts/make-sample.mjs",
+    "app-images": "node scripts/make-app-images.mjs",
     "social": "node scripts/make-social-images.mjs"
   },
   "devDependencies": {

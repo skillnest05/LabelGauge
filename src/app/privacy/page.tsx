@@ -33,6 +33,13 @@ export default function Page() {
         </p>
       </section>
       <section className="stack section">
+        <h2>If you install the app</h2>
+        <p>
+          It keeps the public pages, the checker and the photo reader on your device, so that it
+          works without internet. Your labels, photos, account and saved checks are not kept there.
+        </p>
+      </section>
+      <section className="stack section">
         <h2>Cookies and tracking</h2>
         <p>There is one cookie, which keeps you signed in. There are no ads and no trackers.</p>
       </section>

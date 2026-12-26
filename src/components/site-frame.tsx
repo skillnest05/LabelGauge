@@ -54,6 +54,9 @@ export function SiteFooter() {
           <Link href="/accuracy" prefetch={false}>
             Accuracy
           </Link>
+          <Link className="browser-only" href="/install" prefetch={false}>
+            Install the app
+          </Link>
           <Link href="/privacy" prefetch={false}>
             Privacy
           </Link>

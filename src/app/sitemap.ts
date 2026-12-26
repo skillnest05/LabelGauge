@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/tools/unit-price-calculator',
     '/tools/label-text-size',
     '/accuracy',
+    '/install',
     '/privacy',
   ];
   return [
