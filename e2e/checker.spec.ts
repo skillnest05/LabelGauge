@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -110,12 +110,16 @@ test('measures a line the user points to', async ({ page }) => {
   await expect(mrp.getByText(/^Digits 2\.6/)).toBeVisible();
 });
 
-test('explains files it cannot read', async ({ page }) => {
+test('explains files it cannot read', async ({ page }, testInfo) => {
   await page.goto('/check');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
-  const add = (name: string, buffer: Buffer) =>
-    page.getByLabel('Artwork PDF').setInputFiles({ name, mimeType: 'application/pdf', buffer });
+  // From a real file, because sending 26 MB through the test tool is slow.
+  const add = async (name: string, content: Buffer) => {
+    const path = testInfo.outputPath(name);
+    await writeFile(path, content);
+    await page.getByLabel('Artwork PDF').setInputFiles(path);
+  };
   await add('notes.pdf', Buffer.from('just some text'));
   await expect(page.getByRole('main').getByRole('alert')).toContainText('not a PDF');
   await add('big.pdf', Buffer.alloc(26 * 1024 * 1024));

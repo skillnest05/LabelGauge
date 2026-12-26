@@ -5,17 +5,18 @@ const PORT = 3217;
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 4,
-  timeout: 30_000,
+  // The computers of GitHub are slower, and run the site and the browsers at the same time.
+  workers: process.env.CI ? 2 : 4,
+  timeout: process.env.CI ? 60_000 : 30_000,
   // Nothing on a page takes this long, so a missing button fails quickly.
-  expect: { timeout: 7_000 },
+  expect: { timeout: process.env.CI ? 15_000 : 7_000 },
   forbidOnly: !!process.env.CI,
   // On GitHub, the reason for a failure is also shown on the page of the run.
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
-    actionTimeout: 7_000,
+    actionTimeout: process.env.CI ? 15_000 : 7_000,
     trace: 'retain-on-failure',
   },
   projects: [

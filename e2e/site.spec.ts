@@ -5,6 +5,8 @@ import { expect, test } from '@playwright/test';
 const pathOf = (address: string) => new URL(address).pathname;
 
 test('every public page is findable, complete and accessible', async ({ page, request }) => {
+  // Visits every page, so it gets three times as long as other tests.
+  test.slow();
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) =>
     pathOf(address ?? ''),
