@@ -122,12 +122,21 @@ export function readAmount(text: string, mayCountAnything = false): Read<Amount>
 
 const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])(?:\\s*/-)?`, 'g');
 const PLAIN_MONEY = pattern(
-  `(?<![\\d.,/\\p{L}-])(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`,
+  `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`,
 );
 const PLAIN_MONEY_WITH_DASH = pattern(`(?<![\\d.,/\\p{L}-])(${NUMBER})\\s*/-`);
 const PER = pattern(`(?:(?<!\\p{L})per|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`);
 
 const toPaise = (text: string) => Math.round(toNumber(text) * 100);
+
+const STAMPED_MONEY = /^[^\p{L}\p{N}]{0,3}(\d+\.\d{2})[^\p{L}\p{N}%]*$/u;
+
+/** A price with a currency sign, one like "520/-", or a line that says only "225.00". */
+export function readMoney(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
+  if (text.search(MONEY) >= 0) return readPrice(text);
+  const stamped = STAMPED_MONEY.exec(text) ?? PLAIN_MONEY_WITH_DASH.exec(text);
+  return read(stamped, { paise: toPaise(stamped?.[1] ?? '') });
+}
 
 /** The price in the text, leaving out prices per gram and so on. */
 export function readPrice(text: string): Read<Pick<Mrp, 'paise'>> | undefined {

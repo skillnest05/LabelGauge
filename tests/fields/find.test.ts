@@ -255,16 +255,16 @@ describe('findDetails', () => {
     expect(consumerCare[0]?.value.address).toBe('Lalbagh, Kannauj 209725');
   });
 
-  it('reads a phone line that is set a little lower, but not a far one', () => {
+  it('reads a phone line that is set a little lower, and only suggests a far one', () => {
     const [care, phone] = label(
       'Consumer care manager, 3 Mill Road, Thane 421501',
       'Ph: 0251 000 8055',
     );
     const at = (y: number) =>
-      findDetails([care as LabelLine, { ...(phone as LabelLine), start: [10, y] }]).consumerCare[0]
-        ?.value.phone;
-    expect(at(17)).toBe('0251 000 8055');
-    expect(at(30)).toBeUndefined();
+      findDetails([care as LabelLine, { ...(phone as LabelLine), start: [10, y] }]).consumerCare[0];
+    const value = expect.objectContaining({ phone: '0251 000 8055' });
+    expect(at(17)).toMatchObject({ value, isGuess: false });
+    expect(at(30)).toMatchObject({ value, isGuess: true });
   });
 
   it('finds nothing on an empty label', () => {

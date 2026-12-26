@@ -30,7 +30,7 @@ const PACKED = String.raw`(?:re-?packed|packed|pkd)\.?`;
 const SOLD = String.raw`(?:marketed|mktd|mkt|distributed|sold)\.?`;
 const IMPORTED = String.raw`(?:imported|imp)\.?`;
 const ANY_ROLE = `(?:${[MADE, PACKED, SOLD, IMPORTED].join('|')})`;
-const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*by`;
+const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*(?:in\s*india\s*)?by`;
 /** A noun is a caption only when something follows it like a caption, not inside a sentence. */
 const AS_CAPTION = String.raw`(?:'?s)?(?:\s*(?:name|address|details)(?:${AND}address)?)?(?=\s*(?:[:|/-]|$))`;
 /** "at the manufacturer's address" is not a caption. */
@@ -45,6 +45,10 @@ const BUYER = String.raw`(?:consumer|customer|cust\.?)`;
 
 const SOURCES: [CaptionKind, string][] = [
   ['maker', `${MADE}${BY}`],
+  [
+    'maker',
+    String.raw`for\s*(?:mfg|mfd|manufacturing)\.?\s*(?:unit|address)(?=\s*,?\s*(?:see|refer))`,
+  ],
   [
     'maker',
     String.raw`(?:name${AND}address\s*of\s*(?:the\s*)?|${NOT_IN_SENTENCE})(?:manufacturer|mfr\.?|maker)${AS_CAPTION}`,
@@ -74,6 +78,9 @@ const SOURCES: [CaptionKind, string][] = [
     String.raw`net\s*(?:qty|quantity|wt|weight|vol|volume|contents?|length|measure|mass)\.?`,
   ],
   ['quantity', String.raw`(?:contents?|quantity|qty\.?)(?=\s*(?:[:-]|\d))`],
+  ['quantity', String.raw`^(?:weight|wt\.?)(?=\s*:?\s*\d)`],
+  // The end of "Net vol. when packed:", when it is set on two lines.
+  ['quantity', String.raw`^when\s*packed(?=\s*:?\s*\d)`],
   ['madeOn', String.raw`${PERIOD}(?:mfg|mfd|manufactur(?:e|ing)|production)\.?`],
   [
     'madeOn',
@@ -105,7 +112,7 @@ const SOURCES: [CaptionKind, string][] = [
   ],
   [
     'other',
-    String.raw`batch(?=\s*(?:[:|-]|$|[a-z]*\d))|lot(?=\s*:)|(?:batch|lot|b\.)\s*(?:no|number)\.?`,
+    String.raw`(?<!(?:of|the)\s)(?:batch(?=\s*(?:[:|-]|$|[a-z]*\d))|lot(?=\s*:)|(?:batch|lot|b\.)\s*(?:no|number)\.?)`,
   ],
   [
     'other',

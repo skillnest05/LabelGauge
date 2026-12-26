@@ -3,6 +3,7 @@ import type { CaptionKind } from './captions';
 import { readContact } from './contact';
 import {
   below,
+  centredBelow,
   flowOf,
   joinFlows,
   partsOf,
@@ -15,8 +16,21 @@ import {
   type PlacedCaption,
   type Row,
 } from './layout';
+import {
+  expectedPrices,
+  guessContact,
+  guessDate,
+  guessGoods,
+  guessRepeatedGoods,
+  guessMaker,
+  guessName,
+  guessPrice,
+  guessQuantity,
+  guessUnitPrice,
+} from './guesses';
 import { readParty } from './party';
 import {
+  PIN_CODE,
   readAmount,
   readDate,
   readPrice,
@@ -97,43 +111,54 @@ export function findDetails(lines: LabelLine[]): Suggestions {
   const packer = parties('packer');
   const importer = parties('importer');
 
+  const hasParty = [maker, packer, importer].some((found) => found.length > 0);
+  const madeOn = readAll(of('madeOn', 'packedOn', 'importedOn'), readDate).map(suggest);
+  const mrp = readAll(of('mrp'), readPrice).map((item) =>
+    suggest({ ...item, value: { ...item.value, saysInclusiveOfAllTaxes: isInclusive } }),
+  );
+  const consumerCare = bestContact(of('consumerCare'), rows, { maker, packer, importer });
+
+  const captioned = [
+    ...readAll(of('netQuantity'), (text) => readAmount(text, true)),
+    ...readAll(of('quantity'), (text) => readAmount(text)),
+  ].map(({ flow, value, end }) => {
+    const wording = end + restOfWording(flow.text.slice(end));
+    const text = printed(flow, 0, wording);
+    return { value: { ...value, text }, parts: partsOf(flow, 0, wording), isGuess: false };
+  });
+  // A number without a unit may belong to something else if it is not on the line of its caption.
+  const isDoubtful = ({ value, parts }: (typeof captioned)[number]) =>
+    value.unitShown === 'other' && new Set(parts.map(({ line }) => line)).size > 1;
+  const netQuantity = distinct([
+    ...captioned.filter((item) => !isDoubtful(item)),
+    ...guessQuantity(rows),
+    ...captioned.filter(isDoubtful),
+  ]);
+  const unitPrice = distinct([
+    ...readAll(of('unitPrice'), (text, caption) => {
+      const value = readUnitPrice(caption + text);
+      return value && { ...value, end: value.end - caption.length };
+    }).map(suggest),
+    ...guessUnitPrice(rows),
+  ]);
+  const expected = expectedPrices(unitPrice, netQuantity);
+
   return {
-    maker: distinct(maker),
+    maker: distinct(hasParty ? maker : guessMaker(rows)),
     packer: distinct(packer),
     importer: distinct(importer),
     countryOfOrigin: distinct(readAll(of('countryOfOrigin', 'madeIn'), readWords).map(suggest)),
     commonName: distinct([
       ...readAll(of('commonName'), readWords).map(suggest),
+      ...guessGoods(rows),
+      ...guessRepeatedGoods(rows),
       ...guessName(rows, [...maker, ...packer, ...importer]),
     ]),
-    netQuantity: distinct([
-      ...[
-        ...readAll(of('netQuantity'), (text) => readAmount(text, true)),
-        ...readAll(of('quantity'), (text) => readAmount(text)),
-      ].map(({ flow, value, end }) => {
-        const wording = end + restOfWording(flow.text.slice(end));
-        const text = printed(flow, 0, wording);
-        return { value: { ...value, text }, parts: partsOf(flow, 0, wording), isGuess: false };
-      }),
-      ...guessQuantity(rows),
-    ]),
-    madeOn: distinct(readAll(of('madeOn', 'packedOn', 'importedOn'), readDate).map(suggest)),
-    mrp: distinct(
-      readAll(of('mrp'), readPrice).map((item) =>
-        suggest({
-          ...item,
-          value: { ...item.value, saysInclusiveOfAllTaxes: isInclusive },
-        }),
-      ),
-    ),
-    unitPrice: distinct([
-      ...readAll(of('unitPrice'), (text, caption) => {
-        const value = readUnitPrice(caption + text);
-        return value && { ...value, end: value.end - caption.length };
-      }).map(suggest),
-      ...guessUnitPrice(rows),
-    ]),
-    consumerCare: distinct(bestContact(of('consumerCare'), rows, { maker, packer, importer })),
+    netQuantity,
+    madeOn: distinct(madeOn.length > 0 ? madeOn : guessDate(rows)),
+    mrp: distinct(mrp.length > 0 ? mrp : guessPrice(rows, isInclusive, expected)),
+    unitPrice,
+    consumerCare: distinct(consumerCare.length > 0 ? consumerCare : guessContact(rows)),
   };
 }
 
@@ -189,7 +214,7 @@ function valueFlows(item: Found, rows: Row[]): Flow[] {
     flows.push(across);
     next = rightOf(next, rows);
   }
-  const under = uncaptioned(below(item.row, rows));
+  const under = uncaptioned(below(item.row, rows) ?? centredBelow(item.row, rows));
   if (under) flows.push(joinFlows(flow, under));
   return flows;
 }
@@ -200,6 +225,13 @@ const STARTS_WITH_CONTACT = /^(?:ph|tel|call|mob|toll|e-?mail|\+?\d[\d -]{7}|\S+
 function contactLineBelow(row: Row, rows: Row[], left: number, keep: CaptionKind[]) {
   const next = keep.includes('consumerCare') ? below(row, rows, left, 3) : undefined;
   return next && STARTS_WITH_CONTACT.test(next.plain.text) ? next : undefined;
+}
+
+/** The next line of a paragraph, which is set to the left or centred. */
+function nextLine(row: Row, rows: Row[], left: number): Row | undefined {
+  return [below(row, rows, left), below(row, rows), centredBelow(row, rows, 2)]
+    .filter((next) => next !== undefined)
+    .sort((a, b) => a.baseline - b.baseline)[0];
 }
 
 /** Continues a paragraph downwards until a new caption or a gap. `keep` lists captions to read past. */
@@ -213,8 +245,12 @@ function paragraph(
   let text = flow;
   let row = last;
   for (;;) {
-    const next = below(row, rows, last.left) ?? contactLineBelow(row, rows, last.left, keep);
-    if (!next || next.size > row.size * 1.2 || next.size < row.size * 0.8) return text;
+    const next = nextLine(row, rows, last.left) ?? contactLineBelow(row, rows, last.left, keep);
+    if (!next) return text;
+    // The end of an address is sometimes set smaller. A PIN code shows that it belongs to it.
+    const isRestOfAddress = !PIN_CODE.test(text.text) && PIN_CODE.test(next.plain.text);
+    const least = isRestOfAddress ? 0.6 : 0.8;
+    if (next.size > row.size / (least + 0.03) || next.size < row.size * least) return text;
     // In a table, a new entry in the caption column starts a new detail.
     const isNextEntry =
       captionColumn &&
@@ -302,50 +338,4 @@ function readWords(text: string): Read<{ text: string }> | undefined {
 /** How much text after the amount still belongs to it, such as "when packed". */
 function restOfWording(text: string): number {
   return /^(?:(?!\s{2}|\.\s|\.$|[|;\n]).)*/u.exec(text)?.[0].length ?? 0;
-}
-
-/** A line that says only "500 g" or "1 L". */
-function guessQuantity(rows: Row[]): Suggestion<ValueOf<'netQuantity'>>[] {
-  return rows.flatMap((row) => {
-    const amount = readAmount(row.plain.text);
-    const isWholeLine = amount?.start === 0 && amount.end === row.plain.text.length;
-    if (!isWholeLine || amount.value.kind === 'count') return [];
-    const flow = flowOf(row, 0);
-    const text = printed(flow, 0, flow.text.length);
-    return [
-      { value: { ...amount.value, text }, parts: partsOf(flow, 0, amount.end), isGuess: true },
-    ];
-  });
-}
-
-/** A price per unit without a caption, such as "₹0.50/ml". */
-function guessUnitPrice(rows: Row[]): Suggestion<ValueOf<'unitPrice'>>[] {
-  return rows.flatMap((row) => {
-    const price = readUnitPrice(row.plain.text, true);
-    if (!price) return [];
-    const flow = flowOf(row, 0);
-    return [{ value: price.value, parts: partsOf(flow, price.start, price.end), isGuess: true }];
-  });
-}
-
-const NOT_A_NAME =
-  /[%₹@]|\d{6}|(?<!\p{L})(?:save|free|extra|new|offer|rs|worth|buy|taxes|per|tel|phone|pvt|ltd)(?!\p{L})/iu;
-
-/** Without a caption, the product name is usually the largest text after the brand. */
-function guessName(rows: Row[], parties: Suggestion<Party>[]): Suggestion<{ text: string }>[] {
-  const candidates = rows
-    .filter(({ plain, captions }) => {
-      const isWords = (plain.original.match(/[\p{L}\p{M}]/gu)?.length ?? 0) >= 3;
-      return isWords && captions.length === 0 && !NOT_A_NAME.test(plain.text);
-    })
-    .sort((a, b) => b.size - a.size);
-  const [largest, second] = candidates;
-  if (!largest) return [];
-
-  const firstWord = largest.plain.original.split(/\s/)[0]?.toLowerCase() ?? '';
-  const isBrand = parties.some(({ value }) => value.name.toLowerCase().startsWith(firstWord));
-  const row = second && (isBrand || second.size > 0.3 * largest.size) ? second : largest;
-  const flow = flowOf(row, 0);
-  const text = printed(flow, 0, flow.text.length);
-  return [{ value: { text }, parts: partsOf(flow, 0, flow.text.length), isGuess: true }];
 }

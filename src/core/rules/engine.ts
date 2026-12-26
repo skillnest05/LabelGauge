@@ -5,13 +5,15 @@ import { worst } from './shared';
 import type { CheckResult, Finding, LabelFacts, Rule } from './types';
 
 /** Date of the latest amendment covered: G.S.R. 826(E), 21 September 2026. */
+// Plain comparing, because localeCompare loads language data and holds up the home page on a phone.
 export const RULES_VERSION = '2026-09-21';
 
 /** The unit price rule took its current form on this date. */
 const FIRST_SUPPORTED_DATE = '2024-01-01';
 
+// Plain comparing, because localeCompare loads language data and holds up the home page on a phone.
 export const RULES: readonly Rule[] = [...detailRules, ...quantityRules, ...legibilityRules].sort(
-  (a, b) => a.id.localeCompare(b.id),
+  (a, b) => (a.id < b.id ? -1 : 1),
 );
 
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

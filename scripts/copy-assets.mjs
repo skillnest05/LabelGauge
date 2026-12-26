@@ -15,12 +15,12 @@ cpSync(
   `${root}/public/panel-font.woff`,
 );
 
+// The two PaddleOCR models are part of this project. The engine that runs them is a package.
+cpSync(`${root}/models/pp-ocrv6-small`, `${root}/public/reader`, { recursive: true });
 for (const file of [
-  'tesseract.js/dist/worker.min.js',
-  'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
-  '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
-  'tesseract.js/LICENSE.md',
-  'tesseract.js/dist/worker.min.js.LICENSE.txt',
+  'ort.wasm.min.mjs',
+  'ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm',
 ]) {
-  cpSync(`${root}/node_modules/${file}`, `${root}/public/ocr/${file.split('/').at(-1)}`);
+  cpSync(`${root}/node_modules/onnxruntime-web/dist/${file}`, `${root}/public/reader/${file}`);
 }

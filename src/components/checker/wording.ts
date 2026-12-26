@@ -49,6 +49,8 @@ export const PHOTO_PROBLEMS: Record<PhotoProblem, string> = {
   'too-many': 'You can add up to 6 photos. Remove some and try again.',
   'no-text':
     'We could not find any text. Move closer, hold the phone steady and avoid shine on the pack.',
+  'not-read':
+    'This device ran out of room while reading. Close other tabs, or read fewer photos at once.',
   'not-loaded': 'The text reader did not load. Check your internet connection and try again.',
 };
 

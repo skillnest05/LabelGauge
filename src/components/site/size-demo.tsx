@@ -11,6 +11,14 @@ const NEEDED_MM = 1.5;
 const DIGIT_SHARE = 0.668;
 const ZOOM = 9;
 
+/** A mark every 2 mm along the top and the side, longer at each centimetre. One path loads faster. */
+const marks = (length: number, draw: (mm: number, size: number) => string) =>
+  Array.from({ length: length / 2 + 1 }, (_, i) => draw(i * 2 + 9.5, i % 5 === 0 ? -5 : -2.5));
+const RULERS = [
+  ...marks(DEMO_PANEL.widthMm, (mm, size) => `M${mm} 9.5v${size}`),
+  ...marks(DEMO_PANEL.heightMm, (mm, size) => `M9.5 ${mm}h${size}`),
+].join('');
+
 /** The sample pack with an MRP that can be resized, checked by the same rules as real artwork. */
 export function SizeDemo() {
   const [letterMm, setLetterMm] = useState(START_MM);
@@ -19,28 +27,12 @@ export function SizeDemo() {
   // The frame ends after the price, which is 7.2 times as wide as the font is tall.
   const frameMm = 7.2 * fontMm + 2.2;
   const { widthMm, heightMm } = DEMO_PANEL;
-  const marks = (length: number) => Array.from({ length: length / 2 + 1 }, (_, i) => i * 2);
 
   return (
     <div className={styles.demo}>
       <svg viewBox="0 0 150 131" role="img" aria-label="A sample pack with its MRP magnified">
         <rect width={widthMm + 10} height={heightMm + 10} fill="#ffe100" stroke="#000" />
-        {marks(widthMm).map((mm) => (
-          <path
-            key={mm}
-            d={`M${mm + 9.5} 9.5v${mm % 10 === 0 ? -5 : -2.5}`}
-            stroke="#000"
-            strokeWidth=".4"
-          />
-        ))}
-        {marks(heightMm).map((mm) => (
-          <path
-            key={mm}
-            d={`M9.5 ${mm + 9.5}h${mm % 10 === 0 ? -5 : -2.5}`}
-            stroke="#000"
-            strokeWidth=".4"
-          />
-        ))}
+        <path d={RULERS} stroke="#000" strokeWidth=".4" />
         <g transform="translate(9.5 9.5)">
           <path d="M0 0h80v120H0z" fill="#fff" stroke="#000" strokeWidth=".8" />
           <path d="M0 0h80v60H0z" fill="#1f3fae" />

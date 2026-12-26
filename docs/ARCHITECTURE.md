@@ -36,7 +36,7 @@ flowchart TB
 |---|---|---|
 | Checker screens | Upload, confirm, results | Next.js, React, TypeScript |
 | PDF reader | Text, positions, page size | pdf.js in a Web Worker |
-| Photo reader | Text and positions from photos of a pack | Tesseract.js in a Web Worker |
+| Photo reader | Text and positions from photos of a pack | PaddleOCR models with ONNX Runtime, in a Web Worker |
 | Letter measurer | Real height and width in mm | Letter outlines from the PDF; canvas for contrast and shapes |
 | Field finder | Suggest MRP, quantity, dates, addresses and more; measure the space around the quantity | Patterns plus position; no AI |
 | Rules engine | Facts in, findings out | Pure TypeScript, no I/O |
@@ -92,15 +92,19 @@ The finder never says a detail is missing. It only says what it found, and the u
 The panel is set in Lato, whose letters are wide enough for rule 7(3). It covers English letters only and has no rupee sign, so prices use "Rs.".
 
 ## 3a. How photos are read
-1. A quick look finds which way up the photo is and how its lines slope.
-2. The photo is turned and straightened, and shadows are removed by comparing each dot with its surroundings.
-3. Tesseract reads it three times: as one column, as scattered text, and for light letters on a dark colour. The three are put together.
-4. The same finder as for PDFs picks out the details.
-5. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label, such as the unit after a quantity or unit price.
+1. A model finds the lines of text in the photo. If most of them run down, the photo is turned. The longest lines are read both ways up, and the clearer way wins.
+2. `boxes.ts` puts a box around each line and follows its bend, because lines on a bottle or a creased pack are not straight.
+3. Each line is cut out level and straight, and a second model reads it. The model knows 18,000 signs. Only the 189 that can be on an English label take part, so a smudge does not become a Chinese letter.
+4. `words.ts` makes words. A word is as sure as its least clear letter.
+5. `lines.ts` leaves out noise, joins lines that were cut in two and separates columns.
+6. The same finder as for PDFs picks out the details. If no caption names a detail, `guesses.ts` may suggest one, such as a price that is stamped away from "MRP: see below". These always have to be confirmed.
+7. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label, such as the unit after a quantity or unit price.
 
 The user sees each detail next to its part of the photo. Letter height, width, spacing and contrast are always Needs review.
 
-The reader is about 7 MB, comes from our own site and loads only when photos are used. Photos never leave the device. Code: `src/core/photo` has the maths, and `src/photo` runs the reader.
+Both models are PaddleOCR's PP-OCRv6 small. They run in a Web Worker with ONNX Runtime, on up to four processor cores. Browsers allow several cores only to a site that is cut off from other sites, so every page sends the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers.
+
+The reader is about 30 MB, comes from our own site and loads only when photos are used. The browser keeps it for next time. Photos never leave the device. Code: `src/core/photo` has the maths, and `src/photo` runs the models. The models are in `models/`, under the Apache 2.0 licence.
 
 ## 4. Rules engine contract
 ```ts
@@ -180,6 +184,7 @@ labelgauge/
   src/server/         database, sign-in, access checks
   src/components/     interface parts
   src/site/           words and numbers for the public pages
+  models/             the two models that read photos
   tests/fixtures/     test PDFs with known answers
   tests/accuracy/     40 labels with planted mistakes
   tests/photo/        makes photos of the test labels and scores the reading
@@ -219,7 +224,7 @@ pdf-lib (1.17.1) was last released in November 2021, so it stays behind an adapt
 |---|---|---|---|
 | Where to check | Browser | Server | Privacy, cost, no uploads |
 | Measuring | Letter outlines | Font point size, or drawn ink | True height, exact, and not affected by colour, photos or nearby lines |
-| Reading photos | Tesseract in the browser | A paid AI service, or PaddleOCR | Private and free. PaddleOCR was about 30 MB, slower, and lost ₹ and spaces |
+| Reading photos | PaddleOCR in the browser | Tesseract, or a paid AI service | Private and free. On the same photos of real packs PaddleOCR read 92 of 106 phrases and Tesseract 58, in less time. It is larger: 30 MB instead of 7 MB |
 | Verdicts | Fixed rules | AI model | Repeatable and explainable |
 | Field finding | Suggest, then user confirms | Fully automatic | A wrong match would give a wrong verdict |
 | Database | MongoDB | PostgreSQL | Fits the stack; results are whole documents |

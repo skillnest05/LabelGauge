@@ -55,5 +55,11 @@ export const MISTAKES: { rule: RuleId; mistake: string; failed: number; review: 
 /** An earlier test of the reading step alone, on 20 other labels. Its first run. */
 export const READING = { labels: 20, details: 137, right: 131 };
 
-/** First run of reading photos, on labels that the photo reader was not adjusted on. */
-export const PHOTOS = { labels: 20, boxes: 282, right: 249, wrongWithoutWarning: 0 };
+/** First run of the present photo reader, on labels that the photo reader was not adjusted on. */
+export const PHOTOS = { labels: 20, boxes: 282, right: 266, wrongWithoutWarning: 0 };
+
+/**
+ * Openly licensed photos of real packs: 11 of them, with 57 details that can be read by eye. `right`
+ * is after changes that were made with the same photos, so `firstRight` is the fairer figure.
+ */
+export const REAL_PHOTOS = { photos: 11, details: 57, firstRight: 6, right: 46 };

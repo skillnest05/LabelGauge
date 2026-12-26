@@ -106,6 +106,18 @@ export function below(row: Row, rows: Row[], left = row.left, reach = 2): Row | 
     .sort((a, b) => drop(a) - drop(b))[0];
 }
 
+/** The next line down when both are centred, as on the front of a box. */
+export function centredBelow(row: Row, rows: Row[], reach = 3): Row | undefined {
+  const middle = (row.left + row.right) / 2;
+  const centred = rows.filter(
+    (other) => Math.abs((other.left + other.right) / 2 - middle) < row.size * 1.5,
+  );
+  return centred
+    .map((other) => below(row, [other], other.left, reach))
+    .filter((other) => other !== undefined)
+    .sort((a, b) => a.baseline - b.baseline)[0];
+}
+
 /** Text that reads on from line to line. `from[i]` is the row and place that letter `i` came from. */
 export interface Flow {
   text: string;

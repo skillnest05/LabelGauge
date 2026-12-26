@@ -43,16 +43,23 @@ export function endOfAddress(text: string, from = 0): { end: number; hasPin: boo
 const TRIM = /^[\s,:;.|/-]+|[\s,:;|/-]+$/g;
 export const tidy = (text: string) => text.replace(TRIM, '').replace(/\s*\|\s*/g, ', ');
 
+/**
+ * Signs before the name. With several factories, a note says which letter of the batch number stands
+ * for which, as in "see first letter of batch A) Tarana Crafts, Pune B) ...". Takes the first.
+ */
+const SEVERAL =
+  /^[\s:.|/-]*(?:(?:\(?(?:see|See|SEE|read|Read|READ|refer|Refer|REFER)(?!\p{L})[\s\S]{0,160}?)?(?<![\p{L}\d])\p{Lu}{1,2}\d?\)\s*)?/u;
+
 /** Reads a company name and address that follow a caption. */
 export function readParty(
   flow: Flow,
   captionLength: number,
 ): (Party & { end: number; hasPin: boolean }) | undefined {
-  const lead = /^[\s:.|/-]*/.exec(flow.text.slice(captionLength))?.[0].length ?? 0;
+  const lead = SEVERAL.exec(flow.text.slice(captionLength))?.[0].length ?? 0;
   const start = captionLength + lead;
   const nameEnd = start + endOfName(flow.text.slice(start));
   const name = tidy(printed(flow, start, nameEnd));
-  if (!/[\p{L}\p{M}]{2}/u.test(name)) return undefined;
+  if (!/[\p{L}\p{M}]{2}|(?:\p{L}\.){2}/u.test(name)) return undefined;
   const { end, hasPin } = endOfAddress(flow.text, nameEnd);
   return { name, address: tidy(printed(flow, nameEnd, end)).replace(/\.$/, ''), end, hasPin };
 }

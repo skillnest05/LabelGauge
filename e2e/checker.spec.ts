@@ -191,6 +191,8 @@ test('fills in the details from a photo, and never sends the photo', async ({ pa
     if (/nirjal|156\.00/i.test(decodeURIComponent(request.url()))) sent.push(request.url());
   });
   await addPhoto(page);
+  // Without this, the photo reader may use only one processor core.
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   await next(page, 'Read the photo');

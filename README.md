@@ -22,13 +22,13 @@ It also has a unit price calculator, a label text size tool and eight plain guid
 
 - **Letter outlines, not font sizes.** Two fonts at the same point size can differ in height, so it measures the outline of each letter in the PDF. Sizes are within 0.03 mm on every test PDF.
 - **Fixed rules, no AI verdicts.** The same details always get the same answer.
-- **Photos are read on your device.** The open-source reader Tesseract finds the text. Anything it is unsure about is marked for you to check.
+- **Photos are read on your device.** Two small PaddleOCR models find and read the text. Anything it is unsure about is marked for you to check.
 - **Rules by date.** A pack is judged by the rules in force on its packing date.
 - **Never a hopeful pass.** Anything uncertain is Needs review.
 
 The rules are plain TypeScript with no browser, clock or network in them. The checker, the server, the calculators and the guides all use the same code. See [the architecture](docs/ARCHITECTURE.md).
 
-**Built with** TypeScript, Next.js, React, pdf.js, Tesseract.js, MongoDB, Better Auth, Vitest and Playwright.
+**Built with** TypeScript, Next.js, React, pdf.js, PaddleOCR, ONNX Runtime, MongoDB, Better Auth, Vitest and Playwright.
 
 ## How accurate it is
 
@@ -41,9 +41,11 @@ Tested on 40 made-up labels with 33 planted mistakes, from PDF to verdict:
 | Missed               | 2         | 0           |
 | Wrong Fails          | 6         | 0           |
 
-The first run is the fairer figure, because the fixes came after seeing it. The labels have the same author as the code, and no real pack artwork has been tested. The numbers are also on the `/accuracy` page, and a test fails if they stop being true.
+The first run is the fairer figure, because the fixes came after seeing it. The labels have the same author as the code, and no real print-ready PDF has been tested. The numbers are also on the `/accuracy` page, and a test fails if they stop being true.
 
-Photos were tested on tilted, shaded, made-up photos of 20 labels that the reader was not adjusted on. The first run filled in 249 of 282 boxes correctly. The other 33 were empty or marked as not sure, and none was wrong without a warning.
+Photos were tested on tilted, shaded, made-up photos of 20 labels that the reader was not adjusted on. The first run with the present reader filled in 266 of 282 boxes correctly. The other 16 were empty, 13 of them on the one label that is all in Hindi. None was wrong without a warning.
+
+Photos of real packs are much harder. We tested 11 openly licensed photos of Indian packs, most of them held in a hand, curved or creased. The first run got 6 of 57 printed details right. With a better reader, and changes made with the same photos, it now gets 46 right, so expect fewer on a pack it has not seen. The rest were empty or marked as not sure, and none was wrong without a warning. Take a sharp, flat, close photo, and check every detail.
 
 ## Run it
 
@@ -72,7 +74,8 @@ These need Google Chrome.
 
 - It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol, wholesale packs or best-before dates.
 - A photo does not show real sizes, so letter sizes, spacing and contrast are not checked from photos.
-- Photos are read in English only. Shiny, curved or blurred packs will be harder to read than the test photos.
+- Photos are read in English only. Shiny, curved, blurred or hand-held packs are harder to read.
+- The photo reader is about 30 MB. It loads the first time you use photos, and the browser then keeps it.
 - Text turned into shapes has to be marked and typed in by hand.
 - Email addresses are not verified, and a forgotten password cannot be reset yet.
 - It is a checking aid, not legal advice.
@@ -82,6 +85,8 @@ These need Google Chrome.
 - [Plan and results](docs/PLAN.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Rules covered and how we read them](docs/RULES.md)
+
+The models in `models/` are by [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), under the Apache 2.0 licence.
 
 ---
 

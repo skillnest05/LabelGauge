@@ -90,7 +90,7 @@ export async function scorePhotos(label: Label, shot: Shot) {
   return { score, notes, lines: reading.lines.map(({ line }) => line.text) };
 }
 
-/** Scores several labels, two at a time, each photographed in another way. */
+/** Scores several labels, each photographed in another way. */
 export async function scoreAll(labels: Label[], shots: Shot[]) {
   const total: Score = { boxes: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
   const queue = [...labels.entries()];
@@ -103,6 +103,8 @@ export async function scoreAll(labels: Label[], shots: Shot[]) {
       notes.push(...one.notes);
     }
   };
-  await Promise.all([work(), work()]);
+  // Each photo keeps one core busy, and its reader needs about half a gigabyte.
+  const atOnce = Math.max(2, Math.floor(navigator.hardwareConcurrency / 3));
+  await Promise.all(Array.from({ length: atOnce }, work));
   return { total, notes: notes.sort() };
 }

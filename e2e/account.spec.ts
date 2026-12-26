@@ -1,9 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const password = 'correct horse battery';
+
+// Waiting to sign in again takes a while.
+test.describe.configure({ timeout: 90_000 });
+
+/** Only a few tries are allowed in ten seconds, and the tests for both screen sizes share them. */
+async function pressUntilAllowed(page: Page, button: string, result: Locator) {
+  const tooMany = page.getByText('Too many tries.');
+  await expect(async () => {
+    await press(page, button);
+    await expect(result.or(tooMany)).toBeVisible();
+    await expect(result).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 40_000, intervals: [11_000] });
+}
 
 async function expectAccessible(page: Page) {
   await expect(page).toHaveTitle(/LabelGauge/);
@@ -51,8 +64,7 @@ test('saves a check, shares it with someone else, and deletes everything', async
   await expect(page.getByText('Use a password of at least 10 characters.')).toBeVisible();
   await page.getByLabel('Password').fill(password);
   await expectAccessible(page);
-  await press(page, 'Create account');
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await pressUntilAllowed(page, 'Create account', page.getByText('Saved.'));
   expect(sent.join()).not.toContain('%PDF');
 
   await page.getByRole('link', { name: 'Open the saved check' }).click();
@@ -92,8 +104,7 @@ test('saves a check, shares it with someone else, and deletes everything', async
   await expect(heading(page)).toHaveText('Sign in to see saved checks');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await press(page, 'Sign in');
-  await expect(page.getByText(/invalid email or password/i)).toBeVisible();
+  await pressUntilAllowed(page, 'Sign in', page.getByText(/invalid email or password/i));
 });
 
 test('signs in and out', async ({ page }, { project }) => {
@@ -102,14 +113,13 @@ test('signs in and out', async ({ page }, { project }) => {
   await press(page, 'I am new here');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await press(page, 'Create account');
-  await expect(heading(page)).toHaveText('Saved checks');
+  const saved = page.getByRole('heading', { level: 1, name: 'Saved checks', exact: true });
+  await pressUntilAllowed(page, 'Create account', saved);
   await press(page, 'Sign out');
   await expect(heading(page)).toHaveText('Sign in to see saved checks');
   await page.goto('/saved');
   await expect(heading(page)).toHaveText('Sign in to see saved checks');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await press(page, 'Sign in');
-  await expect(heading(page)).toHaveText('Saved checks');
+  await pressUntilAllowed(page, 'Sign in', saved);
 });

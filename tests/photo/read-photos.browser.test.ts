@@ -94,6 +94,29 @@ it('asks about a price without a rupee sign', { timeout: LONG }, async () => {
   close();
 });
 
+it(
+  'trusts a price without a rupee sign that fits the price per unit',
+  { timeout: LONG },
+  async () => {
+    const label = (price: string) =>
+      drawing((context) => {
+        context.fillText(`MRP ${price} (incl. of all taxes)`, 60, 200);
+        context.fillText('Net Quantity: 250 g', 60, 300);
+        context.fillText('Unit Sale Price: 1.04 per g', 60, 400);
+      });
+    const read = async (price: string) => {
+      const { reading, close } = await readPhotos([await label(price)]);
+      close();
+      return answersFrom(reading.suggestions);
+    };
+    const fitting = await read('260.00');
+    expect([fitting.mrp.answer, fitting.unitPrice.answer]).toEqual(['present', 'present']);
+    // As if ₹ had been read as a 7.
+    const wrong = await read('7260.00');
+    expect([wrong.mrp.answer, wrong.unitPrice.answer]).toEqual(['unknown', 'unknown']);
+  },
+);
+
 it('asks about a missing unit, which may only be hard to read', { timeout: LONG }, async () => {
   const photo = await drawing((context) => {
     context.fillText('Net Quantity: 250', 60, 200);
@@ -123,7 +146,7 @@ it('says why photos cannot be used', { timeout: LONG }, async () => {
   expect(await problem([blank], { assetsUrl: '/nowhere/' })).toBe('not-loaded');
 });
 
-whenAll('never gives a wrong answer without a warning', { timeout: 5 * LONG }, async () => {
+whenAll('never gives a wrong answer without a warning', { timeout: 10 * LONG }, async () => {
   const { total, notes } = await scoreAll(unseen, SHOTS);
   const report = `${JSON.stringify(total)}\n${notes.join('\n')}`;
   expect(total.wrong + total.invented, report).toBe(0);

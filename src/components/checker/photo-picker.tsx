@@ -51,7 +51,7 @@ export function PhotoPicker({
   };
   const read = async () => {
     setProblem('');
-    setProgress('Getting the text reader ready…');
+    setProgress('Getting the text reader ready. It is about 30 MB the first time…');
     onBusy(true);
     try {
       const { readPhotos } = await import('../../photo/read-photos');

@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  addLines,
-  clearLetters,
-  slantOf,
-  toPhotoLines,
-  type ReadLine,
-  type ReadWord,
-} from '../../src/core/photo/lines';
+import { toPhotoLines, type ReadLine, type ReadWord } from '../../src/core/photo/lines';
 
 /** A word whose letters are 20 dots tall and 12 wide, which is a font size of about 28. */
 const word = (text: string, x: number, y = 100, confidence = 95): ReadWord => ({
@@ -85,60 +78,41 @@ describe('toPhotoLines', () => {
     expect(price?.words[1]?.confidence).toBe(12);
   });
 
+  it('puts a word that only one reading found back in its line', () => {
+    const [mrp, price] = [word('MRP', 100), word('₹50', 260)];
+    expect(texts([line([mrp, price]), line([word('(incl.)', 148)])])).toEqual(['MRP (incl.) ₹50']);
+  });
+
+  it('asks about the words around a sign that is too unclear to keep', () => {
+    const smudge = { text: '-', confidence: 12, bbox: { x0: 192, y0: 90, x1: 200, y1: 93 } };
+    const words = [word('Write', 32), word('Manager', 100), smudge, word('Consumer', 208)];
+    const [found] = toPhotoLines([line(words)]);
+    expect(found?.text).toBe('Write Manager Consumer');
+    expect(found?.words.map(({ confidence }) => confidence >= 80)).toEqual([true, false, false]);
+  });
+
+  it('joins words of a line that still bends a little', () => {
+    const bent = line([word('Facial', 100, 100), word('Balm', 284, 108)]);
+    expect(texts([bent, line([word('Shaving', 184, 104)])])).toEqual(['Facial Shaving Balm']);
+  });
+
+  it('takes a letter before a price for the rupee sign, but asks about it', () => {
+    const [found] = toPhotoLines([line('MRP F445.00')]);
+    expect(found?.text).toBe('MRP ₹445.00');
+    expect(found?.words[1]?.confidence).toBeLessThan(80);
+  });
+
+  it('completes "(ncl." after a thin first letter was lost, but asks about it', () => {
+    const [found] = toPhotoLines([line('(ncl. of all taxes)')]);
+    expect(found?.text).toBe('(incl. of all taxes)');
+    expect(found?.words[0]?.confidence).toBeLessThan(80);
+    expect(texts([line('(ind. of')])).toEqual(['(incl. of']);
+    expect(texts([line('Ind. Area')])).toEqual(['Ind. Area']);
+  });
+
   it('works out a size when no letter is tall, and a height when a line has no length', () => {
     expect(toPhotoLines([line('gypsy')])[0]?.size).toBeCloseTo((20 * 0.8) / 0.72);
     const flat = { ...line('Soap'), baseline: { x0: 5, y0: 90, x1: 5, y1: 95 } };
     expect(toPhotoLines([flat])[0]?.start).toEqual([100, 90]);
   });
-});
-
-describe('slantOf', () => {
-  const words = 'Manufactured by Kaveri Home Care';
-
-  it('finds how the slope changes from top to bottom', () => {
-    const slopeAt = (y: number) => 0.01 + 0.00002 * y;
-    const lines = [100, 400, 700, 1000, 1300].map((y) => line(words, { y, slope: slopeAt(y) }));
-    // The lines start at 100, so that is where their height is exactly `y`.
-    const { slope, change } = slantOf(lines, 100);
-    expect(slope).toBeCloseTo(0.01, 6);
-    expect(change).toBeCloseTo(0.00002, 8);
-  });
-
-  it('ignores a line that is far off the others', () => {
-    const lines = [100, 400, 700, 1000].map((y) => line(words, { y, slope: 0.02 }));
-    const { slope, change } = slantOf([...lines, line(words, { y: 550, slope: 0.4 })], 100);
-    expect(slope).toBeCloseTo(0.02, 6);
-    expect(change).toBeCloseTo(0, 8);
-  });
-
-  it('does not guess a change from a few lines, or from lines at one height', () => {
-    expect(slantOf([], 100)).toEqual({ slope: 0, change: 0 });
-    const one = slantOf([line(words, { slope: 0.02 })], 100);
-    expect(one.slope).toBeCloseTo(0.02, 6);
-    expect(one.change).toBe(0);
-    expect(slantOf(Array(4).fill(line(words)), 100)).toEqual({ slope: 0, change: 0 });
-    const upright = { ...line(words), baseline: { x0: 5, y0: 0, x1: 5, y1: 90 } };
-    expect(slantOf([upright], 100).slope).toBe(0);
-  });
-});
-
-describe('addLines', () => {
-  it('adds only clear lines in a new place', () => {
-    const first = [line('Net Qty: 500 g')];
-    const again = line('Net Qty: 5OO g');
-    const banner = line('Vashmo', { y: 300 });
-    const blur = line('Wxhm', { y: 500, sure: 40 });
-    expect(addLines(first, [again, banner, blur])).toEqual([...first, banner]);
-  });
-
-  it('does not let a guess hide a clear line', () => {
-    const guess = line('gE1', { sure: 20 });
-    const clear = line('Soap');
-    expect(addLines([guess], [clear])).toEqual([guess, clear]);
-    expect(addLines([], [line([])])).toEqual([]);
-  });
-});
-
-it('counts only letters that are clear', () => {
-  expect(clearLetters([line('Net Qty: | a'), line('blur', { sure: 50 })])).toBe('NetQty:'.length);
 });

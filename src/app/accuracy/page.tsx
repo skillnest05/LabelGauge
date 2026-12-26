@@ -9,6 +9,7 @@ import {
   READING,
   type Score,
   PHOTOS,
+  REAL_PHOTOS,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -145,9 +146,17 @@ export default function Page() {
             you confirm every detail before the check.
           </li>
           <li>
-            Photos are harder to read. We made tilted, shaded photos of {PHOTOS.labels} other
+            Photos are read separately. We made tilted, shaded photos of {PHOTOS.labels} other
             labels, and the first run filled in {PHOTOS.right} of {PHOTOS.boxes} boxes correctly.
-            The rest were empty or marked as not sure. No photo of a real pack has been tested.
+            The rest were empty. Most of those were on a label in Hindi, which cannot be read from
+            photos.
+          </li>
+          <li>
+            Photos of real packs are much harder, because packs are curved, creased and held in a
+            hand. In {REAL_PHOTOS.photos} such photos, the first run got {REAL_PHOTOS.firstRight} of{' '}
+            {REAL_PHOTOS.details} printed details right. With a better reader, and changes made with
+            the same photos, it now gets {REAL_PHOTOS.right} right, so expect fewer on your pack.
+            The rest were empty or marked as not sure.
           </li>
         </ul>
       </section>

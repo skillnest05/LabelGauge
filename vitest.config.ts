@@ -33,6 +33,8 @@ export default defineConfig({
         'src/app/**',
         'src/components/**',
         'src/pdf/load.ts',
+        // Runs next to the page, where nothing is counted. Every photo test goes through it.
+        'src/photo/reader.worker.ts',
         'src/server/server.ts',
         'src/server/session.ts',
         // Needs a real database. `npm run test:database` covers it.
