@@ -64,6 +64,11 @@ const SOURCES: [CaptionKind, string][] = [
     String.raw`(?:name${AND}address\s*of\s*(?:the\s*)?|${NOT_IN_SENTENCE})importer${AS_CAPTION}`,
   ],
   ['other', `${SOLD}${BY}`],
+  // Who made the wrapper, not the product.
+  [
+    'other',
+    String.raw`(?:pkg|pack(?:ag)?ing)\.?\s*(?:material|mat|mtrl|mtl|film)\.?\s*(?:is\s*)?${ANY_ROLE}${BY}`,
+  ],
   ['other', String.raw`(?:old|earlier|was)\s*m\.?\s?r\.?\s?p\.?`],
   [
     'mrp',

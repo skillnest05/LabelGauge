@@ -10,6 +10,7 @@ import {
   type Score,
   PHOTOS,
   REAL_PHOTOS,
+  NEW_PHOTOS,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -155,8 +156,13 @@ export default function Page() {
             Photos of real packs are much harder, because packs are curved, creased and held in a
             hand. In {REAL_PHOTOS.photos} such photos, the first run got {REAL_PHOTOS.firstRight} of{' '}
             {REAL_PHOTOS.details} printed details right. With a better reader, and changes made with
-            the same photos, it now gets {REAL_PHOTOS.right} right, so expect fewer on your pack.
-            The rest were empty or marked as not sure.
+            the same photos, it now gets {REAL_PHOTOS.right} right.
+          </li>
+          <li>
+            Expect fewer on your pack. On shoppers’ photos of {NEW_PHOTOS.photos} other packs, the
+            first run got {NEW_PHOTOS.firstRight} of {NEW_PHOTOS.details} printed details right. One
+            was wrong without a warning: a last date given as the date of making. That cause is
+            fixed. The rest were empty or marked as not sure, so check every detail.
           </li>
         </ul>
       </section>

@@ -121,18 +121,26 @@ export function readAmount(text: string, mayCountAnything = false): Read<Amount>
 }
 
 const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])(?:\\s*/-)?`, 'g');
-const PLAIN_MONEY = pattern(
-  `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`,
-);
+const PLAIN_MONEY = `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`;
+const ONE_PLAIN_MONEY = pattern(PLAIN_MONEY);
+const ALL_PLAIN_MONEY = pattern(PLAIN_MONEY, 'g');
 const PLAIN_MONEY_WITH_DASH = pattern(`(?<![\\d.,/\\p{L}-])(${NUMBER})\\s*/-`);
-const PER = pattern(`(?:(?<!\\p{L})per|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`);
+const PER_SOURCE = `(?:(?<!\\p{L})per|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`;
+const PER = pattern(PER_SOURCE);
+const ALL_PER = pattern(PER_SOURCE, 'g');
 
 const toPaise = (text: string) => Math.round(toNumber(text) * 100);
 
+/** "325.00/(0.72/g)" gives the price first, and then the price per gram. */
+const MONEY_BEFORE_UNIT_PRICE = pattern(
+  `^[^\\p{L}\\p{N}]{0,3}(\\d+\\.\\d{2})(?=\\s*[/(]{1,2}\\s*${CURRENCY}?[\\s.]*\\d+(?:\\.\\d+)?\\s*(?:/|per|\\)))`,
+);
 const STAMPED_MONEY = /^[^\p{L}\p{N}]{0,3}(\d+\.\d{2})[^\p{L}\p{N}%]*$/u;
 
 /** A price with a currency sign, one like "520/-", or a line that says only "225.00". */
 export function readMoney(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
+  const first = MONEY_BEFORE_UNIT_PRICE.exec(text);
+  if (first) return read(first, { paise: toPaise(first[1] as string) });
   if (text.search(MONEY) >= 0) return readPrice(text);
   const stamped = STAMPED_MONEY.exec(text) ?? PLAIN_MONEY_WITH_DASH.exec(text);
   return read(stamped, { paise: toPaise(stamped?.[1] ?? '') });
@@ -146,7 +154,7 @@ export function readPrice(text: string): Read<Pick<Mrp, 'paise'>> | undefined {
     if (!isPerUnit) return read(match, { paise: toPaise(match[1] as string) });
   }
   if (PER.test(text)) return undefined;
-  const plain = PLAIN_MONEY_WITH_DASH.exec(text) ?? PLAIN_MONEY.exec(text);
+  const plain = PLAIN_MONEY_WITH_DASH.exec(text) ?? ONE_PLAIN_MONEY.exec(text);
   return read(plain, { paise: toPaise(plain?.[1] ?? '') });
 }
 
@@ -155,11 +163,14 @@ export function readUnitPrice(text: string, needsCurrency = false): Read<UnitPri
   const per = PER.exec(text);
   if (!per) return undefined;
   const perEnd = per.index + per[0].length;
-  const rest = text.slice(0, per.index) + ' '.repeat(per[0].length) + text.slice(perEnd);
-  const prices = [...rest.matchAll(MONEY)];
+  // The caption may say "per g" as well as the value, as in "Unit price per g: 0.75/g".
+  const rest = text.replace(ALL_PER, (words) => ' '.repeat(words.length));
   // "MRP ₹50.00  ₹0.50/ml": the price per unit is the one just before "per".
-  const nearest = prices.findLast((price) => price.index < per.index) ?? prices[0];
-  const money = nearest ?? (needsCurrency ? null : PLAIN_MONEY.exec(rest));
+  const nearest = (prices: RegExpExecArray[]) =>
+    prices.findLast((price) => price.index < per.index) ?? prices[0];
+  const money =
+    nearest([...rest.matchAll(MONEY)]) ??
+    (needsCurrency ? undefined : nearest([...rest.matchAll(ALL_PLAIN_MONEY)]));
   if (!money) return undefined;
   const isOne = per[1] === undefined || Number(per[1]) === 1;
   const unit = isOne ? unitFor(per[2] as string)?.unit : undefined;
@@ -188,9 +199,18 @@ const MONTHS = [
 const NAMED_MONTH = pattern(
   `(?<![a-z])(?:\\d{1,2}(?:st|nd|rd|th)?[\\s./-]*)?(${MONTHS.join('|')})(?![a-z])[\\s.,/'-]*(\\d{4}|\\d{2})(?!\\d)`,
 );
+/** A date with the name of a month that cannot be part of a sentence, such as "You may 2 ...". */
+export const STAMPED_MONTH = pattern(
+  `(?<![\\p{L}\\d])\\d{1,2}[\\s./:-]*(?:${MONTHS.join('|')})[\\s.,/'-]*(?:\\d{4}|\\d{2})(?!\\d)|` +
+    `(?<!\\p{L})(?:${MONTHS.join('|')})[\\s.,/'-]*20\\d{2}(?!\\d)|` +
+    `^(?:${MONTHS.join('|')})[\\s.,/'-]*\\d{2}(?=\\s|$)`,
+  'g',
+);
 const FULL_DATE = /(?<!\d)\d{1,2}[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/;
 const YEAR_FIRST = /(?<!\d)(20\d\d)[./-](\d{1,2})(?!\d)/;
-const MONTH_YEAR = /(?<!\d)(\d{1,2})\s*[./\s-]\s*(20\d\d|\d{2})(?!\d)/;
+/** Not "9.57 g", which is an amount. */
+const MONTH_YEAR =
+  /(?<!\d)(?!\d+\.\d+\s*(?:mc?g|k?g|ml|k?cal|kj|%)(?![a-z]))(\d{1,2})\s*[./\s-]\s*(20\d\d|\d{2})(?!\d)/i;
 
 /** Reads the month and year of a date such as "11/2026", "NOV 26", "21-06-2026" or "2026-06". */
 export function readDate(text: string): Read<{ month: number; year: number }> | undefined {
@@ -215,7 +235,7 @@ export function readDate(text: string): Read<{ month: number; year: number }> | 
 }
 
 const TAXES = pattern(
-  `incl(?:usive|uding|\\.)?\\s*(?:of)?\\s*(?:all)?\\s*tax(?:es)?|${hindi('सभी करों सहित')}`,
+  `incl(?:usive|uding|[.,]{1,2})?\\s*(?:of)?\\s*(?:all)?\\s*tax(?:es)?|${hindi('सभी करों सहित')}`,
 );
 /** Whether the text says the price includes all taxes. */
 export const saysInclusiveOfTaxes = (text: string) => TAXES.test(text);

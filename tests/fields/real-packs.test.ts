@@ -283,4 +283,230 @@ describe('findDetails on layouts from real packs', () => {
       isGuess: true,
     });
   });
+
+  describe('when a curved pack moves the values away from their captions', () => {
+    const captions = [
+      'LOT NO.',
+      'MFG. DATE',
+      'EXP. DATE',
+      'MRP (Inclusive of all taxes)',
+      'UNIT SALE PRICE Per g',
+      'NET WEIGHT',
+    ];
+    const values = ['051425', '14 May 25', '13 Nov 25', '45.00', '0.75/g', '60 g'];
+    const pack = (shift: number) =>
+      label(
+        ...captions.map((text, i): [string, number, number] => [text, 10, 10 + i * 4]),
+        ...values.map((text, i): [string, number, number] => [text, 60, 10 + i * 4 + shift]),
+      );
+
+    it.each([-2.5, 2.5])('matches the columns as a whole at %d mm, and asks', (shift) => {
+      const { madeOn, mrp, unitPrice, netQuantity } = findDetails(pack(shift));
+      expect(madeOn[0]).toMatchObject({ value: { month: 5, year: 2025 }, isGuess: true });
+      expect(mrp[0]).toMatchObject({ value: { paise: 4_500 }, isGuess: true });
+      expect(unitPrice[0]).toMatchObject({ value: { paise: 75, per: 'g' }, isGuess: true });
+      expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 60_000 }, isGuess: true });
+    });
+
+    it('does not ask when the columns are level', () => {
+      const { madeOn, mrp } = findDetails(pack(0));
+      expect(madeOn[0]).toMatchObject({ value: { month: 5, year: 2025 }, isGuess: false });
+      expect(mrp[0]).toMatchObject({ value: { paise: 4_500 }, isGuess: false });
+    });
+
+    it('asks about a date that is between two captions', () => {
+      const dateFor = (y: number) =>
+        findDetails(label(['MFG. DATE', 10, 10], ['EXP. DATE', 10, 14], ['13 Nov 25', 60, y]))
+          .madeOn[0];
+      expect(dateFor(11.7)).toMatchObject({ value: { month: 11, year: 2025 }, isGuess: true });
+      expect(dateFor(10.3)).toMatchObject({ value: { month: 11, year: 2025 }, isGuess: false });
+    });
+
+    it('does not take a number from a nutrition table for a date', () => {
+      const { madeOn } = findDetails(
+        label(
+          ['Net weight:', 10, 10],
+          ['Mfg. date:', 10, 14],
+          ['200 g', 60, 12],
+          ['9.57 g', 60, 16],
+          ['Mfg. date: 9.57 g', 10, 50],
+        ),
+      );
+      expect(madeOn).toEqual([]);
+    });
+
+    it('never gives a later date for the date of making without asking', () => {
+      const { madeOn } = findDetails(
+        label(['MFG. DATE', 10, 10], ['13 Nov 25', 60, 10], ['14 May 25', 60, 30]),
+      );
+      expect(madeOn).toMatchObject([
+        { value: { month: 5, year: 2025 }, isGuess: true },
+        { value: { month: 11, year: 2025 }, isGuess: true },
+      ]);
+    });
+  });
+
+  it('does not take the numbers of a nutrition table for the price or the quantity', () => {
+    const table = ['9.31 g', '45.85 g', '10.80 g', '0.06', '10.80', '23.00'].map(
+      (text, i): [string, number, number] => [text, 80, 10 + i * 4],
+    );
+    const { mrp, netQuantity } = findDetails(label(...table));
+    expect([mrp, netQuantity]).toEqual([[], []]);
+  });
+
+  it.each(['325.00/(0.72/g)', '325.00 (0.72/g)', '325.00/(₹0.72 per g)'])(
+    'reads a stamped price with its price per unit in "%s"',
+    (text) => {
+      const { mrp, unitPrice } = findDetails(label(text));
+      expect(mrp[0]).toMatchObject({ value: { paise: 32_500 }, isGuess: true });
+      expect(unitPrice[0]).toMatchObject({ value: { paise: 72, per: 'g' }, isGuess: true });
+    },
+  );
+
+  it('suggests a price before the caption of another detail', () => {
+    const { mrp, unitPrice } = findDetails(label('Rs.275; USP Rs.2.50/g'));
+    expect(mrp[0]).toMatchObject({ value: { paise: 27_500 }, isGuess: true });
+    expect(unitPrice[0]).toMatchObject({ value: { paise: 250, per: 'g' } });
+  });
+
+  it.each(['24 MAR 25/UJ25083', '31.DEC.25/24.MAR.25', '31 DEC 2025 24 MAR 2025'])(
+    'suggests a stamped date with the name of the month in "%s"',
+    (text) => {
+      const [date] = findDetails(label(text)).madeOn;
+      expect(date).toMatchObject({ value: { month: 3, year: 2025 }, isGuess: true });
+    },
+  );
+
+  it('does not take the time that a camera prints on a photo for a date', () => {
+    expect(findDetails(label('15 November 2026 at 15:35')).madeOn).toEqual([]);
+  });
+
+  it('does not take a cooking time for a date', () => {
+    expect(findDetails(label('Cook for 10-12 min.', 'Use in 10-12 days')).madeOn).toEqual([]);
+  });
+
+  it('sees that taxes are included when the full stop was read as a comma', () => {
+    const { mrp } = findDetails(
+      label(['MRP.', 10], ['(INCL, OF', 10], ['ALL TAXES)', 10], '₹25.00'),
+    );
+    expect(mrp[0]?.value).toMatchObject({ saysInclusiveOfAllTaxes: true });
+  });
+
+  it('prefers a company with an address to a lone word beside the caption', () => {
+    const { maker } = findDetails(
+      label(
+        ['MANUFACTURED BY:', 10, 10],
+        ['NETCONTNTS', 60, 10],
+        ['Tarana Foods, Betwa House,', 10, 14],
+        ['Vill. Dholkhedi, Vidisha (MP)', 10, 18],
+      ),
+    );
+    expect(maker[0]?.value.name).toBe('Tarana Foods');
+  });
+
+  it.each([
+    'STORE IN A COOL, DRY PLACE.',
+    'Store below 6C',
+    'DIRECT SUNLIGHT.',
+    'RECYCLABLE BOTTLE',
+    '17 APR 27',
+    'NUMBER:1800 345 1720',
+    'NORTH LEVEL CROSSING ROAD',
+    'Added Sugar',
+    'the',
+  ])('does not suggest "%s" as the name of the product', (text) => {
+    // The line is large, because small text is not suggested at all.
+    const lines = label('Tarana', 'made', 'with', 'care', text);
+    const larger = lines.map((line, i) => (i === 4 ? { ...line, sizeMm: 9 } : line));
+    expect(findDetails(larger).commonName[0]?.value.text).not.toBe(text);
+  });
+
+  it('suggests the largest line for the name only when it is much larger', () => {
+    const nameFor = (sizeMm: number) =>
+      findDetails(
+        label('Finest quality', 'Loved by families', 'Tarana Delight').map((line, i) =>
+          i === 2 ? { ...line, sizeMm } : line,
+        ),
+      ).commonName;
+    expect(nameFor(9)[0]).toMatchObject({ isGuess: true });
+    expect(nameFor(3.5)).toEqual([]);
+  });
+
+  it('takes the name of the product before a colon, not an ingredient', () => {
+    const { commonName } = findDetails(
+      label(
+        'CRUNCHY PANEER NUGGETS: a favourite with everyone',
+        'Breadcrumbs [Refined Wheat Flour (Maida), Salt],',
+        'Batter [Refined Wheat Flour (Maida), Starch]',
+      ),
+    );
+    expect(commonName[0]).toMatchObject({ value: { text: 'CRUNCHY PANEER NUGGETS' } });
+  });
+
+  it('knows a long toll-free number without spaces', () => {
+    const [care] = findDetails(label('care@tarana.example.com', '1800103164444')).consumerCare;
+    expect(care?.value).toMatchObject({ phone: '1800103164444' });
+    expect(findDetails(label('18001031644441')).consumerCare).toEqual([]);
+  });
+
+  it('adds an email address that is set a little below the captioned contact, and asks', () => {
+    const { consumerCare } = findDetails(
+      label(
+        ['CONSUMER CARE CELL:', 10, 10],
+        ['PHONE NO.: 1800 103 1644', 10, 14],
+        ['cares@tarana.example.com', 14, 25],
+      ),
+    );
+    expect(consumerCare[0]).toMatchObject({
+      value: { phone: '1800 103 1644', email: 'cares@tarana.example.com' },
+      isGuess: true,
+    });
+  });
+
+  it.each([
+    'Pkg. Material Mfd. By: Tarana Films Ltd., Plot 4, Pune 411001',
+    'Pkg. Mtrl. Mfd. By: Tarana Films Ltd., Plot 4, Pune 411001',
+    'Packaging material manufactured by Tarana Films Ltd., Plot 4, Pune 411001',
+  ])('does not take the company that made the wrapper for the maker in "%s"', (text) => {
+    expect(findDetails(label(text)).maker).toEqual([]);
+  });
+
+  it('does not take the end of a seller for the maker', () => {
+    const { maker } = findDetails(
+      label('MARKETED BY: TARANA CONSUMER', 'PRODUCTS LIMITED,', 'PLOT 298, MUMBAI-400002'),
+    );
+    expect(maker).toEqual([]);
+  });
+
+  it('asks whether a stamped "g" was read as a 9', () => {
+    const { mrp, unitPrice } = findDetails(label('Rs.20 : USP Rs.0.91/9'));
+    expect(mrp[0]).toMatchObject({ value: { paise: 2_000 }, isGuess: true });
+    expect(unitPrice[0]).toMatchObject({ value: { paise: 91, per: 'g' }, isGuess: true });
+    expect(findDetails(label('Page 1.25/95')).unitPrice).toEqual([]);
+  });
+
+  it('reads a stamped price with a price per unit that has no unit', () => {
+    const { mrp } = findDetails(label('20.00/(0.20)'));
+    expect(mrp[0]).toMatchObject({ value: { paise: 2_000 }, isGuess: true });
+  });
+
+  it('follows an address when a line before the PIN code looks smaller', () => {
+    const lines = label(
+      'Manufactured by:',
+      'TARANA INDIA LTD.,',
+      'KIADB INDUSTRIAL AREA,',
+      'NANJANGUD, MYSORE,',
+      '(KARNATAKA)-571302',
+    ).map((line, i) => (i === 3 ? { ...line, sizeMm: 2.2 } : line));
+    expect(findDetails(lines).maker[0]?.value.address).toContain('571302');
+  });
+
+  it('reads the product, the quantity and the taxes on a pack with extra', () => {
+    const { commonName, netQuantity, mrp } = findDetails(
+      label('BISCUITS NET WEIG', '26 g + 3 g EXTRA*', 'MRP. (INCL., OF ALL TAXES) 10.00'),
+    );
+    expect(commonName[0]?.value).toEqual({ text: 'BISCUITS' });
+    expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 26_000 }, isGuess: true });
+    expect(mrp[0]?.value).toMatchObject({ paise: 1_000, saysInclusiveOfAllTaxes: true });
+  });
 });

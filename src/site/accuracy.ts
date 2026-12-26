@@ -63,3 +63,9 @@ export const PHOTOS = { labels: 20, boxes: 282, right: 266, wrongWithoutWarning:
  * is after changes that were made with the same photos, so `firstRight` is the fairer figure.
  */
 export const REAL_PHOTOS = { photos: 11, details: 57, firstRight: 6, right: 46 };
+
+/**
+ * Shoppers' photos of 27 other packs, in two sets. These are the first runs, before any change made
+ * because of them: 31 of 68 details, one of them wrong without a warning, and then 11 of 31 and none.
+ */
+export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithoutWarning: 1 };

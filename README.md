@@ -45,7 +45,9 @@ The first run is the fairer figure, because the fixes came after seeing it. The 
 
 Photos were tested on tilted, shaded, made-up photos of 20 labels that the reader was not adjusted on. The first run with the present reader filled in 266 of 282 boxes correctly. The other 16 were empty, 13 of them on the one label that is all in Hindi. None was wrong without a warning.
 
-Photos of real packs are much harder. We tested 11 openly licensed photos of Indian packs, most of them held in a hand, curved or creased. The first run got 6 of 57 printed details right. With a better reader, and changes made with the same photos, it now gets 46 right, so expect fewer on a pack it has not seen. The rest were empty or marked as not sure, and none was wrong without a warning. Take a sharp, flat, close photo, and check every detail.
+Photos of real packs are much harder. We tested 11 openly licensed photos of Indian packs, most of them held in a hand, curved or creased. The first run got 6 of 57 printed details right. With a better reader, and changes made with the same photos, it now gets 46 right. The rest were empty or marked as not sure.
+
+Expect fewer on a pack it has not seen. We then used 27 other photos that shoppers had put on Open Food Facts, in two sets. The first runs, before any change made because of them, got 31 of 68 and 11 of 31 printed details right. One detail in the first set was wrong without a warning: on a curved pack, the last date was given as the date of making. That cause is fixed and has a test. Take a sharp, flat, close photo, and check every detail.
 
 ## Run it
 

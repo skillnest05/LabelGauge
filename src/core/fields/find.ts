@@ -1,5 +1,6 @@
 import type { FieldName, LabelFields, Party } from '../rules/types';
 import type { CaptionKind } from './captions';
+import { movedValues } from './columns';
 import { readContact } from './contact';
 import {
   below,
@@ -17,6 +18,7 @@ import {
   type Row,
 } from './layout';
 import {
+  completeContact,
   expectedPrices,
   guessContact,
   guessDate,
@@ -76,6 +78,7 @@ export function findDetails(lines: LabelLine[]): Suggestions {
       .filter((caption) => !caption.isFirstHalf)
       .map((caption): Found => ({ row, caption })),
   );
+  const moved = movedValues(rows);
   const of = (...kinds: CaptionKind[]) =>
     kinds.flatMap((kind) => found.filter((item) => item.caption.kind === kind));
 
@@ -86,17 +89,17 @@ export function findDetails(lines: LabelLine[]): Suggestions {
   ) =>
     items.flatMap((item) => {
       const captionLength = captionLengthOf(item);
-      for (const flow of valueFlows(item, rows)) {
+      for (const { flow, offset } of valueFlows(item, rows, moved)) {
         const after = flow.text.slice(captionLength);
         const value = read(after, flow.text.slice(0, captionLength));
-        if (value) return [{ flow, value: value.value, end: captionLength + value.end }];
+        if (value) return [{ flow, offset, value: value.value, end: captionLength + value.end }];
       }
       return [];
     });
-  const suggest = <T>({ flow, value, end }: { flow: Flow; value: T; end: number }) => ({
+  const suggest = <T>({ flow, offset, value, end }: { value: T; end: number } & ValueFlow) => ({
     value,
     parts: partsOf(flow, 0, end),
-    isGuess: false,
+    isGuess: offset === 'moved',
   });
 
   const allText = rows.map((row) => {
@@ -112,19 +115,29 @@ export function findDetails(lines: LabelLine[]): Suggestions {
   const importer = parties('importer');
 
   const hasParty = [maker, packer, importer].some((found) => found.length > 0);
-  const madeOn = readAll(of('madeOn', 'packedOn', 'importedOn'), readDate).map(suggest);
+  // A date that is not level may belong to the caption above or below, such as "Use by".
+  const madeOn = firstDates(
+    readAll(of('madeOn', 'packedOn', 'importedOn'), readDate).map((item) => ({
+      ...suggest(item),
+      isGuess: item.offset !== undefined,
+    })),
+    guessDate(rows),
+  );
   const mrp = readAll(of('mrp'), readPrice).map((item) =>
     suggest({ ...item, value: { ...item.value, saysInclusiveOfAllTaxes: isInclusive } }),
   );
-  const consumerCare = bestContact(of('consumerCare'), rows, { maker, packer, importer });
+  const consumerCare = bestContact(of('consumerCare'), rows, { maker, packer, importer }).map(
+    (contact) => completeContact(contact, rows),
+  );
 
   const captioned = [
     ...readAll(of('netQuantity'), (text) => readAmount(text, true)),
     ...readAll(of('quantity'), (text) => readAmount(text)),
-  ].map(({ flow, value, end }) => {
+  ].map(({ flow, offset, value, end }) => {
     const wording = end + restOfWording(flow.text.slice(end));
     const text = printed(flow, 0, wording);
-    return { value: { ...value, text }, parts: partsOf(flow, 0, wording), isGuess: false };
+    const isGuess = offset === 'moved';
+    return { value: { ...value, text }, parts: partsOf(flow, 0, wording), isGuess };
   });
   // A number without a unit may belong to something else if it is not on the line of its caption.
   const isDoubtful = ({ value, parts }: (typeof captioned)[number]) =>
@@ -155,7 +168,7 @@ export function findDetails(lines: LabelLine[]): Suggestions {
       ...guessName(rows, [...maker, ...packer, ...importer]),
     ]),
     netQuantity,
-    madeOn: distinct(madeOn.length > 0 ? madeOn : guessDate(rows)),
+    madeOn: distinct(madeOn),
     mrp: distinct(mrp.length > 0 ? mrp : guessPrice(rows, isInclusive, expected)),
     unitPrice,
     consumerCare: distinct(consumerCare.length > 0 ? consumerCare : guessContact(rows)),
@@ -179,6 +192,24 @@ export function otherText(lines: LabelLine[], used: LinePart[]): string {
     .join('\n');
 }
 
+type DateSuggestion = Suggestion<ValueOf<'madeOn'>>;
+
+/**
+ * A pack is made before anything else that is stamped on it. An earlier date than the captioned one
+ * means that one of them was read or matched wrongly, so the user has to look.
+ */
+function firstDates(captioned: DateSuggestion[], stamped: DateSuggestion[]): DateSuggestion[] {
+  const months = ({ value }: DateSuggestion) => value.year * 12 + value.month;
+  const [date] = captioned;
+  if (!date) return stamped;
+  const earlier = stamped.filter((other) => {
+    const difference = months(date) - months(other);
+    return difference > 0 && difference <= 60;
+  });
+  if (earlier.length === 0) return captioned;
+  return [...earlier, ...captioned].map((other) => ({ ...other, isGuess: true }));
+}
+
 function distinct<T>(suggestions: Suggestion<T>[]): Suggestion<T>[] {
   const seen = new Set<string>();
   return suggestions.filter(({ value }) => {
@@ -199,11 +230,32 @@ function uncaptioned(row: Row | undefined): Flow | undefined {
   return row && end !== 0 ? flowOf(row, 0, end) : undefined;
 }
 
+interface ValueFlow {
+  flow: Flow;
+  /** Set when the value is not on the same height as its caption, and may belong to another. */
+  offset?: 'not level' | 'moved' | undefined;
+}
+
+/** Whether a value could just as well belong to the caption above or below. */
+function isNearAnotherCaption(value: Row, caption: Row, rows: Row[]): boolean {
+  const offset = Math.abs(value.baseline - caption.baseline);
+  return rows.some(
+    (other) =>
+      other !== caption &&
+      other.group === caption.group &&
+      other.captions.length > 0 &&
+      Math.abs(other.left - caption.left) < caption.size * 3 &&
+      Math.abs(other.baseline - value.baseline) < offset * 2.5,
+  );
+}
+
 /** Places to look for a value: beside the caption, then across the row, then below. */
-function valueFlows(item: Found, rows: Row[]): Flow[] {
+function valueFlows(item: Found, rows: Row[], moved: Map<Row, Row>): ValueFlow[] {
   const { flow, reachesEnd } = onSameLine(item);
-  const flows = [flow];
+  const flows: ValueFlow[] = [{ flow }];
   if (!reachesEnd) return flows;
+  const value = moved.get(item.row);
+  if (value) return [...flows, { flow: joinFlows(flow, flowOf(value, 0)), offset: 'moved' }];
 
   let across = flow;
   let next = rightOf(item.row, rows);
@@ -211,11 +263,12 @@ function valueFlows(item: Found, rows: Row[]): Flow[] {
     const text = uncaptioned(next);
     if (!text) break;
     across = joinFlows(across, text);
-    flows.push(across);
+    const isUnclear = isNearAnotherCaption(next, item.row, rows);
+    flows.push({ flow: across, offset: isUnclear ? 'not level' : undefined });
     next = rightOf(next, rows);
   }
   const under = uncaptioned(below(item.row, rows) ?? centredBelow(item.row, rows));
-  if (under) flows.push(joinFlows(flow, under));
+  if (under) flows.push({ flow: joinFlows(flow, under) });
   return flows;
 }
 
@@ -248,7 +301,10 @@ function paragraph(
     const next = nextLine(row, rows, last.left) ?? contactLineBelow(row, rows, last.left, keep);
     if (!next) return text;
     // The end of an address is sometimes set smaller. A PIN code shows that it belongs to it.
-    const isRestOfAddress = !PIN_CODE.test(text.text) && PIN_CODE.test(next.plain.text);
+    const hasPinSoon = [next, below(next, rows)].some((line) =>
+      PIN_CODE.test(line?.plain.text ?? ''),
+    );
+    const isRestOfAddress = !PIN_CODE.test(text.text) && hasPinSoon;
     const least = isRestOfAddress ? 0.6 : 0.8;
     if (next.size > row.size / (least + 0.03) || next.size < row.size * least) return text;
     // In a table, a new entry in the caption column starts a new detail.
@@ -296,7 +352,8 @@ function bestParty(item: Found, rows: Row[]): Suggestion<Party>[] {
     const party = readParty(flow, captionLength);
     return party ? [{ ...party, flow }] : [];
   });
-  const best = read.find((party) => party.hasPin) ?? read[0];
+  const best =
+    read.find((party) => party.hasPin) ?? read.find((party) => party.address !== '') ?? read[0];
   if (!best) return [];
   const { name, address, end, flow } = best;
   return [{ value: { name, address }, parts: partsOf(flow, 0, end), isGuess: false }];
