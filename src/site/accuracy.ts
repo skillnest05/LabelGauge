@@ -76,6 +76,12 @@ export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithou
  */
 export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWithoutWarning: 2 };
 
+/**
+ * The latest round, with 16 more packs that no fix was made for. First run only. The one that was
+ * wrong without a warning was the first of two factories, where the batch number tells which.
+ */
+export const LATEST_PHOTOS = { photos: 16, details: 96, firstRight: 53, wrongWithoutWarning: 1 };
+
 /** Heights of digits and capitals on photos with exactly marked corners, compared with the artwork. */
 export const PHOTO_SIZES = {
   photos: 20,

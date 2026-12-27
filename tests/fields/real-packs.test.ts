@@ -533,6 +533,22 @@ describe('findDetails on layouts from real packs', () => {
     expect(maker.map(({ isGuess }) => isGuess)).toEqual([true, true]);
   });
 
+  it.each([
+    'Read the last character of the batch no. & relate to address below. Mfd. by: C) ',
+    'Manufactured by: BD) ',
+    'MFG. BY: See first letter of batch no. A) ',
+  ])('asks when the batch number says which factory it was, as in "%s"', (lead) => {
+    const { maker } = findDetails(
+      label(
+        `${lead}Tarana India Ltd., Chakan,`,
+        'Pune - 410 501. N) Betwa Ltd., Roorkee - 247 667.',
+      ),
+    );
+    expect(maker[0]).toMatchObject({ value: { name: 'Tarana India Ltd.' }, isGuess: true });
+    const { maker: only } = findDetails(label('Mfd. by: Tarana India Ltd., Pune - 410 501.'));
+    expect(only[0]?.isGuess).toBe(false);
+  });
+
   it('leaves "/For" out of the name of the maker, and stops before the contact', () => {
     const { maker } = findDetails(
       label(

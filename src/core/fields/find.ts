@@ -361,13 +361,13 @@ function bestParty(item: Found, rows: Row[]): Suggestion<Party>[] {
   const best =
     read.find((party) => party.hasPin) ?? read.find((party) => party.address !== '') ?? read[0];
   if (!best) return [];
-  const { name, address, end, flow } = best;
+  const { name, address, end, flow, isOneOfSeveral } = best;
   const parts = partsOf(flow, 0, end);
   if (/(?<!\p{L})at$/iu.test(item.row.plain.text.slice(item.caption.start, item.caption.end))) {
     const whole = [name, address].filter((text) => text !== '').join(', ');
     return [{ value: { name: '', address: whole }, parts, isGuess: true }];
   }
-  return [{ value: { name, address }, parts, isGuess: false }];
+  return [{ value: { name, address }, parts, isGuess: isOneOfSeveral }];
 }
 
 function bestContact(

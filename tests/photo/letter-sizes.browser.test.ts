@@ -241,6 +241,10 @@ it.runIf(import.meta.env.MODE === 'photos')(
       largestErrorPercent: Math.ceil(Math.max(...shares) * 100),
       outsideMargin: found.filter(({ isOutside }) => isOutside).length,
     };
-    expect(now).toEqual(PHOTO_SIZES);
+    const { photos, details, measured, largestErrorPercent, outsideMargin } = PHOTO_SIZES;
+    expect(now).toMatchObject({ photos, details, outsideMargin });
+    // Another computer can draw a photo a little differently, and measure one detail more.
+    expect(now.measured).toBeGreaterThanOrEqual(measured);
+    expect(now.largestErrorPercent).toBeLessThanOrEqual(largestErrorPercent);
   },
 );

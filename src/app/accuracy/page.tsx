@@ -12,6 +12,7 @@ import {
   REAL_PHOTOS,
   NEW_PHOTOS,
   LATER_PHOTOS,
+  LATEST_PHOTOS,
   PHOTO_SIZES,
 } from '../../site/accuracy';
 
@@ -172,13 +173,19 @@ export default function Page() {
             never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
-            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue.
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
+            round it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            {LATEST_PHOTOS.photos} more.
           </li>
           <li>
-            In those photos, {NEW_PHOTOS.wrongWithoutWarning + LATER_PHOTOS.wrongWithoutWarning}{' '}
-            details were wrong without a warning: a last date given as the date of making, and twice
-            the company that made the plastic case given as the maker. Both causes are fixed. The
-            rest were empty or marked as not sure, so check every detail.
+            In those photos,{' '}
+            {NEW_PHOTOS.wrongWithoutWarning +
+              LATER_PHOTOS.wrongWithoutWarning +
+              LATEST_PHOTOS.wrongWithoutWarning}{' '}
+            details were wrong without a warning: a last date given as the date of making, twice the
+            company that made the plastic case given as the maker, and once the wrong one of two
+            factories. All three causes are fixed. The rest were empty or marked as not sure, so
+            check every detail.
           </li>
         </ul>
       </section>

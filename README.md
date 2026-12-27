@@ -54,9 +54,11 @@ Photos of real packs are much harder. We tested 11 openly licensed photos of Ind
 
 Expect fewer on a pack it has not seen. We then used 27 other photos that shoppers had put on Open Food Facts, in two sets. The first runs, before any change made because of them, got 31 of 68 and 11 of 31 printed details right. One detail in the first set was wrong without a warning: on a curved pack, the last date was given as the date of making. That cause is fixed and has a test.
 
-A later round used 25 more packs from Open Beauty Facts and Open Products Facts, such as creams, batteries, glue and a computer mouse. The first runs got 57 of 89 and, after fixes, 30 of 47 on packs that no fix was made for. In the first of these, two details were wrong without a warning: the company that made the plastic case of a lip balm was given as the maker. That is fixed too, and the reader now always asks when two companies are named as the maker. Take a sharp, flat, close photo, and check every detail.
+A later round used 25 more packs from Open Beauty Facts and Open Products Facts, such as creams, batteries, glue and a computer mouse. The first runs got 57 of 89 and, after fixes, 30 of 47 on packs that no fix was made for. In the first of these, two details were wrong without a warning: the company that made the plastic case of a lip balm was given as the maker. That is fixed too, and the reader now always asks when two companies are named as the maker.
 
-Letters in photos were measured on 20 made-up photos with exact marks: 126 of 130 details could be measured, and the largest error was 8%. The check allows for 10%. Marks made by hand add their own error, and no real pack has been compared with a ruler yet.
+The latest round used 16 new packs, from soap and shampoo to a drain cleaner. The first run got 53 of 96 details right. Of the rest, 29 were empty, 13 were wrong but marked as not sure, and one was wrong without a warning: a bottle named two factories, and the letter that tells which one is in the batch number. The reader now always asks in that case. Take a sharp, flat, close photo, and check every detail.
+
+Letters in photos were measured on 20 made-up photos with exact marks: 126 of 130 details could be measured, and the largest error was 8%. The check allows for 10%. Marks made by hand add their own error, and no real pack has been compared with a ruler yet. On nine details of six photos of real packs, we measured the height of the digits in the photo by hand. The app measured six of them, all within 8% of ours, and said that the other three were not clear enough.
 
 ## Run it
 
