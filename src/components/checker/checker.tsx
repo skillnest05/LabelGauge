@@ -81,7 +81,8 @@ export function Checker() {
   const start = (loaded: LoadedLabel, name: string) => {
     const size = loaded.pages[0];
     const inMm = (value = 0) => String(Math.round(value * 10) / 10);
-    const found = answersFrom(loaded.reading.suggestions);
+    const { source, reading } = loaded;
+    const found = answersFrom(reading.suggestions, source === 'photo' ? today() : undefined);
     setLabel(loaded);
     setFileName(name);
     setAnswers({

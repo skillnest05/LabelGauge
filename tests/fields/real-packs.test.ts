@@ -638,6 +638,11 @@ describe('findDetails on layouts from real packs', () => {
     },
   );
 
+  it('takes the first of two dates when only the sign of the second was read', () => {
+    const { madeOn } = findDetails(label('AX* 220/-. 2.20/g', '08/26 B027 @ 07/28'));
+    expect(madeOn[0]).toMatchObject({ value: { month: 8, year: 2026 }, isGuess: true });
+  });
+
   it('still reads a price for several units', () => {
     expect(findDetails(label('MRP:₹40.00/2UNITS')).mrp[0]?.value.paise).toBe(4_000);
     expect(findDetails(label('MRP ₹50/10 g')).mrp).toEqual([]);

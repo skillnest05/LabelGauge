@@ -150,10 +150,16 @@ export function markFrom(
   };
 }
 
-/** Fills the forms with what was found. Guesses are filled in too, but the user must accept them. */
-export function answersFrom(suggestions: MeasuredSuggestions): Details {
+/**
+ * Fills the forms with what was found. Guesses are filled in too, but the user must accept them. A
+ * pack that exists on `today` was not made later, so such a guess is the last date of use.
+ */
+export function answersFrom(suggestions: MeasuredSuggestions, today = '9999-12-31'): Details {
+  const isPossible = ({ isGuess, value }: MeasuredSuggestions['madeOn'][number]) =>
+    !isGuess || `${value.year}-${String(value.month).padStart(2, '0')}` <= today.slice(0, 7);
+  const possible = { ...suggestions, madeOn: suggestions.madeOn.filter(isPossible) };
   const detail = (field: FieldName): Detail => {
-    const best = isHandTyped(field) ? undefined : suggestions[field][0];
+    const best = isHandTyped(field) ? undefined : possible[field][0];
     if (!best || isHandTyped(field)) {
       return { answer: 'unknown', values: { ...BLANK[field] }, mark: undefined };
     }

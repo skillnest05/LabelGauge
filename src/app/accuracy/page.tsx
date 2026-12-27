@@ -180,31 +180,33 @@ export default function Page() {
             never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
-            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest six
-            rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
+            seven rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
           </li>
           <li>
-            The answers matter more than the details. For the {VERDICTS.packs} packs of the last
-            round we wrote down what the rules should say before the first run. LabelGauge said so
-            for {VERDICTS.asExpected}, and gave no wrong Fail and no wrong Pass. That is less than
-            it sounds: no photo showed a whole pack, so the right answer was nearly always Needs
-            review. The other pack was too old for these rules, which it only knows once you confirm
-            the date.
+            The answers matter more than the details. We also looked at the results for the{' '}
+            {VERDICTS.packs} packs of the last two rounds. LabelGauge gave the right one for{' '}
+            {VERDICTS.asExpected}, with no wrong Fail and no wrong Pass. That is less than it
+            sounds: no photo showed a whole pack, so the right answer was nearly always Needs
+            review. The other three packs were too old for these rules, which it only knows once you
+            confirm the date.
           </li>
           <li>
             Then we confirmed the details of the {CONFIRMED_VERDICTS.packs} most complete packs, as
-            you would. {CONFIRMED_VERDICTS.wrongFailsFirst} of them got a Fail they did not deserve:
-            for complaints they say “at the above address”, and LabelGauge wanted the address again.
-            That is fixed, and no wrong Fail is left on these three.
+            you would. {CONFIRMED_VERDICTS.wrongFailsFirst} of the first three got a Fail they did
+            not deserve: for complaints they say “at the above address”, and LabelGauge wanted the
+            address again. That was fixed, and none of the nine packs tested after it got a wrong
+            Fail.
           </li>
           <li>
-            Product names are the weakest part, and addresses change a lot from round to round. In
-            the last round it got {LAST_ROUND.namesRight} of {LAST_ROUND.names} product names and{' '}
-            {LAST_ROUND.addressesRight} of {LAST_ROUND.addresses} whole addresses right. In the two
-            rounds before, 12 of 15 and 3 of 9 addresses were right. Earlier rounds compared only a
-            part of each address, such as its PIN code, and one of them left out names and
-            addresses. Read both yourself.
+            The last round was the hardest, with many worn stamps and curved bottles:{' '}
+            {LAST_ROUND.detailsRight} of {LAST_ROUND.details} details were right. It got{' '}
+            {LAST_ROUND.namesRight} of {LAST_ROUND.names} product names and{' '}
+            {LAST_ROUND.addressesRight} of {LAST_ROUND.addresses} whole addresses. Of{' '}
+            {LAST_ROUND.prices} prices, the amount was right for {LAST_ROUND.amountsRight}, and
+            “inclusive of all taxes” was seen too for only {LAST_ROUND.pricesRight}. Read names,
+            addresses and prices yourself.
           </li>
           <li>
             In those photos,{' '}

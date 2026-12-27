@@ -272,14 +272,17 @@ const isInSentence = (before: string, after: string) =>
 /** Signs that a note explains, as in "For #Mfd. and @Use before, see the cap". */
 const AFTER_SIGN = /[#*@$₹¥^+]\s*$/;
 
+const byMonth = (a: Guess<'madeOn'>, b: Guess<'madeOn'>) =>
+  a.value.year - b.value.year || a.value.month - b.value.month;
+
 /** Stamped dates. The earliest is the date of making, and the other is the last date of use. */
 export function guessDate(rows: Row[]): Guess<'madeOn'>[] {
   return (
     rows
       // The middle of "1800-10-22-221" looks like a date.
       .filter(({ captions, plain }) => captions.length === 0 && !readPhone(plain.text))
-      .flatMap((row) =>
-        [LONE_DATE, FIRST_OF_TWO, STAMPED_MONTH]
+      .flatMap((row) => {
+        const dates = [LONE_DATE, FIRST_OF_TWO, STAMPED_MONTH]
           .flatMap((dates) => [...row.plain.text.matchAll(dates)])
           // "15 November 2026 at 15:35" is when the photo was taken.
           .filter(({ 0: text, index }) => {
@@ -292,12 +295,13 @@ export function guessDate(rows: Row[]): Guess<'madeOn'>[] {
             const [start, end] = [match.index, match.index + match[0].length];
             const hasSign = AFTER_SIGN.test(row.plain.text.slice(0, start));
             return [{ hasSign, ...guess(flowOf(row, 0), { value: date.value, start, end }) }];
-          }),
-      )
-      .sort(
-        (a, b) =>
-          +b.hasSign - +a.hasSign || a.value.year - b.value.year || a.value.month - b.value.month,
-      )
+          })
+          .sort(byMonth);
+        // In "08/26 B027 @ 07/28" the sign of the first date was not read. It is still the first.
+        const hasSign = dates.some((date) => date.hasSign);
+        return dates.slice(0, 1).map((date) => ({ ...date, hasSign }));
+      })
+      .sort((a, b) => +b.hasSign - +a.hasSign || byMonth(a, b))
       .slice(0, 1)
       .map(({ value, parts, isGuess }) => ({ value, parts, isGuess }))
   );

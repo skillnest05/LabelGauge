@@ -109,6 +109,16 @@ describe('factsFrom', () => {
     expect(new Set(states)).toEqual(new Set(['unknown']));
   });
 
+  it('does not suggest a month of making that has not come yet', () => {
+    const from = (year: number, isGuess: boolean) =>
+      answersFrom({ ...suggestions, madeOn: found({ month: 1, year }, isGuess) }, '2026-12-27')
+        .madeOn.values;
+    expect(from(2029, true)).toEqual({ month: '', year: '' });
+    expect(from(2026, true)).toEqual({ month: '1', year: '2026' });
+    // A caption says that this is the date of making. The check then finds the mistake.
+    expect(from(2029, false)).toEqual({ month: '1', year: '2029' });
+  });
+
   it('uses the corrected value, and keeps the measured letters', () => {
     const details = answersFrom(suggestions);
     details.mrp = { ...details.mrp, values: { rupees: '1,299', inclusive: 'no' } };
