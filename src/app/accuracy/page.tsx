@@ -173,8 +173,8 @@ export default function Page() {
             never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
-            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
-            round it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest two
+            rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
           </li>
           <li>
