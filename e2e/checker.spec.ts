@@ -20,12 +20,17 @@ async function expectNoSidewaysScroll(page: Page) {
   expect(extra).toBe(0);
 }
 
+const answer = (page: Page, question: RegExp, text: string) =>
+  page.getByRole('group', { name: question }).getByText(text, { exact: true }).click();
+
 async function openSample(page: Page) {
   await page.goto('/check');
   await next(page, 'Try the sample label');
   await expect(heading(page)).toHaveText('Tell us about the pack');
 }
 async function toDetails(page: Page) {
+  await answer(page, /know its size/, 'No');
+  await answer(page, /unfit to eat/, 'No');
   await page
     .getByRole('group', { name: /real printed size/ })
     .getByText('Yes')

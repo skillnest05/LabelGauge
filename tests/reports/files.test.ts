@@ -104,6 +104,24 @@ describe('a Word file', () => {
     expect(words).not.toContain('Importer');
   });
 
+  it('lists other inspections of the same product, and what failed again', () => {
+    const item = { ...inspection, barcode: '8901234567890' };
+    const earlier = { ...item, id: 'b', shop: 'Shop 9', createdAt: new Date('2026-11-01') };
+    const read = (others: Inspection[]) =>
+      wordsIn(unzip(inspectionDocument(item, 'Pune', [], others))['word/document.xml']);
+    expect(read([earlier])).toEqual(
+      expect.arrayContaining([
+        '8901234567890',
+        'Other inspections of this product',
+        'Failed on an earlier pack too: MRP.',
+        'Shop 9, Pune',
+      ]),
+    );
+    const passed = { ...earlier, outcome: 'pass' as const, failed: [] };
+    expect(read([passed]).join()).not.toContain('earlier pack');
+    expect(read([])).not.toContain('Other inspections of this product');
+  });
+
   it('holds the photos, history and place of an inspection', () => {
     const parts = unzip(inspectionDocument(inspection, 'Pune office', [JPEG, JPEG]));
     const document = parts['word/document.xml'] ?? '';
@@ -140,10 +158,10 @@ describe('an Excel file', () => {
     const [list, problems] = [1, 2].map((n) => parts[`xl/worksheets/sheet${n}.xml`] ?? '');
     // 19:00 in London is already 2 December in India.
     expect(list).toContain('<c r="A2" s="2"><v>46358</v></c>');
-    expect(list).toContain('<c r="H2"><v>1</v></c>');
+    expect(list).toContain('<c r="I2"><v>1</v></c>');
     expect(list).toContain('t="inlineStr"><is><t xml:space="preserve">=HYPERLINK(&quot;x&quot;)');
     expect(list).not.toContain('<f>');
-    expect(list).toContain('<autoFilter ref="A1:K2"/>');
+    expect(list).toContain('<autoFilter ref="A1:L2"/>');
     expect(problems).toContain('MRP');
   });
 
@@ -183,18 +201,34 @@ describe('an Excel file', () => {
   });
 });
 
+it('reads checks that were saved before a detail existed', () => {
+  const older = goodLabel();
+  const saved = structuredClone(older) as { fields: Partial<typeof older.fields> };
+  delete saved.fields.dimensions;
+  delete saved.fields.bestBefore;
+  const labels = labelDetails(saved as typeof older, checkLabel(older, PACKED_ON)).map(
+    ({ label }) => label,
+  );
+  expect(labels).toContain('MRP');
+  expect(labels).not.toContain('Dimensions');
+});
+
 it('puts every kind of detail into words', () => {
   const every = goodLabel({
     importer: present({ name: 'Sona', address: '' }),
     countryOfOrigin: present({ text: 'Japan' }),
     unitPrice: present({ paise: 25, per: 'other' }),
     originDot: present({ colour: 'other', atTopOfPanel: null }),
+    dimensions: present({ text: '90 cm x 150 cm' }),
+    bestBefore: present({ text: 'Best before 12/11/2027' }),
     packer: { state: 'unknown' },
   });
   const details = labelDetails(every, checkLabel(every, PACKED_ON));
   expect(Object.fromEntries(details.map(({ label, value }) => [label, value]))).toMatchObject({
     Importer: 'Sona',
     'Country of origin': 'Japan',
+    Dimensions: '90 cm x 150 cm',
+    'Best before date': 'Best before 12/11/2027',
     'Unit sale price': 'Rs 0.25 per something else',
     'Green, red or brown dot': 'Another colour',
     MRP: 'Rs 125.00, inclusive of all taxes',

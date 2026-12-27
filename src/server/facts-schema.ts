@@ -57,9 +57,10 @@ const contrastRatio = size.exactOptional();
 const marking = z.enum(['printed', 'moulded']);
 
 const factsSchema = z.strictObject({
-  // The installed app may be a version from before these two existed.
+  // The installed app may be a version from before the answers with a default existed.
   source: z.enum(['artwork', 'photo', 'listing']).default('artwork'),
   placement: z.enum(['together', 'printed-later-apart', 'spread']).nullable().default(null),
+  stickers: z.enum(['none', 'lowers-mrp', 'changes-details']).nullable().default(null),
   product: z.strictObject({
     category: z.enum(['general', 'food', 'cosmetic', 'electronic', 'unsupported']),
     special: z.enum(['none', 'tobacco', 'pan-masala', 'incense-sticks']),
@@ -67,6 +68,8 @@ const factsSchema = z.strictObject({
     packedByAnotherCompany: z.boolean(),
     mayUseWhenPacked: z.boolean(),
     hasQrForDetails: z.boolean(),
+    sizeMatters: z.boolean().nullable().default(null),
+    goesOff: z.boolean().nullable().default(null),
   }),
   panel: z
     .discriminatedUnion('shape', [
@@ -112,6 +115,8 @@ const factsSchema = z.strictObject({
     consumerCare: field(
       z.strictObject({ name: text(300), address: text(600), phone: text(100), email: text(320) }),
     ),
+    dimensions: field(words).default({ state: 'missing' }),
+    bestBefore: field(words).default({ state: 'missing' }),
     originDot: field(
       z.strictObject({
         colour: z.enum(['green', 'red', 'brown', 'other']),

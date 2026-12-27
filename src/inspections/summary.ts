@@ -45,6 +45,15 @@ export function companyKey(name: string): string {
     .trim();
 }
 
+/** The checks that already failed on an earlier pack of the same product. */
+export function repeatedFailures(
+  { createdAt, failed }: { createdAt: Date; failed: readonly RuleId[] },
+  others: readonly { createdAt: Date; failed: readonly RuleId[] }[],
+): RuleId[] {
+  const earlier = others.filter((other) => other.createdAt < createdAt);
+  return failed.filter((rule) => earlier.some((other) => other.failed.includes(rule)));
+}
+
 /** Counts what happened from the first to the last day, both included. */
 export function summarise(rows: readonly InspectionRow[], first: string, last: string): Summary {
   const outcomes: Summary['outcomes'] = { fail: 0, review: 0, pass: 0, 'not-checked': 0 };

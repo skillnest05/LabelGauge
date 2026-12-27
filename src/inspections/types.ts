@@ -37,6 +37,8 @@ export interface Inspection {
   product: string;
   /** The maker, packer, importer or brand that answers for the label. */
   maker: string;
+  /** The number under the barcode, which is the same on every pack of the product. */
+  barcode?: string;
   /** The shop, market or website where the product was found. */
   shop: string;
   place: string;

@@ -114,6 +114,9 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 | LG-16 | Details in English or Hindi | 9(4) | |
 | LG-17 | Green, red or brown dot on soap and cosmetics | 6(8) | Packs up to 20 September 2026 only; the dot became optional after that |
 | LG-18 | Details together in one place, or two if some are printed later (added in version 2) | 8(1), 2(h) | Until the user confirms the place |
+| LG-19 | No detail or price covered or changed after printing; a sticker may only lower the MRP (added in the final round) | 6(3), 18(5), 18(6) | Until the user has looked |
+| LG-20 | Dimensions, when buyers need the size (added in the final round) | 6(1)(f), 14 to 17 | Until the user says whether size matters; sizes without a metric unit |
+| LG-21 | Best before date on general goods that can become unfit for people (added in the final round) | 6(1)(da) | Until the user says whether it can; anything less than day, month and year |
 
 **Minimum letter height, printed text**
 
@@ -138,7 +141,8 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 | Food-safety (FSSAI) label rules | A separate, larger rule set |
 | Medicines, medical devices, alcohol, loose garments, wholesale packs | Different rules |
 | Saving artwork files | Privacy and cost; V1 saves results only |
-| Best-before date (rule 6(1)(da)), product dimensions, stickers, outer wrappers, packs of 10 cm3 or less | Cannot be decided from the label alone, or rare |
+| Outer wrappers, packs of 10 cm3 or less | Rare |
+| Best-before date, product dimensions, stickers | Cannot be decided from the label alone. Added in the final round as questions |
 | Team accounts | Not needed to prove the product. Added in version 2 |
 | Payments | Not needed to prove the product |
 | AI-written explanations | Fixed wording is more reliable for legal text |
@@ -224,5 +228,13 @@ Version 1 helps a brand before printing. Version 2 also helps the people who che
 | Deciding penalties or writing legal notices | That is the work of an officer, not of a checking aid |
 | Working without internet for inspections | Photos and roles need the server |
 | Email messages, password reset | Need an email service |
+
+**Final round, December 2026**
+| Part | What it does |
+|---|---|
+| Stickers and changed prices, dimensions, best before date | LG-19 to LG-21. The app asks, and an open answer is Needs review |
+| Product history | The barcode links inspections of the same product, within what each person may see, and names the checks that failed again |
+| Home page | Speaks to brands and inspectors equally |
+| Accuracy page | Says which photo details were counted, and that product names are the weakest |
 
 This is the finish line. After it, only serious faults are fixed.

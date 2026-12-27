@@ -2,6 +2,7 @@ import { isUsable, type PhotoScale, type Point } from '../core/photo/scale';
 import { placementFrom } from '../core/rules/placement';
 import type {
   FieldName,
+  HandTyped,
   LabelFacts,
   LabelFields,
   NetQuantity,
@@ -11,6 +12,7 @@ import type {
   QuantityKind,
   QuantityUnit,
   Source,
+  Stickers,
 } from '../core/rules/types';
 import type { LabelReading, Measured, MeasuredSuggestions } from '../pdf/read-label';
 
@@ -18,6 +20,7 @@ import type { LabelReading, Measured, MeasuredSuggestions } from '../pdf/read-la
 export interface PackAnswers extends Product {
   source: Source;
   placement: Placement | null;
+  stickers: Stickers | null;
   shape: Panel['shape'];
   marking: Panel['marking'];
   heightMm: string;
@@ -46,12 +49,15 @@ export function emptyPack(today: string): PackAnswers {
   return {
     source: 'artwork',
     placement: null,
+    stickers: null,
     category: 'general',
     special: 'none',
     imported: false,
     packedByAnotherCompany: false,
     mayUseWhenPacked: false,
     hasQrForDetails: false,
+    sizeMatters: null,
+    goesOff: null,
     shape: 'box',
     marking: 'printed',
     heightMm: '',
@@ -74,6 +80,8 @@ const BLANK: Record<FieldName, Record<string, string>> = {
   mrp: { rupees: '', inclusive: 'no' },
   unitPrice: { rupees: '', per: 'g' },
   consumerCare: { name: '', address: '', phone: '', email: '' },
+  dimensions: { text: '' },
+  bestBefore: { text: '' },
   originDot: { colour: 'green', atTop: 'unsure' },
 };
 
@@ -87,6 +95,10 @@ const UNITS: Record<QuantityUnit, { kind: QuantityKind; milli: number }> = {
   piece: { kind: 'count', milli: 1e3 },
   other: { kind: 'count', milli: 1e3 },
 };
+
+/** Whether the user types this one, because it is never read from the label. */
+export const isHandTyped = (field: FieldName): field is HandTyped =>
+  field === 'dimensions' || field === 'bestBefore' || field === 'originDot';
 
 const rupees = (paise: number) => (paise / 100).toFixed(2);
 
@@ -127,8 +139,8 @@ export function markFrom(
 /** Fills the forms with what was found. Guesses are filled in too, but the user must accept them. */
 export function answersFrom(suggestions: MeasuredSuggestions): Details {
   const detail = (field: FieldName): Detail => {
-    const best = field === 'originDot' ? undefined : suggestions[field][0];
-    if (!best || field === 'originDot') {
+    const best = isHandTyped(field) ? undefined : suggestions[field][0];
+    if (!best || isHandTyped(field)) {
       return { answer: 'unknown', values: { ...BLANK[field] }, mark: undefined };
     }
     return {
@@ -156,7 +168,7 @@ export function remeasured(details: Details, suggestions: MeasuredSuggestions): 
   return Object.fromEntries(
     (Object.entries(details) as [FieldName, Detail][]).map(([field, detail]) => {
       const { mark } = detail;
-      if (field === 'originDot' || !mark) return [field, detail];
+      if (isHandTyped(field) || !mark) return [field, detail];
       const same = suggestions[field].find(({ evidence }) => evidence === mark.evidence);
       return [field, same ? { ...detail, mark: markFrom(same) } : detail];
     }),
@@ -222,8 +234,12 @@ export function fieldsToAsk(pack: PackAnswers): FieldName[] {
       ? ['maker', 'packer']
       : ['maker'];
   // Rule 6(10) leaves the date and the contact details to the pack.
+  const some: FieldName[] = [
+    ...(pack.sizeMatters ? (['dimensions'] as const) : []),
+    ...(pack.goesOff && pack.category === 'general' ? (['bestBefore'] as const) : []),
+  ];
   if (pack.source === 'listing') {
-    return ['commonName', 'netQuantity', 'mrp', 'unitPrice', ...parties];
+    return ['commonName', 'netQuantity', 'mrp', 'unitPrice', ...parties, ...some];
   }
   const hasDot = pack.category === 'cosmetic' && pack.packedOn <= LAST_DOT_DATE;
   return [
@@ -234,6 +250,7 @@ export function fieldsToAsk(pack: PackAnswers): FieldName[] {
     'madeOn',
     ...parties,
     'consumerCare',
+    ...some,
     ...(hasDot ? (['originDot'] as const) : []),
   ];
 }
@@ -266,6 +283,8 @@ export function factsFrom(
     importer: pick('name', 'address'),
     countryOfOrigin: pick('text'),
     commonName: pick('text'),
+    dimensions: pick('text'),
+    bestBefore: pick('text'),
     consumerCare: pick('name', 'address', 'phone', 'email'),
     netQuantity: ({ amount, unit, text }, mark) => {
       const { kind, milli } = UNITS[unit as QuantityUnit];
@@ -328,10 +347,13 @@ export function factsFrom(
     mayUseWhenPacked,
     // A code on the pack does not help somebody who reads the listing.
     hasQrForDetails: pack.hasQrForDetails && !isListing,
+    sizeMatters: pack.sizeMatters,
+    goesOff: category === 'general' ? pack.goesOff : null,
   };
   const placement = isListing ? null : pack.placement;
+  const stickers = source === 'photo' ? pack.stickers : null;
   return {
-    facts: { source, product, panel, placement, fields, otherText, inEnglishOrHindi },
+    facts: { source, product, panel, placement, stickers, fields, otherText, inEnglishOrHindi },
     problems,
   };
 }

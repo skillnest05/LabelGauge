@@ -25,10 +25,11 @@ export function exampleLabel(
     panel?: LabelFacts['panel'];
     source?: LabelFacts['source'];
     placement?: LabelFacts['placement'];
+    stickers?: LabelFacts['stickers'];
   } = {},
 ): LabelFacts {
   const { letters = LETTERS, missing = [], product, panel } = options;
-  const { source = 'artwork', placement = 'together' } = options;
+  const { source = 'artwork', placement = 'together', stickers = null } = options;
   const values: FieldValues = {
     maker: { name: 'Vashmo Home Care Pvt. Ltd.', address: ADDRESS },
     commonName: { text: 'Dishwash powder' },
@@ -62,6 +63,8 @@ export function exampleLabel(
     'mrp',
     'unitPrice',
     'consumerCare',
+    'dimensions',
+    'bestBefore',
     'originDot',
   ];
   const fields = Object.fromEntries(
@@ -75,6 +78,7 @@ export function exampleLabel(
   return {
     source,
     placement,
+    stickers,
     product: {
       category: 'general',
       special: 'none',
@@ -82,6 +86,8 @@ export function exampleLabel(
       packedByAnotherCompany: false,
       mayUseWhenPacked: false,
       hasQrForDetails: false,
+      sizeMatters: false,
+      goesOff: false,
       ...product,
     },
     panel: panel ?? { marking: 'printed', shape: 'box', heightMm: 120, widthMm: 90 },

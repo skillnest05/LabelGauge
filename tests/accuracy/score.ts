@@ -2,6 +2,7 @@ import {
   answersFrom,
   emptyPack,
   factsFrom,
+  isHandTyped,
   fieldsToAsk,
   type PackAnswers,
 } from '../../src/checker/draft';
@@ -59,13 +60,16 @@ export async function scoreLabels() {
       const [width, height] = label.size;
       const pack: PackAnswers = {
         ...emptyPack(PACKED_ON),
+        // None of these products is sold by its size or can go off.
+        sizeMatters: false,
+        goesOff: false,
         widthMm: String(width),
         heightMm: String(height),
         ...label.pack,
       };
       const details = answersFrom(suggestions);
       for (const name of fieldsToAsk(pack)) {
-        const wasFound = name !== 'originDot' && suggestions[name].length > 0;
+        const wasFound = !isHandTyped(name) && suggestions[name].length > 0;
         if (wasFound) details[name].answer = 'present';
         else if (label.absent.includes(name)) details[name].answer = 'missing';
       }

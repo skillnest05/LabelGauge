@@ -65,6 +65,7 @@ const inspection = (changes: Partial<Inspection> = {}): Inspection => {
     result: checkLabel(goodLabel(), PACKED_ON),
     outcome: 'pass',
     failed: [],
+    barcode: '8901234567890',
     status: 'open',
     photos: [],
     history: [entry(inspectorId)],
@@ -173,6 +174,7 @@ describe.each(stores)('%s team store', (_, make) => {
     const oil = inspection({
       teamId,
       product: 'Hair Oil',
+      barcode: '96385074',
       place: 'Nashik',
       outcome: 'fail',
       failed: ['LG-09', 'LG-12'],
@@ -188,6 +190,7 @@ describe.each(stores)('%s team store', (_, make) => {
     expect(await find({ words: ['kaveri', '(home)'] })).toEqual(['Hair Oil', 'Soap']);
     expect(await find({ words: ['kaveri', 'nashik'] })).toEqual(['Hair Oil']);
     expect(await find({ words: ['.*'] })).toEqual([]);
+    expect(await find({ barcode: '8901234567890' })).toEqual(['Soap']);
     expect(await find({ outcome: 'fail' })).toEqual(['Hair Oil']);
     expect(await find({ rule: 'LG-12' })).toEqual(['Hair Oil']);
     expect(await find({ status: 'open' })).toEqual(['Soap']);

@@ -246,6 +246,45 @@ describe('recording an inspection', () => {
     expect(await boss.send(api.recordInspection, draft({ outcome: 'pass' }))).toBe('400 invalid');
   });
 
+  it('links inspections of the same product, within what a person may see', async () => {
+    const boss = await newTeam();
+    const [asha, ravi] = [
+      await join(boss, 'asha@example.com'),
+      await join(boss, 'ravi@example.com'),
+    ];
+    const barcode = '8 901234 567890';
+    const [first, second, his] = [
+      await record(asha, { barcode }),
+      await record(asha, { barcode: '8901234567890', shop: 'Shop 9' }),
+      await record(ravi, { barcode }),
+    ];
+    await record(asha);
+    const others = async (person: Person, id: string) => {
+      const member = await person.member();
+      const item = await api.inspectionFor(member, id);
+      if (!item) throw new Error('not found');
+      return (await api.sameProduct(member, item)).map((row) => row.id).sort();
+    };
+    expect(await others(asha, first)).toEqual([second]);
+    expect(await others(ravi, his)).toEqual([]);
+    expect(await others(boss, his)).toEqual([first, second].sort());
+    const member = await asha.member();
+    expect((await api.inspectionFor(member, first))?.barcode).toBe('8901234567890');
+    const found = await api.listFor(member, { words: ['8901234567890'] });
+    expect(found.rows).toHaveLength(2);
+  });
+
+  it('works without a barcode, and refuses one with a wrong digit', async () => {
+    const boss = await newTeam();
+    const id = await record(boss);
+    const member = await boss.member();
+    const item = await api.inspectionFor(member, id);
+    expect(item).not.toHaveProperty('barcode');
+    expect(item && (await api.sameProduct(member, item))).toEqual([]);
+    const wrong = draft({ barcode: '8901234567894' });
+    expect(await boss.send(api.recordInspection, wrong)).toBe('400 invalid');
+  });
+
   it('stops when the team is full', async () => {
     const boss = await newTeam();
     teams.countInspections = async () => LIMITS.inspections;

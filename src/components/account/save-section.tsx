@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { findBarcode, readBarcode } from '../../inspections/barcode';
 import { makerOf } from '../../inspections/types';
 import type { LabelFacts } from '../../core/rules';
 import type { ArtworkPage } from '../../pdf/artwork';
 import { Choices, TextField, Tick } from '../checker/form-parts';
+import { scanBarcode } from '../inspections/barcode-scan';
 import { FilePicker } from '../inspections/file-picker';
 import { MOST_PHOTOS, uploadPhotos } from '../inspections/photo-uploads';
 import { TeamForm } from '../inspections/team-form';
@@ -36,6 +38,8 @@ export function SaveSection({
   const [kind, setKind] = useState<'check' | 'inspection'>('check');
   const [name, setName] = useState(suggestedName.slice(0, 120));
   const [maker, setMaker] = useState(() => makerOf(facts).slice(0, 200));
+  const [barcode, setBarcode] = useState(() => findBarcode(facts.otherText) ?? '');
+  const [barcodeProblem, setBarcodeProblem] = useState<string>();
   const [shop, setShop] = useState('');
   const [place, setPlace] = useState('');
   const [notes, setNotes] = useState('');
@@ -45,6 +49,12 @@ export function SaveSection({
   const [problem, setProblem] = useState<string>();
   const isInspection = kind === 'inspection';
   const isListing = facts.source === 'listing';
+
+  /** Fills in the barcode from photos, but never over what is there. */
+  const scan = async (photos: Photo[]) => {
+    const found = await scanBarcode(photos);
+    if (found) setBarcode((old) => old || found);
+  };
 
   const upload = async (id: string, photos: Photo[]) => {
     const { failed, message } = await uploadPhotos(id, photos, (number) =>
@@ -60,11 +70,17 @@ export function SaveSection({
       setState({ is: 'ready' });
       return;
     }
+    if (isInspection && barcode.trim() !== '' && !readBarcode(barcode)) {
+      setBarcodeProblem('This is not a barcode number. Compare each digit with the pack.');
+      setState({ is: 'ready' });
+      return;
+    }
     setProblem(undefined);
     setState({ is: 'saving' });
+    const inspected = { maker, barcode, shop, place, notes };
     const shared = { name, packedOn, facts };
     const answer = await (isInspection
-      ? send<{ id: string }>('POST', '/api/inspections', { ...shared, maker, shop, place, notes })
+      ? send<{ id: string }>('POST', '/api/inspections', { ...shared, ...inspected })
       : send<{ id: string }>('POST', '/api/checks', shared));
     if (answer.data) {
       const photos = isInspection ? [...(withPages ? pictures : []), ...files] : [];
@@ -135,6 +151,7 @@ export function SaveSection({
               setKind(value as typeof kind);
               // The name of the product says more than the name of a file.
               const { commonName } = facts.fields;
+              if (value === 'inspection') void scan(pictures);
               if (value === 'inspection' && name === suggestedName.slice(0, 120)) {
                 if (commonName.state === 'present') setName(commonName.value.text.slice(0, 120));
               }
@@ -164,6 +181,16 @@ export function SaveSection({
                 hint="Used to find repeat offenders, so write it the same way each time."
                 onChange={setMaker}
               />
+              <TextField
+                label="Barcode number"
+                value={barcode}
+                hint="The digits under the bars. They link every inspection of this product."
+                problem={barcodeProblem}
+                onChange={(value) => {
+                  setBarcode(value);
+                  setBarcodeProblem(undefined);
+                }}
+              />
               <div className="grid-2">
                 <TextField
                   label={isListing ? 'Website or app' : 'Shop'}
@@ -184,7 +211,10 @@ export function SaveSection({
               <FilePicker
                 files={files}
                 most={MOST_PHOTOS - (withPages ? pictures.length : 0)}
-                onChange={setFiles}
+                onChange={(next) => {
+                  setFiles(next);
+                  void scan(next.filter((file) => !files.includes(file)));
+                }}
                 isDisabled={state.is !== 'ready'}
               />
             </>

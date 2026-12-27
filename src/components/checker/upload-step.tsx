@@ -122,7 +122,7 @@ export function UploadStep({
           <li>FSSAI food labelling rules</li>
           <li>Medicines, medical devices and alcohol</li>
           <li>Wholesale packs and loose garments</li>
-          <li>Best-before dates and stickers</li>
+          <li>Whether the pack really holds the quantity it states</li>
         </ul>
       </aside>
     </div>

@@ -39,6 +39,7 @@ export function goodLabel(
   return {
     source: 'artwork',
     placement: 'together',
+    stickers: null,
     product: {
       category: 'general',
       special: 'none',
@@ -46,6 +47,8 @@ export function goodLabel(
       packedByAnotherCompany: false,
       mayUseWhenPacked: false,
       hasQrForDetails: false,
+      sizeMatters: false,
+      goesOff: false,
       ...product,
     },
     panel: { marking: 'printed', shape: 'box', heightMm: 120, widthMm: 90 },
@@ -65,6 +68,8 @@ export function goodLabel(
         phone: '1800 123 4567',
         email: 'care@example.com',
       }),
+      dimensions: { state: 'missing' },
+      bestBefore: { state: 'missing' },
       originDot: { state: 'missing' },
       ...fields,
     },

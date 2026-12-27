@@ -119,10 +119,16 @@ export interface LabelFields {
   mrp: Field<Mrp>;
   unitPrice: Field<UnitPrice>;
   consumerCare: Field<ConsumerCare>;
+  /** The size of the product itself, in the words on the pack. */
+  dimensions: Field<{ text: string }>;
+  /** The best before or use by date, in the words on the pack. */
+  bestBefore: Field<{ text: string }>;
   originDot: Field<OriginDot>;
 }
 
 export type FieldName = keyof LabelFields;
+/** Details that are never read from the label, so the user types them. */
+export type HandTyped = 'dimensions' | 'bestBefore' | 'originDot';
 
 /** `cosmetic` covers soap, shampoo, toothpaste, other cosmetics and toiletries. */
 export type ProductCategory = 'general' | 'food' | 'cosmetic' | 'electronic' | 'unsupported';
@@ -137,6 +143,10 @@ export interface Product {
   mayUseWhenPacked: boolean;
   /** Electronic products only: the pack tells buyers to scan a QR code for the remaining details. */
   hasQrForDetails: boolean;
+  /** Whether buyers need its size, as for towels, foil and boxes. `null` if not confirmed. */
+  sizeMatters: boolean | null;
+  /** General goods only: whether it can become unfit to eat, drink or chew. `null` if not confirmed. */
+  goesOff: boolean | null;
 }
 
 export type Panel = { marking: 'printed' | 'moulded' } & (
@@ -151,6 +161,9 @@ export type Source = 'artwork' | 'photo' | 'listing';
 /** Where the required details are on the pack. */
 export type Placement = 'together' | 'printed-later-apart' | 'spread';
 
+/** What was changed on a finished pack. */
+export type Stickers = 'none' | 'lowers-mrp' | 'changes-details';
+
 export interface LabelFacts {
   source: Source;
   product: Product;
@@ -158,6 +171,8 @@ export interface LabelFacts {
   panel: Panel | null;
   /** `null` if not confirmed. */
   placement: Placement | null;
+  /** `null` if not confirmed, and for artwork and listings, which have none. */
+  stickers: Stickers | null;
   fields: LabelFields;
   /** All other text found on the pack. */
   otherText: string;

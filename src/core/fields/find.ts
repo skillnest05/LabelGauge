@@ -1,4 +1,4 @@
-import type { FieldName, LabelFields, Party } from '../rules/types';
+import type { FieldName, HandTyped, LabelFields, Party } from '../rules/types';
 import type { CaptionKind } from './captions';
 import { movedValues } from './columns';
 import { readContact } from './contact';
@@ -53,7 +53,7 @@ export interface Suggestion<T> {
 
 /** What was found for each detail, best first. The user confirms or corrects every one. */
 export type Suggestions = {
-  [K in Exclude<FieldName, 'originDot'>]: Suggestion<ValueOf<K>>[];
+  [K in Exclude<FieldName, HandTyped>]: Suggestion<ValueOf<K>>[];
 };
 
 interface Found {

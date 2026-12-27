@@ -212,9 +212,10 @@ export const GUIDES: Guide[] = [
       'The words “inclusive of all taxes” or “incl. of all taxes” are required.',
       'The digits must stand out clearly from the background and meet the minimum letter size.',
       'A sticker may lower the MRP, but it must not cover the printed price.',
+      'Nobody may rub out, smudge or raise the price once it is printed. That includes shops.',
       'Most packs also need a unit price.',
     ],
-    rules: ['LG-09', 'LG-15'],
+    rules: ['LG-09', 'LG-15', 'LG-19'],
     examples: [
       {
         label: 'MRP Rs 125.00 (incl. of all taxes)',
@@ -229,6 +230,18 @@ export const GUIDES: Guide[] = [
         facts: exampleLabel({
           mrp: { paise: 12_500, saysInclusiveOfAllTaxes: false, contrastRatio: 12 },
         }),
+      },
+      {
+        label: 'Sticker with a lower MRP beside the printed one',
+        rule: 'LG-19',
+        verdict: 'pass',
+        facts: exampleLabel({}, { source: 'photo', stickers: 'lowers-mrp' }),
+      },
+      {
+        label: 'Sticker with a new MRP over the printed one',
+        rule: 'LG-19',
+        verdict: 'fail',
+        facts: exampleLabel({}, { source: 'photo', stickers: 'changes-details' }),
       },
     ],
     note: 'Alcohol, bidi and some gas cylinders follow other price rules. LabelGauge does not cover them.',
@@ -306,7 +319,7 @@ export const GUIDES: Guide[] = [
     name: 'Date of manufacture',
     title: 'Date of manufacture on a pack label',
     description:
-      'Which date an Indian pack must show, when next month is allowed, and which products follow other laws.',
+      'Which date an Indian pack must show, when next month is allowed, and which products need a best before date.',
     answer:
       'Show the month and year the goods were made, in words or numbers. “11/2026” and “November 2026” are both fine.',
     points: [
@@ -314,8 +327,9 @@ export const GUIDES: Guide[] = [
       'If printed packaging for this month runs out, packaging marked for next month may be used.',
       'Incense sticks do not need this date.',
       'Food and cosmetics follow their own laws for dates.',
+      'Other goods that can become unfit to eat, drink or chew also need a best before date, with the day, month and year.',
     ],
-    rules: ['LG-08'],
+    rules: ['LG-08', 'LG-21'],
     examples: [
       {
         label: 'Made 11/2026, packed December 2026',
@@ -335,8 +349,73 @@ export const GUIDES: Guide[] = [
         verdict: 'review',
         facts: exampleLabel({ madeOn: { month: 1, year: 2027 } }),
       },
+      {
+        label: 'Goods that go off, “Best before 12/11/2027”',
+        rule: 'LG-21',
+        verdict: 'pass',
+        facts: exampleLabel(
+          { bestBefore: { text: 'Best before 12/11/2027' } },
+          { product: { goesOff: true } },
+        ),
+      },
+      {
+        label: 'Goods that go off, “Best before 24 months from manufacture”',
+        rule: 'LG-21',
+        verdict: 'review',
+        facts: exampleLabel(
+          { bestBefore: { text: 'Best before 24 months from manufacture' } },
+          { product: { goesOff: true } },
+        ),
+      },
     ],
-    note: 'Goods that can become unfit for people over time also need a best before date, unless another law covers it. LabelGauge does not check that date yet.',
+    note: 'The rule asks for the full best before date. When only a month or a number of months is shown, we ask you to review it instead of failing it.',
+  },
+  {
+    slug: 'dimensions',
+    name: 'Dimensions',
+    title: 'When a pack must show dimensions',
+    description:
+      'Which products must show their size on the pack in India, from towels and sarees to foil, tissues, bags and boxes, with the rule.',
+    answer:
+      'Print the finished size when buyers need it to choose, such as “90 cm × 150 cm” on a towel. Use centimetres, metres or millimetres.',
+    points: [
+      'Bed sheets, dhotis, sarees, napkins, pillow covers, towels and table cloths need the number of pieces and the finished size.',
+      'Foil, tissues and waxed or toilet paper need the number of usable sheets and the size of each sheet.',
+      'Bags, boxes, cups and pans sold as containers need the number and their size: length, width and depth, or diameter and depth.',
+      'If the pieces differ, give the size of each one.',
+      'Electronic products may give the size in a QR code.',
+    ],
+    rules: ['LG-20'],
+    examples: [
+      {
+        label: 'Towel, 1 piece, 70 cm × 140 cm',
+        rule: 'LG-20',
+        verdict: 'pass',
+        facts: exampleLabel(
+          { dimensions: { text: '70 cm × 140 cm' } },
+          { product: { sizeMatters: true } },
+        ),
+      },
+      {
+        label: 'Bed sheet, “King size”',
+        rule: 'LG-20',
+        verdict: 'fail',
+        facts: exampleLabel(
+          { dimensions: { text: 'King size' } },
+          { product: { sizeMatters: true } },
+        ),
+      },
+      {
+        label: 'Bed sheet, 90 × 100 inches only',
+        rule: 'LG-20',
+        verdict: 'review',
+        facts: exampleLabel(
+          { dimensions: { text: '90 × 100 inches' } },
+          { product: { sizeMatters: true } },
+        ),
+      },
+    ],
+    note: 'LabelGauge asks whether buyers need the size, because a label cannot show that by itself. It does not count the pieces or check a mark on each piece.',
   },
   {
     slug: 'where-details-go',
@@ -350,10 +429,10 @@ export const GUIDES: Guide[] = [
       'The main panel is the whole surface where the required details are.',
       'One group can hold what is printed with the pack, and one other group what is added on the packing line.',
       'Details spread over several sides do not meet the rule.',
-      'A sticker must not hide or change a detail. It may only lower the MRP.',
+      'A sticker must not hide or change a detail. It may only lower the MRP. An importer may add a label with the details.',
       'Write the details in English, or in Hindi in Devanagari. You can add other languages.',
     ],
-    rules: ['LG-18', 'LG-16'],
+    rules: ['LG-18', 'LG-16', 'LG-19'],
     examples: [
       {
         label: 'All details in one block on the back',
@@ -383,14 +462,14 @@ export const GUIDES: Guide[] = [
     description:
       'The pack details that shopping sites in India must show before you buy, what they may leave out, and how listings are checked.',
     answer:
-      'A product page must show the maker or importer, product name, net quantity and MRP, and the country of origin for imports. Only the month and year may be left out.',
+      'A product page must show the maker or importer, product name, net quantity and MRP, and the country of origin for imports. Dimensions too, where buyers need them. Only the month and year may be left out.',
     points: [
       'The details must be on the page where the buyer decides, not only on the pack.',
       'The marketplace has to show them. The seller answers for whether they are right.',
       'The rule for listings does not name the unit price or the consumer care details. The pack still needs both.',
       'Letter size and place are rules for packs, so they are not checked on a listing.',
     ],
-    rules: ['LG-01', 'LG-02', 'LG-03', 'LG-04', 'LG-09'],
+    rules: ['LG-01', 'LG-02', 'LG-03', 'LG-04', 'LG-09', 'LG-20'],
     examples: [
       {
         label: 'Page with maker, name, quantity and MRP',

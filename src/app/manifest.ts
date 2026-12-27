@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'LabelGauge',
     short_name: 'LabelGauge',
-    description: "Check pack artwork against India's packaged goods label rules before you print.",
+    description:
+      "Check pack artwork, packs and online listings against India's packaged goods label rules.",
     lang: 'en-IN',
     start_url: '/check',
     scope: '/',

@@ -36,9 +36,9 @@ export default function Page() {
         <h2>If you record inspections</h2>
         <ul className={styles.bullets}>
           <li>
-            We keep the product, maker, shop, place, notes and result, your name in the team, and
-            the photos you add. Photos are made smaller first, which also removes the place and
-            camera details that phones hide in them.
+            We keep the product, maker, barcode, shop, place, notes and result, your name in the
+            team, and the photos you add. Photos are made smaller first, which also removes the
+            place and camera details that phones hide in them.
           </li>
           <li>
             You and the supervisors of your team can see them. Other inspectors and other teams

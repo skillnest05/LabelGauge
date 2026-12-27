@@ -2,7 +2,7 @@
   "name": "labelgauge",
   "version": "0.1.0",
   "private": true,
-  "description": "Checks pack artwork against India's packaged-goods label rules before it goes to print.",
+  "description": "Checks Indian pack labels against the packaged goods rules: artwork before print, and packs or listings on sale.",
   "author": "SKILLNEST (https://skillnest-beige.vercel.app)",
   "type": "module",
   "engines": {

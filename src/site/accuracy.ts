@@ -80,8 +80,12 @@ export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWit
  * The latest two rounds, with 16 more packs each. First runs only: 53 of 96 details, one of them wrong
  * without a warning (the first of two factories, where the batch number tells which), and then, after
  * that was fixed, 67 of 98 and none.
+ *
+ * Every round before the last one also counted product names, and one known part of each address, such
+ * as its PIN code. The last one counted neither. `namesRight` says how the names did in it.
  */
 export const LATEST_PHOTOS = { photos: 32, details: 194, firstRight: 120, wrongWithoutWarning: 1 };
+export const LAST_NAMES = { packs: 15, namesRight: 4 };
 
 /** Heights of digits and capitals on photos with exactly marked corners, compared with the artwork. */
 export const PHOTO_SIZES = {

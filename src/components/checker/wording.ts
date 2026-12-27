@@ -13,6 +13,8 @@ export const FIELD_LABELS: Record<FieldName, string> = {
   importer: 'Importer',
   countryOfOrigin: 'Country of origin',
   consumerCare: 'Consumer care',
+  dimensions: 'Dimensions',
+  bestBefore: 'Best before date',
   originDot: 'Green, red or brown dot',
 };
 
@@ -21,6 +23,9 @@ export const FIELD_HINTS: Partial<Record<FieldName, string>> = {
   madeOn: 'The month and year of packing or import also count.',
   unitPrice: 'The price per gram, millilitre, centimetre or piece.',
   consumerCare: 'Who to contact, with an address, phone number and email.',
+  dimensions:
+    'The finished size, such as “90 cm × 150 cm”. For sheets, the size of each one. If the pieces differ, the size of each piece.',
+  bestBefore: 'With the day, month and year, such as “Best before 12/11/2027”.',
 };
 
 export const UNIT_OPTIONS: [QuantityUnit, string][] = [

@@ -121,6 +121,9 @@ try {
   await pause(900);
   await press(page.getByRole('group', { name: /real printed size/ }).getByText('Yes'));
   await page.getByLabel('First packing date').fill('2026-12-01');
+  for (const question of [/know its size/, /unfit to eat/]) {
+    await press(page.getByRole('group', { name: question }).getByText('No', { exact: true }));
+  }
   await pause(500);
   await press(button('Continue to details'));
 

@@ -103,7 +103,7 @@ export interface TeamStore {
 
 export function rowOf(inspection: Inspection): InspectionRow {
   const { id, inspectorId, inspectorName, createdAt, product, maker } = inspection;
-  const { shop, place, source, outcome, failed, status } = inspection;
+  const { barcode, shop, place, source, outcome, failed, status } = inspection;
   return {
     id,
     inspectorId,
@@ -111,6 +111,7 @@ export function rowOf(inspection: Inspection): InspectionRow {
     createdAt,
     product,
     maker,
+    ...(barcode && { barcode }),
     shop,
     place,
     source,

@@ -9,8 +9,10 @@ import {
 
 /** What a list of inspections is narrowed down to. */
 export interface InspectionFilter {
-  /** Every one of these must be found in the product, maker, shop or place. */
+  /** Every one of these must be found in the product, barcode, maker, shop or place. */
   words: string[];
+  /** Only this product. */
+  barcode?: string;
   outcome?: InspectionOutcome;
   status?: Status;
   inspectorId?: string;
@@ -72,13 +74,17 @@ export function filterFrom(params: URLSearchParams): InspectionFilter {
 
 /** Whether an inspection belongs in a list. The database applies the same conditions. */
 export function matches(
-  item: Pick<InspectionRow, 'outcome' | 'status' | 'inspectorId' | 'createdAt' | 'failed'> & {
+  item: Pick<
+    InspectionRow,
+    'barcode' | 'outcome' | 'status' | 'inspectorId' | 'createdAt' | 'failed'
+  > & {
     search: string;
   },
-  { words, outcome, status, inspectorId, rule, from, before }: InspectionFilter,
+  { words, barcode, outcome, status, inspectorId, rule, from, before }: InspectionFilter,
 ): boolean {
   return (
     words.every((word) => item.search.includes(word)) &&
+    (!barcode || item.barcode === barcode) &&
     (!outcome || item.outcome === outcome) &&
     (!status || item.status === status) &&
     (!inspectorId || item.inspectorId === inspectorId) &&

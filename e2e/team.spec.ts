@@ -101,6 +101,10 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await own.getByText('An inspection for my team').click();
   await own.getByLabel('Product', { exact: true }).fill('Floor cleaner 975 ml');
   await expect(own.getByLabel('Maker or brand')).toHaveValue('Nirjal Hygiene Products Pvt. Ltd.');
+  await own.getByLabel('Barcode number').fill('8901234567894');
+  await press(own, 'Record the inspection');
+  await expect(own.getByText('This is not a barcode number.')).toBeVisible();
+  await own.getByLabel('Barcode number').fill('8 901234 567890');
   await own.getByLabel('Website or app').fill('onlinebazaar.example');
   await own.getByLabel('Notes').fill('Seen on the first page of results.');
   await own.getByLabel('Photos to add').setInputFiles('tests/photo/pack.jpg');
@@ -114,6 +118,7 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await expect
     .poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(300);
+  await expect(own.getByText('You have no other inspection with this barcode.')).toBeVisible();
   // Only a supervisor decides.
   await expect(own.getByLabel('Status of the case')).toHaveCount(0);
   await own.getByLabel('Add a note').fill('The seller was told by phone.');
@@ -121,6 +126,19 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await expect(own.getByText('The seller was told by phone.')).toBeVisible();
   await expectAccessible(own);
   const address = own.url();
+
+  // The same product again is linked to the first one.
+  await checkListing(own);
+  await own.getByText('An inspection for my team').click();
+  await own.getByLabel('Product', { exact: true }).fill('Floor cleaner, second visit');
+  await own.getByLabel('Barcode number').fill('8901234567890');
+  await press(own, 'Record the inspection');
+  await own.getByRole('link', { name: 'Open the inspection' }).click();
+  const same = own.getByRole('region', { name: 'Other inspections of this product' });
+  await expect(same.getByText('Failed on an earlier pack too: MRP.')).toBeVisible();
+  await expectAccessible(own);
+  await same.getByRole('link', { name: 'Floor cleaner 975 ml' }).click();
+  await expect(own).toHaveURL(address);
 
   // Someone outside the team sees nothing.
   const stranger = await (await browser.newContext()).newPage();
@@ -132,10 +150,10 @@ test('a team records an inspection with a photo, decides on it and takes the rep
 
   // The supervisor finds it, decides on it and takes the files.
   await page.goto('/inspections');
-  await page.getByLabel('Product, maker, shop or place').fill('nothing like this');
+  await page.getByLabel('Product, barcode, maker, shop or place').fill('nothing like this');
   await press(page, 'Show');
   await expect(page.getByText('Nothing matches.')).toBeVisible();
-  await page.getByLabel('Product, maker, shop or place').fill('floor bazaar');
+  await page.getByLabel('Product, barcode, maker, shop or place').fill('floor bazaar');
   await page.getByLabel('Result').selectOption('Fail');
   await press(page, 'Show');
   const found = page.getByRole('link', { name: 'Floor cleaner 975 ml' });

@@ -12,6 +12,7 @@ import {
   REAL_PHOTOS,
   NEW_PHOTOS,
   LATER_PHOTOS,
+  LAST_NAMES,
   LATEST_PHOTOS,
   PHOTO_SIZES,
 } from '../../site/accuracy';
@@ -176,6 +177,12 @@ export default function Page() {
             {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest two
             rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
+          </li>
+          <li>
+            Product names and addresses are the weakest part, and the last round of 16 packs did not
+            count them. It got about {LAST_NAMES.namesRight} of {LAST_NAMES.packs} product names
+            right. The rounds before it counted names, but compared only a part of each address,
+            such as its PIN code. Read the name and the whole address yourself.
           </li>
           <li>
             In those photos,{' '}

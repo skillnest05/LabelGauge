@@ -22,6 +22,8 @@ const WORDS: { [F in FieldName]: (value: ValueOf<F>) => string } = {
   importer: ({ name, address }) => joined(name, address),
   countryOfOrigin: ({ text }) => text,
   consumerCare: ({ name, address, phone, email }) => joined(name, address, phone, email),
+  dimensions: ({ text }) => text,
+  bestBefore: ({ text }) => text,
   originDot: ({ colour }) => (colour === 'other' ? 'Another colour' : `A ${colour} dot`),
 };
 type ValueOf<F extends FieldName> = Extract<LabelFields[F], { state: 'present' }>['value'];
@@ -38,8 +40,9 @@ export function labelDetails(
   const isNeeded = (name: FieldName) =>
     findings.some(({ field, verdict }) => field === name && verdict !== 'not-applicable');
   return (Object.keys(WORDS) as FieldName[]).flatMap((name) => {
-    const field = fields[name];
-    if (field.state === 'unknown') return [];
+    // Checks saved before the end of December 2026 do not have the newest details.
+    const field = (fields as Partial<LabelFields>)[name];
+    if (!field || field.state === 'unknown') return [];
     if (field.state === 'missing' && !isNeeded(name)) return [];
     const inWords = WORDS[name] as (value: unknown) => string;
     return [

@@ -65,7 +65,7 @@ export function FilterForm({
       className={`glass no-print ${styles.filters}`}
     >
       <div className={`field ${styles.search}`}>
-        <label htmlFor="filter-q">Product, maker, shop or place</label>
+        <label htmlFor="filter-q">Product, barcode, maker, shop or place</label>
         <input id="filter-q" name="q" type="search" maxLength={200} defaultValue={asked.q ?? ''} />
       </div>
       {select(

@@ -191,6 +191,31 @@ export function PackStep({
           </section>
 
           {page.isPhoto && (
+            <section className="glass stack">
+              <h2>Stickers and changes</h2>
+              <p>
+                After printing, a sticker may only lower the MRP, and the printed MRP must stay
+                readable. An importer may also add a label with the details.
+              </p>
+              <Choices
+                legend="Was a detail or the price covered or changed?"
+                value={pack.stickers ?? 'unsure'}
+                options={[
+                  ['none', 'No'],
+                  ['lowers-mrp', 'Only a lower MRP, and I can read the printed one'],
+                  ['changes-details', 'Yes'],
+                  ['unsure', 'Not sure'],
+                ]}
+                onChange={(value) =>
+                  onChange({
+                    stickers: value === 'unsure' ? null : (value as PackAnswers['stickers']),
+                  })
+                }
+              />
+            </section>
+          )}
+
+          {page.isPhoto && (
             <ScaleSection
               photoNumber={pageNumber}
               photoCount={scales.length}
@@ -275,18 +300,24 @@ export function PackStep({
             </Tick>
           )}
         </div>
+        <YesNoUnsure
+          legend="Do buyers need to know its size?"
+          hint="Yes for bed sheets, towels, sarees, foil, tissues, bags, boxes, cups and other containers."
+          value={pack.sizeMatters}
+          onChange={(sizeMatters) => onChange({ sizeMatters })}
+        />
+        {pack.category === 'general' && (
+          <YesNoUnsure
+            legend="Can it become unfit to eat, drink or chew after some time?"
+            value={pack.goesOff}
+            onChange={(goesOff) => onChange({ goesOff })}
+          />
+        )}
         {!isListing && (
-          <Choices
+          <YesNoUnsure
             legend="Are all the details in English, or in Hindi in Devanagari letters?"
-            value={String(pack.inEnglishOrHindi ?? 'unsure')}
-            options={[
-              ['true', 'Yes'],
-              ['false', 'No'],
-              ['unsure', 'Not sure'],
-            ]}
-            onChange={(value) =>
-              onChange({ inEnglishOrHindi: value === 'unsure' ? null : value === 'true' })
-            }
+            value={pack.inEnglishOrHindi}
+            onChange={(inEnglishOrHindi) => onChange({ inEnglishOrHindi })}
           />
         )}
       </section>
@@ -300,5 +331,34 @@ export function PackStep({
         )}
       </div>
     </form>
+  );
+}
+
+/** A question whose answer may stay open, which then gives Needs review. */
+function YesNoUnsure({
+  legend,
+  hint,
+  value,
+  onChange,
+}: {
+  legend: string;
+  hint?: string;
+  value: boolean | null;
+  onChange: (value: boolean | null) => void;
+}) {
+  return (
+    <div className="field">
+      <Choices
+        legend={legend}
+        value={String(value ?? 'unsure')}
+        options={[
+          ['true', 'Yes'],
+          ['false', 'No'],
+          ['unsure', 'Not sure'],
+        ]}
+        onChange={(next) => onChange(next === 'unsure' ? null : next === 'true')}
+      />
+      {hint && <p className="hint">{hint}</p>}
+    </div>
   );
 }

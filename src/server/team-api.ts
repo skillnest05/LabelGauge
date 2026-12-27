@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readBarcode } from '../inspections/barcode';
 import { dayOf, filterFrom, searchable, type InspectionFilter } from '../inspections/filter';
 import {
   failedRules,
@@ -45,6 +46,8 @@ import type { Member, Scope, TeamStore } from './team-store';
 
 const INVITE_LIFETIME = 7 * 24 * HOUR;
 const PAGE_SIZE = 20;
+/** How many other inspections of the same product are shown with one. */
+const SAME_PRODUCT = 10;
 /** The most rows that a dashboard or a spreadsheet looks at. */
 export const MOST_ROWS = 2_000;
 const HOURLY = { team: 10, invite: 30, join: 20, record: 60, change: 200, photo: 240, export: 60 };
@@ -69,6 +72,10 @@ const SCHEMAS = {
   role: z.strictObject({ role }),
   inspection: draftSchema.extend({
     maker: words(200),
+    // An installed app from before this existed does not send it.
+    barcode: words(40)
+      .refine((typed) => typed === '' || readBarcode(typed) !== undefined)
+      .default(''),
     shop: words(200),
     place: words(200),
     notes: words(2_000),
@@ -154,6 +161,14 @@ export function createTeamApi({
     return { id: invite.id, role: forRole, createdAt, expiresAt, token };
   };
 
+  /** Other inspections of the same product that this person may see, the newest first. */
+  const sameProduct = async (member: Member, { id, barcode }: Inspection) => {
+    if (!barcode) return [];
+    const filter = { words: [], barcode };
+    const found = await teams.listInspections(scopeOf(member), filter, SAME_PRODUCT + 1);
+    return found.filter((row) => row.id !== id).slice(0, SAME_PRODUCT);
+  };
+
   return {
     // For pages, which have looked up the member already.
 
@@ -196,6 +211,8 @@ export function createTeamApi({
 
     inspectionFor: (member: Member, id: string): Promise<Inspection | undefined> =>
       teams.findInspection(scopeOf(member), id),
+
+    sameProduct,
 
     /** Removes everything that says who this person is, before their account goes. */
     async forgetUser(userId: string): Promise<void> {
@@ -274,6 +291,7 @@ export function createTeamApi({
       const result = resultOf(() => checkLabel(facts, packedOn));
       const outcome = outcomeOf(result);
       const maker = draft.maker || makerOf(facts);
+      const barcode = readBarcode(draft.barcode);
       const inspection: Inspection = {
         id: newId(),
         teamId: member.teamId,
@@ -282,6 +300,7 @@ export function createTeamApi({
         createdAt: now(),
         product,
         maker,
+        ...(barcode && { barcode }),
         shop,
         place,
         source: facts.source,
@@ -292,7 +311,7 @@ export function createTeamApi({
         status: firstStatus(outcome),
         photos: [],
         history: [entry(member, 'recorded', notes)],
-        search: searchable(product, maker, shop, place),
+        search: searchable(product, maker, shop, place, barcode ?? ''),
       };
       await teams.addInspection(inspection);
       return json({ id: inspection.id }, 201);
@@ -346,12 +365,13 @@ export function createTeamApi({
       const item = await teams.findInspection(scopeOf(member), id);
       if (!item) throw new ApiError('not-found');
       await limit('export', member.id);
-      const [team, ...photos] = await Promise.all([
+      const [team, others, ...photos] = await Promise.all([
         teams.findTeam(member.teamId),
+        sameProduct(member, item),
         ...item.photos.map((photo) => teams.findPhoto(member.teamId, photo.id)),
       ]);
       const data = photos.flatMap((photo) => (photo ? [photo.data] : []));
-      const file = inspectionDocument(item, team?.name ?? '', data);
+      const file = inspectionDocument(item, team?.name ?? '', data, others);
       return download(file, WORD_TYPE, fileNameFor(item.product, 'docx'));
     }),
 

@@ -97,6 +97,32 @@ describe('planPanel', () => {
     expect(texts(facts)).toContain('Consumer Care: Phone: 1800 123 4567. Email: a@example.com');
   });
 
+  it('prints the size and the best before date, and asks for them when they are missing', () => {
+    const product = { sizeMatters: true, goesOff: true };
+    const words = (dimensions: string, bestBefore: string) =>
+      texts(
+        goodLabel(
+          { dimensions: present({ text: dimensions }), bestBefore: present({ text: bestBefore }) },
+          product,
+        ),
+      );
+    expect(words('90 cm x 150 cm', '12/11/2027')).toEqual(
+      expect.arrayContaining(['Dimensions: 90 cm x 150 cm', 'Best Before: 12/11/2027']),
+    );
+    expect(words('Size: 90 cm', 'USE BY 12/11/2027')).toEqual(
+      expect.arrayContaining(['Size: 90 cm', 'USE BY 12/11/2027']),
+    );
+    expect(plan(goodLabel({}, product)).needs.map(({ field }) => field)).toEqual([
+      'dimensions',
+      'bestBefore',
+    ]);
+  });
+
+  it('replaces a label with stickers on it', () => {
+    const facts = goodLabel({}, {}, { source: 'photo', stickers: 'changes-details' });
+    expect(plan(facts)).toMatchObject({ needs: [], facts: { stickers: 'none' } });
+  });
+
   it('asks for what it cannot work out, and never makes it up', () => {
     const facts = goodLabel({
       maker: { state: 'missing' },

@@ -41,6 +41,8 @@ const ORDER: FieldName[] = [
   'importer',
   'countryOfOrigin',
   'consumerCare',
+  'dimensions',
+  'bestBefore',
 ];
 
 /** The panel's font covers these. Other letters would come out blank. */
@@ -140,7 +142,9 @@ function correct(facts: LabelFacts, minimumLetterMm: number): LabelFacts {
     const paise = expectedUnitPricePaise(mrp.value.paise, netQuantity.value, per);
     fields.unitPrice = { state: 'present', value: { paise, per }, letters };
   }
-  return { ...facts, fields, otherText: '', inEnglishOrHindi: true };
+  // It replaces the printed label, so nothing on it is covered or changed.
+  const stickers = facts.stickers && 'none';
+  return { ...facts, stickers, fields, otherText: '', inEnglishOrHindi: true };
 }
 
 const rupees = (paise: number) => `Rs. ${(paise / 100).toFixed(2)}`;
@@ -164,6 +168,7 @@ function wording(
 ): Partial<Record<FieldName, string>> {
   const texts: Partial<Record<FieldName, string>> = {};
   const { commonName, netQuantity, mrp, unitPrice, madeOn, countryOfOrigin, consumerCare } = fields;
+  const { dimensions, bestBefore } = fields;
   if (commonName.state === 'present') {
     texts.commonName = `Generic Name: ${tidy(commonName.value.text)}`;
   }
@@ -201,6 +206,14 @@ function wording(
       email && `Email: ${sentence(email)}`,
     ];
     texts.consumerCare = `Consumer Care: ${parts.filter(Boolean).join('. ')}`;
+  }
+  if (dimensions.state === 'present') {
+    const text = tidy(dimensions.value.text);
+    texts.dimensions = /^(size|dimension)/i.test(text) ? text : `Dimensions: ${text}`;
+  }
+  if (bestBefore.state === 'present') {
+    const text = tidy(bestBefore.value.text);
+    texts.bestBefore = /^(best before|use by)/i.test(text) ? text : `Best Before: ${text}`;
   }
   return texts;
 }

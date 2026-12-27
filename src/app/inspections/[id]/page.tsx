@@ -7,8 +7,10 @@ import { formatDay, formatMoment, rulesUsed } from '../../../components/dates';
 import { CaseForm, PhotoSection } from '../../../components/inspections/case-sections';
 import styles from '../../../components/inspections/inspections.module.css';
 import { TeamTabs } from '../../../components/inspections/team-tabs';
+import { InspectionList } from '../../../components/inspections/inspection-list';
 import { historyWords } from '../../../components/inspections/words';
-import { aboutInspection } from '../../../reports/check-report';
+import { PageLink } from '../../../components/page-link';
+import { aboutInspection, repeatedWords } from '../../../reports/check-report';
 import { labelDetails } from '../../../reports/details';
 import { requireTeam } from '../../../server/session';
 
@@ -22,6 +24,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { teamApi, team } = await requireTeam(`/inspections/${id}`);
   const item = await teamApi.inspectionFor(team.member, id);
   if (!item) notFound();
+  const others = await teamApi.sameProduct(team.member, item);
+  const repeated = repeatedWords(item, others);
   const { product, result, status, history, facts, photos } = item;
   const isSupervisor = team.member.role === 'supervisor';
   return (
@@ -42,6 +46,30 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <h2 id="about">About this inspection</h2>
         <Facts items={aboutInspection(item)} />
       </section>
+      {item.barcode && (
+        <section className="stack section" aria-labelledby="same-product">
+          <h2 id="same-product">Other inspections of this product</h2>
+          {repeated && <p>{repeated}</p>}
+          {others.length === 0 ? (
+            <p>
+              {isSupervisor
+                ? 'The team has no other inspection with this barcode.'
+                : 'You have no other inspection with this barcode.'}
+            </p>
+          ) : (
+            <>
+              <InspectionList
+                label="Other inspections of this product, newest first"
+                rows={others}
+                withInspector={isSupervisor}
+              />
+              <PageLink className="no-print" href={`/inspections?q=${item.barcode}`}>
+                Show them all in the list
+              </PageLink>
+            </>
+          )}
+        </section>
+      )}
       <PhotoSection inspectionId={id} photos={photos.map((photo) => photo.id)} />
       <section className="stack section" aria-labelledby="details">
         <h2 id="details">What the {facts.source === 'listing' ? 'listing' : 'label'} says</h2>

@@ -154,7 +154,7 @@ erDiagram
   SHARE_LINK { id _id  id checkId  id userId  string tokenHash  date createdAt  date expiresAt }
   MEMBER { id _id  id teamId  string name  string role  date joinedAt }
   INVITE { id teamId  string role  string tokenHash  date expiresAt }
-  INSPECTION { id teamId  id inspectorId  string product  string maker  string shop  string place  object facts  object result  string status  array history }
+  INSPECTION { id teamId  id inspectorId  string product  string maker  string barcode  string shop  string place  object facts  object result  string status  array history }
   PHOTO { id teamId  id inspectionId  binary data }
 ```
 - A check is never edited after saving; a re-check creates a new one.

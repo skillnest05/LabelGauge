@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
-import { VerdictIcon } from '../../components/checker/report';
-import { formatDay } from '../../components/dates';
 import { addressOf, askedFrom, FilterForm } from '../../components/inspections/filter-form';
-import styles from '../../components/inspections/inspections.module.css';
+import { InspectionList } from '../../components/inspections/inspection-list';
 import { TeamTabs } from '../../components/inspections/team-tabs';
-import { OUTCOME_WORDS, STATUS_WORDS, toneOf } from '../../components/inspections/words';
 import { PageLink } from '../../components/page-link';
 import { filterFrom } from '../../inspections/filter';
 import { isCursor } from '../../server/http';
@@ -55,30 +52,11 @@ export default async function Page({
             : 'Nothing recorded yet. Check a pack or an online listing, then choose “An inspection for my team” when you save it.'}
         </p>
       ) : (
-        <ul className="rows" aria-label="Inspections, newest first">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <VerdictIcon verdict={toneOf(row.outcome)} />
-              <span className="grow">
-                <PageLink href={`/inspections/${row.id}`}>{row.product}</PageLink>
-                <span className="hint">
-                  {[row.maker, row.shop, row.place].filter(Boolean).join(', ')}
-                </span>
-                <span className="hint">
-                  {formatDay(row.createdAt)}
-                  {isSupervisor && `, by ${row.inspectorName}`}
-                </span>
-              </span>
-              <span className={styles.outcome}>
-                <strong>{OUTCOME_WORDS[row.outcome]}</strong>
-                <span className={styles.status} data-status={row.status}>
-                  <span className="visually-hidden">Case: </span>
-                  {STATUS_WORDS[row.status]}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <InspectionList
+          label="Inspections, newest first"
+          rows={rows}
+          withInspector={isSupervisor}
+        />
       )}
       <div className="actions">
         {cursor && (

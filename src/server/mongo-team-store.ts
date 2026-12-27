@@ -26,13 +26,14 @@ const isDuplicate = (error: unknown) => (error as { code?: unknown }).code === D
 
 function conditions(
   scope: Scope,
-  { words, outcome, status, inspectorId, rule, from, before }: InspectionFilter,
+  { words, barcode, outcome, status, inspectorId, rule, from, before }: InspectionFilter,
 ): Filter<Stored<Inspection>> {
   // The scope wins, so a filter can never show more than this person may see.
   const by = scope.inspectorId ?? inspectorId;
   return {
     teamId: scope.teamId,
     ...(by && { inspectorId: by }),
+    ...(barcode && { barcode }),
     ...(outcome && { outcome }),
     ...(status && { status }),
     ...(rule && { failed: rule }),
@@ -193,6 +194,13 @@ export async function prepareTeams(db: Db): Promise<void> {
     db.collection('invites').createIndex({ teamId: 1 }),
     db.collection('invites').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection('inspections').createIndex({ teamId: 1, createdAt: -1, _id: -1 }),
+    // Many inspections have no barcode, and those stay out of this one.
+    db
+      .collection('inspections')
+      .createIndex(
+        { teamId: 1, barcode: 1, createdAt: -1 },
+        { partialFilterExpression: { barcode: { $exists: true } } },
+      ),
     db.collection('inspections').createIndex({ inspectorId: 1 }),
     db.collection('inspections').createIndex({ 'history.byId': 1 }),
     db.collection('photos').createIndex({ teamId: 1 }),

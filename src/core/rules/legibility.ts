@@ -29,6 +29,8 @@ const LABELS: Partial<Record<FieldName, string>> = {
   mrp: 'MRP',
   unitPrice: 'unit price',
   consumerCare: 'consumer care details',
+  dimensions: 'dimensions',
+  bestBefore: 'best before date',
 };
 
 /** Details the rules require on this product, so their letter size matters. */
@@ -43,6 +45,8 @@ function requiredFields({ product }: LabelFacts): FieldName[] {
   if (product.imported) fields.push('importer', 'countryOfOrigin');
   else fields.push('maker');
   if (!product.imported && product.packedByAnotherCompany) fields.push('packer');
+  if (product.sizeMatters) fields.push('dimensions');
+  if (product.goesOff && product.category === 'general') fields.push('bestBefore');
   return fields;
 }
 

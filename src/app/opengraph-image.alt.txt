@@ -1,1 +1,1 @@
-LabelGauge: check Indian pack labels before you print
+LabelGauge: check Indian pack labels in print or in shops

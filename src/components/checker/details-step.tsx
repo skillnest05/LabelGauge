@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import {
   fieldsToAsk,
+  isHandTyped,
   markFrom,
   valuesFrom,
   type Answer,
@@ -124,7 +125,7 @@ function DetailCard({
 }) {
   const { answer, values, mark } = detail;
   const name = FIELD_LABELS[field];
-  const suggestions = field === 'originDot' ? [] : label.reading.suggestions[field];
+  const suggestions = isHandTyped(field) ? [] : label.reading.suggestions[field];
   const markedPage = mark && label.pages[mark.evidence.page - 1];
   const isPhoto = label.source !== 'artwork';
   const thing = label.source === 'listing' ? 'listing' : 'pack';
@@ -165,7 +166,9 @@ function DetailCard({
               ? 'We are not sure about this one. Is it right?'
               : field === 'originDot'
                 ? 'Is there a coloured dot on the pack?'
-                : `We did not find this. Is it on the ${thing}?`
+                : isHandTyped(field)
+                  ? `We do not read this one for you. Is it on the ${thing}?`
+                  : `We did not find this. Is it on the ${thing}?`
         }
         value={answer}
         options={[
@@ -187,6 +190,8 @@ function DetailCard({
             )}
             {field === 'commonName' && text('text', `Name on the ${thing}`)}
             {field === 'countryOfOrigin' && text('text', 'Country')}
+            {(field === 'dimensions' || field === 'bestBefore') &&
+              text('text', `Exact words on the ${thing}`)}
             {field === 'netQuantity' && (
               <>
                 {text('amount', 'Amount', { numeric: true, problem })}
@@ -269,7 +274,7 @@ function DetailCard({
             <div className={styles.others}>
               <p className="label">Other matches</p>
               {others.map((item, i) => {
-                const other = field === 'originDot' ? {} : valuesFrom(field, item.value);
+                const other = isHandTyped(field) ? {} : valuesFrom(field, item.value);
                 return (
                   <button
                     key={i}

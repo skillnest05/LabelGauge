@@ -229,6 +229,32 @@ describe('fieldsToAsk', () => {
     expect(fieldsToAsk({ ...cosmetic, packedOn: '2026-09-21' })).not.toContain('originDot');
   });
 
+  it('asks for the size and the best before date only when the product needs them', () => {
+    expect(fieldsToAsk(pack)).not.toContain('dimensions');
+    expect(fieldsToAsk({ ...pack, sizeMatters: true })).toContain('dimensions');
+    expect(fieldsToAsk({ ...pack, goesOff: true })).toContain('bestBefore');
+    expect(fieldsToAsk({ ...pack, goesOff: true, category: 'food' })).not.toContain('bestBefore');
+    expect(fieldsToAsk({ ...pack, source: 'listing', sizeMatters: true })).toContain('dimensions');
+  });
+
+  it('takes the typed size and date, and what was said about the product', () => {
+    const details = answersFrom(suggestions);
+    expect(details.dimensions).toMatchObject({ answer: 'unknown', values: { text: '' } });
+    details.dimensions = { answer: 'present', values: { text: ' 90 x 150 cm ' }, mark: undefined };
+    const { product, fields } = facts(details, { sizeMatters: true, goesOff: true });
+    expect(product).toMatchObject({ sizeMatters: true, goesOff: true });
+    expect(fields.dimensions).toEqual({ state: 'present', value: { text: '90 x 150 cm' } });
+    expect(fields.bestBefore).toEqual({ state: 'unknown' });
+    expect(facts(details, { goesOff: true, category: 'food' }).product.goesOff).toBeNull();
+  });
+
+  it('counts stickers only on a finished pack', () => {
+    const details = answersFrom(suggestions);
+    const stickers = 'changes-details';
+    expect(facts(details, { source: 'photo', stickers }).stickers).toBe(stickers);
+    expect(facts(details, { source: 'artwork', stickers }).stickers).toBeNull();
+  });
+
   it('marks details that were not asked as missing, so rules for them can say why', () => {
     expect(facts(answersFrom(suggestions)).fields.importer).toEqual({ state: 'missing' });
   });

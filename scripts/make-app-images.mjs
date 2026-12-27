@@ -57,6 +57,9 @@ try {
     const size = page.getByRole('group', { name: /real printed size/ });
     await size.getByText('Yes').click();
     await page.getByLabel('First packing date').fill('2026-12-01');
+    for (const question of [/know its size/, /unfit to eat/]) {
+      await page.getByRole('group', { name: question }).getByText('No', { exact: true }).click();
+    }
     await press(page, 'Continue to details');
     await press(page, 'Check the label');
     const result = page.getByRole('heading', { level: 1 });

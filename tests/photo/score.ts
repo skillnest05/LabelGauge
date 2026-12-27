@@ -1,4 +1,4 @@
-import { answersFrom, type Details } from '../../src/checker/draft';
+import { answersFrom, isHandTyped, type Details } from '../../src/checker/draft';
 import { openArtwork, type ArtworkPage } from '../../src/pdf/artwork';
 import { openPages, readPages } from '../../src/pdf/read-label';
 import { readPhotos } from '../../src/photo/read-photos';
@@ -65,7 +65,7 @@ export async function scorePhotos(label: Label, shot: Shot) {
   const score: Score = { boxes: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
   const notes: string[] = [];
   for (const field of Object.keys(truth) as (keyof Details)[]) {
-    if (field === 'originDot') continue;
+    if (isHandTyped(field)) continue;
     const [printed, read] = [truth[field], seen[field]];
     if (!printed.mark) {
       if (read.answer === 'present') {

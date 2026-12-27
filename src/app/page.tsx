@@ -9,10 +9,10 @@ import { GUIDES } from '../site/guides';
 import { SITE_URL } from '../site/url';
 
 const DESCRIPTION =
-  "Check pack artwork against India's packaged goods label rules before you print. Letters measured in millimetres, in your browser. Free, no account needed.";
+  "Check pack artwork, packs in shops and online listings against India's packaged goods label rules. For brands and inspectors. Free, no account needed.";
 
 export const metadata: Metadata = {
-  title: { absolute: 'LabelGauge: check Indian pack labels before you print' },
+  title: { absolute: 'LabelGauge: check Indian pack labels in print or in shops' },
   description: DESCRIPTION,
   alternates: { canonical: '/' },
 };
@@ -38,10 +38,10 @@ export default function Home() {
       />
       <div className={`wrap ${styles.hero}`}>
         <div>
-          <h1>See through your label before you print it</h1>
+          <h1>See through any pack label</h1>
           <p>
-            LabelGauge lifts the text off your artwork, measures each letter in millimetres and
-            holds it up to India’s packaged goods rules.
+            LabelGauge lifts the text off a label, measures each letter in millimetres and holds it
+            up to India’s packaged goods rules. Use it before you print, or on a pack in a shop.
           </p>
           <div className="actions">
             <Link className="button primary" href="/check">
@@ -56,18 +56,85 @@ export default function Home() {
         <FilmStack />
       </div>
 
+      <section className={`wrap ${styles.part}`} aria-labelledby="who">
+        <h2 id="who">Before it is printed, or once it is on sale</h2>
+        <div className={styles.paths}>
+          <section className="glass" aria-labelledby="brands">
+            <svg viewBox="0 0 300 120" aria-hidden="true">
+              <rect x="1" y="8" width="104" height="104" rx="6" fill="#fff" stroke="#c3d1df" />
+              <path d="M14 26h56M14 38h78M14 94h62" stroke="#c3d1df" strokeWidth="4" />
+              <text x="14" y="74" fontSize="21">
+                Rs 125
+              </text>
+              <rect x="9" y="52" width="80" height="29" rx="4" fill="none" stroke="#c80067" />
+              <path d="M89 66h38" stroke="#c80067" />
+              <text x="136" y="61" fontSize="21">
+                1.28 mm
+              </text>
+              <text x="136" y="82" fontSize="14" fill="#43566a">
+                Needs at least 1.5 mm
+              </text>
+            </svg>
+            <h3 id="brands">For brands and designers</h3>
+            <p>Check the artwork while a mistake still costs nothing to fix.</p>
+            <ul className={styles.bullets}>
+              <li>Add the print PDF. Every letter is measured from its real outline.</li>
+              <li>Each problem is marked on the artwork, with what the rule needs.</li>
+              <li>Download a corrected panel as a PDF or SVG.</li>
+            </ul>
+            <Link className="button" href="/check">
+              Check your artwork
+            </Link>
+          </section>
+          <section className="glass" aria-labelledby="inspectors">
+            <svg viewBox="0 0 300 120" aria-hidden="true">
+              <rect x="1" y="2" width="66" height="116" rx="11" fill="#1d2733" />
+              <rect x="7" y="12" width="54" height="96" rx="5" fill="#fff" />
+              <path
+                d="M16 34v40M21 34v40M24 34v40M30 34v40M33 34v40M38 34v40M44 34v40M47 34v40M52 34v40"
+                stroke="#1d2733"
+                strokeWidth="2"
+              />
+              <path d="M14 88h40" stroke="#c3d1df" strokeWidth="4" />
+              <path d="M67 60h32" stroke="#00587c" />
+              <circle cx="116" cy="34" r="8" fill="#c80067" />
+              <text x="134" y="40" fontSize="16">
+                Shop 4, 2 November
+              </text>
+              <circle cx="116" cy="82" r="8" fill="#c80067" />
+              <text x="134" y="88" fontSize="16">
+                Shop 9, today
+              </text>
+              <path d="M116 42v32" stroke="#c80067" />
+            </svg>
+            <h3 id="inspectors">For inspectors and their offices</h3>
+            <p>Check a pack on the shelf or a product online, and keep the proof together.</p>
+            <ul className={styles.bullets}>
+              <li>Take photos of the pack, or copy the text of an online listing.</li>
+              <li>The barcode links every inspection of a product, and shows what failed again.</li>
+              <li>
+                Supervisors see the whole team, decide on cases and take Word or Excel reports.
+              </li>
+            </ul>
+            <Link className="button" href="/team">
+              Start a team
+            </Link>
+          </section>
+        </div>
+      </section>
+
       <section className={`wrap ${styles.part}`} aria-labelledby="try">
         <SizeDemo>
           <h2 id="try">How small is too small?</h2>
           <p>
             On this pack the letters must be at least 1.5 mm tall. Make the price smaller and watch
-            the answer change. Your label is checked by the same rules.
+            the answer change. Every label is checked by the same rules.
           </p>
         </SizeDemo>
       </section>
 
       <section className={`wrap ${styles.part}`} aria-labelledby="how">
-        <h2 id="how">From artwork to a corrected panel</h2>
+        <h2 id="how">Three steps to an answer</h2>
         <ol className={styles.steps}>
           <li>
             <svg viewBox="0 0 220 96" aria-hidden="true">
@@ -80,10 +147,10 @@ export default function Home() {
                 1.28 mm
               </text>
             </svg>
-            <h3>1. Add your PDF</h3>
+            <h3>1. Add the label</h3>
             <p>
-              It reads the text and measures the real shape of each letter, in English and Hindi.
-              You can also use photos of a pack, or the text of an online listing.
+              Use a PDF, photos of a pack, or an online listing. It reads the text, and in a PDF it
+              measures the real shape of each letter, in English and Hindi.
             </p>
           </li>
           <li>
@@ -119,34 +186,13 @@ export default function Home() {
               <circle cx="196" cy="22" r="17" fill="#08703f" />
               <path d="m188 22 6 6 10-11" stroke="#fff" strokeWidth="3" fill="none" />
             </svg>
-            <h3>3. Fix and print</h3>
+            <h3>3. Fix it or record it</h3>
             <p>
-              Each problem shows what you have and what you need. Download a corrected panel as a
-              PDF or SVG and place it in your design.
+              Each problem shows what was found and what is needed. Take a corrected panel for your
+              design, or record the inspection with its photos.
             </p>
           </li>
         </ol>
-      </section>
-
-      <section className={`wrap ${styles.part} ${styles.team}`} aria-labelledby="inspect">
-        <div>
-          <h2 id="inspect">Checking packs in shops?</h2>
-          <p>
-            Take photos of a pack, or copy an online listing, and record the result for your team.
-            Each case keeps its photos, notes and history until it is settled.
-          </p>
-          <div className="actions">
-            <Link className="button" href="/team">
-              Start a team
-            </Link>
-          </div>
-        </div>
-        <ul className={styles.bullets}>
-          <li>Inspectors record what they find. Supervisors see everything and decide.</li>
-          <li>Search by product, maker, shop, place, result or date.</li>
-          <li>See the most common problems, repeat offenders and cases that wait too long.</li>
-          <li>Take reports along as Word, Excel or PDF files.</li>
-        </ul>
       </section>
 
       <section className={styles.device} aria-labelledby="private">

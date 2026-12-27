@@ -14,7 +14,7 @@ const guides = [
 if (guides.length === 0) throw new Error('No guides were found');
 
 const pictures = [
-  ['src/app/opengraph-image.png', 'See through your label before you print it'],
+  ['src/app/opengraph-image.png', 'See through any pack label'],
   ['src/app/tools/unit-price-calculator/opengraph-image.png', 'Unit sale price calculator'],
   ['src/app/tools/label-text-size/opengraph-image.png', 'How small can label text be?'],
   ['src/app/accuracy/opengraph-image.png', 'How often LabelGauge is right'],

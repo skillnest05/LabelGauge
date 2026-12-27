@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   title: { default: 'LabelGauge', template: '%s | LabelGauge' },
   openGraph: { siteName: 'LabelGauge', type: 'website', locale: 'en_IN' },
   twitter: { card: 'summary_large_image' },
-  description: "Check pack artwork against India's packaged-goods label rules before you print.",
+  description:
+    "Check pack artwork, packs and online listings against India's packaged goods label rules.",
   appleWebApp: { capable: true, title: 'LabelGauge' },
 };
 
