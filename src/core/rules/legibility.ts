@@ -1,4 +1,4 @@
-import { minimumLetterHeightMm, panelAreaMm2 } from './panel';
+import { requiredLetterMm } from './panel';
 import { at, compareSize, mm, worst } from './shared';
 import type {
   FieldName,
@@ -52,12 +52,13 @@ const WHY_UNMEASURABLE: Record<UnmeasurableReason, string> = {
     'it uses an older Hindi font. Turn the text into shapes or use a Unicode font',
   'unknown-letters': 'the PDF does not say which letters are used',
   'no-letters': 'it has no letters or digits',
-  photo: 'a photo does not show real sizes',
+  photo: 'no real size was marked on the photo',
+  'photo-unclear': 'the photo is not clear enough there',
 };
 
 /** Said once, because the same is true of every detail in a photo. */
 const PHOTO_NOTE =
-  'A photo does not show real sizes. Measure the letters on the pack, or check the artwork PDF.';
+  'A photo does not show real sizes. Mark one on it, or measure the letters on the pack.';
 
 type MeasuredLetters = Extract<Letters, { state: 'measured' }>;
 
@@ -113,7 +114,8 @@ function checkHeight(letters: MeasuredLetters, label: string, minimumMm: number)
   if (main === undefined && lowercase === undefined) return null;
 
   const expected = `at least ${mm(minimumMm)}`;
-  const mainVerdict = main === undefined ? 'pass' : compareSize(main, minimumMm);
+  const { errorMm } = letters;
+  const mainVerdict = main === undefined ? 'pass' : compareSize(main, minimumMm, errorMm);
   if (main !== undefined && mainVerdict !== 'pass') {
     return {
       verdict: mainVerdict,
@@ -122,30 +124,37 @@ function checkHeight(letters: MeasuredLetters, label: string, minimumMm: number)
           ? `The letters in the ${label} are too small.`
           : `The letters in the ${label} are too close to the minimum size to be sure.`,
       expected,
-      actual: mm(main),
+      actual: mm(main, errorMm),
     };
   }
-  if (lowercase !== undefined && compareSize(lowercase, minimumMm) !== 'pass') {
+  if (lowercase !== undefined && compareSize(lowercase, minimumMm, errorMm) !== 'pass') {
     return {
       verdict: 'review',
       message: `Lowercase or Hindi letters in the ${label} may be too small. The rule says "any numeral and letter".`,
       expected,
-      actual: mm(lowercase),
+      actual: mm(lowercase, errorMm),
     };
   }
   return {
     verdict: 'pass',
     message: `The letters in the ${label} are large enough.`,
     expected,
-    actual: mm(smallest(main, lowercase) ?? 0),
+    actual: mm(smallest(main, lowercase) ?? 0, errorMm),
   };
 }
 
-function checkWidth({ narrowest, narrowestOther }: MeasuredLetters, label: string): Outcome | null {
-  const compare = (size: LetterSize) => compareSize(size.widthMm, size.heightMm / 3);
+function checkWidth(
+  { narrowest, narrowestOther, errorMm }: MeasuredLetters,
+  label: string,
+): Outcome | null {
+  const compare = (size: LetterSize) => {
+    const verdict = compareSize(size.widthMm, size.heightMm / 3, errorMm);
+    // One letter that was read wrongly in a photo, such as l for L, would look too narrow.
+    return verdict === 'fail' && errorMm !== undefined ? 'review' : verdict;
+  };
   const sizes = (size: LetterSize) => ({
     expected: `at least ${mm(size.heightMm / 3)}`,
-    actual: mm(size.widthMm),
+    actual: mm(size.widthMm, errorMm),
   });
 
   if (narrowest && compare(narrowest) !== 'pass') {
@@ -173,7 +182,7 @@ export const legibilityRules: Rule[] = [
     clause: 'Rule 7(2), Table I',
     effectiveFrom: V1_START,
     check(facts) {
-      const minimumMm = minimumLetterHeightMm(panelAreaMm2(facts.panel), facts.panel.marking);
+      const minimumMm = requiredLetterMm(facts);
       return checkLetters(facts, (letters, label) => checkHeight(letters, label, minimumMm));
     },
   },
@@ -190,7 +199,7 @@ export const legibilityRules: Rule[] = [
     clause: 'Rule 9(1)(b)',
     effectiveFrom: V1_START,
     check({ panel, fields }) {
-      if (panel.marking === 'moulded') {
+      if (panel?.marking === 'moulded') {
         return [
           {
             verdict: 'not-applicable',

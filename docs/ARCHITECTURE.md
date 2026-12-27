@@ -1,7 +1,7 @@
 # LabelGauge: system architecture
 
 ## 1. Main idea
-The heavy work happens in the user's browser. The server only handles accounts and saved results. Artwork and photos are never uploaded, which gives better privacy, lower cost and no file-upload attack surface.
+The heavy work happens in the user's browser. The server handles accounts, saved results and inspections. Artwork is never uploaded. Photos are uploaded only when someone adds them to an inspection, as small JPEG copies.
 
 ```mermaid
 flowchart TB
@@ -24,11 +24,14 @@ flowchart TB
     R2[Same rules engine]
     API --> AUTH
     API --> R2
+    TEAM[Teams, roles and inspections]
+    API --> TEAM
   end
   DB[(MongoDB Atlas)]
-  UI -- facts only, never artwork --> API
+  UI -- facts, and photos for inspections; never artwork --> API
   AUTH --> DB
   API --> DB
+  TEAM --> DB
 ```
 
 ## 2. Parts
@@ -40,10 +43,12 @@ flowchart TB
 | Letter measurer | Real height and width in mm | Letter outlines from the PDF; canvas for contrast and shapes |
 | Field finder | Suggest MRP, quantity, dates, addresses and more; measure the space around the quantity | Patterns plus position; no AI |
 | Rules engine | Facts in, findings out | Pure TypeScript, no I/O |
-| Panel and report builder | Corrected SVG/PDF, report | SVG, pdf-lib behind an adapter |
-| API | Save, list, share | Next.js route handlers, zod |
+| Listing reader | Copied text of a product page, as if it were a page | Our own code |
+| Panel builder | Corrected SVG/PDF | SVG, pdf-lib behind an adapter |
+| Report builder | Word and Excel files | Our own small writers for XML and ZIP, in the browser and on the server |
+| API | Save, list, share; teams, inspections, photos | Next.js route handlers, zod |
 | Sign-in | Accounts and sessions | Better Auth |
-| Database | Accounts, checks, links | MongoDB Atlas |
+| Database | Accounts, checks, links, teams, inspections, photos | MongoDB Atlas |
 
 ## 3. How letters are measured
 **Normal text**
@@ -59,9 +64,9 @@ Colour, photos and touching letters cannot affect the size, because no pixels ar
 
 **Text turned into shapes** has no letters left to read. The user marks the line and types what it says. We draw that area at up to 2400 dpi and give sizes only when there is exactly one shape per letter on a plain background.
 
-**Photos of a pack** have no known scale, so nothing in them is measured (see 3a).
+**Photos of a pack** have no known scale. The user can mark one (see 3b).
 
-**Contrast** is the only other thing that uses drawn pixels: the lowest WCAG contrast between any letter and what surrounds it.
+**Contrast** is the only other thing that uses drawn pixels: the lowest WCAG contrast between any letter and what surrounds it. On a photo it is worked out for the whole line, from its letters and background.
 
 **When we do not measure.** Each of these gives Needs review, with the reason:
 | Reason | Why |
@@ -70,7 +75,7 @@ Colour, photos and touching letters cannot affect the size, because no pixels ar
 | Older Hindi font (Kruti Dev and similar) | Hindi shapes are stored under English letters |
 | Unknown letters | The PDF does not say which letters it uses |
 | No letters | The line has only signs |
-| Photo | A photo does not show real sizes |
+| Photo without a marked size | A photo does not show real sizes |
 
 **Hindi:** letters are measured without vowel signs. Hindi digits differ in height by design (the zero is about half as tall as the five), so they are reviewed like Hindi letters and never fail.
 
@@ -100,11 +105,20 @@ The panel is set in Lato, whose letters are wide enough for rule 7(3). It covers
 6. The same finder as for PDFs picks out the details. If no caption names a detail, `guesses.ts` may suggest one, such as a price that is stamped away from "MRP: see below". These always have to be confirmed.
 7. A detail is marked as not sure if a word in it was hard to read, if a price has no rupee sign (₹ is easily read as a digit), or if a part is missing that would fail the label, such as the unit after a quantity or unit price.
 
-The user sees each detail next to its part of the photo. Letter height, width, spacing and contrast are always Needs review.
+The user sees each detail next to its part of the photo. Letter sizes and spacing are Needs review until the user marks a real size. Contrast needs no size, so it is measured on the photo itself.
 
 Both models are PaddleOCR's PP-OCRv6 small. They run in a Web Worker with ONNX Runtime, on up to four processor cores. Browsers allow several cores only to a site that is cut off from other sites, so every page sends the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers.
 
-The reader is about 30 MB, comes from our own site and loads only when photos are used. The browser keeps it for next time. Photos never leave the device. Code: `src/core/photo` has the maths, and `src/photo` runs the models. The models are in `models/`, under the Apache 2.0 licence.
+The reader is about 30 MB, comes from our own site and loads only when photos are used. The browser keeps it for next time. Reading a photo does not send it anywhere. Code: `src/core/photo` has the maths, and `src/photo` runs the models. The models are in `models/`, under the Apache 2.0 licence.
+
+## 3b. Letter sizes from photos
+1. The user marks either a line of known length, or the four corners of a flat panel with its size. Corners also correct a photo taken at an angle.
+2. `scale.ts` turns the marks into millimetres for each place in the photo.
+3. `measure-photo.ts` cuts out each line, and `letter-sizes.ts` finds the height of its digits and capitals.
+4. The result carries a margin of 10%, and never less than 0.1 mm. The rules give a Fail or a Pass only when the whole margin is on one side of the limit.
+
+## 3c. Online listings
+Copied text goes through the same finder as a label. A screenshot goes through the photo reader. `rules/listing.ts` then changes the rules: only what rule 6(10) asks for can fail (see [RULES.md](RULES.md)). LabelGauge never opens the shopping site.
 
 ## 4. Rules engine contract
 ```ts
@@ -131,15 +145,27 @@ Full types: `src/core/rules/types.ts`.
 erDiagram
   USER ||--o{ CHECK : saves
   CHECK ||--o{ SHARE_LINK : shared_by
+  TEAM ||--o{ MEMBER : has
+  USER ||--o| MEMBER : is
+  TEAM ||--o{ INVITE : offers
+  TEAM ||--o{ INSPECTION : owns
+  INSPECTION ||--o{ PHOTO : has
   CHECK { id _id  id userId  string name  object facts  object result  date createdAt }
   SHARE_LINK { id _id  id checkId  id userId  string tokenHash  date createdAt  date expiresAt }
+  MEMBER { id _id  id teamId  string name  string role  date joinedAt }
+  INVITE { id teamId  string role  string tokenHash  date expiresAt }
+  INSPECTION { id teamId  id inspectorId  string product  string maker  string shop  string place  object facts  object result  string status  array history }
+  PHOTO { id teamId  id inspectionId  binary data }
 ```
 - A check is never edited after saving; a re-check creates a new one.
 - Each check has a name. A separate product list was dropped from version 1, because it added screens without helping anyone check a label.
+- The facts and result of an inspection never change. Notes, photos and status changes are added to its history, with who and when.
+- An inspection belongs to the team. When its recorder deletes their account, their name and id are taken off it.
+- Photos are kept in the database, so the free plan is enough: at most 700 KB each, 6 for an inspection and 300 for a team.
 - Turning a link off deletes it. Expired links are removed automatically.
 - Indexes: `checks {userId, createdAt, _id}`, unique `shareLinks {tokenHash}`, unique `user {email}`. They are made on the first connection.
 - Deleting an account removes its checks and links first, then the account.
-- `Store` has two versions with one set of tests: MongoDB, and one in memory for tests and for trying the app.
+- `Store` and `TeamStore` each have two versions with one set of tests: MongoDB, and one in memory for tests and for trying the app.
 
 ## 6. API
 | Method and path | Does | Access |
@@ -150,12 +176,24 @@ erDiagram
 | `DELETE /api/checks/:id` | Delete with its links | Owner |
 | `POST /api/checks/:id/share` | Create an expiring link | Owner |
 | `DELETE /api/share/:id` | Turn a link off | Owner |
+| `POST /api/team` | Start a team | Signed in, not in a team |
+| `POST /api/team/join` | Join with an invitation | Signed in, not in a team |
+| `POST /api/team/invites`, `DELETE …/:id` | Make or cancel an invitation | Supervisor |
+| `POST /api/team/members/:id` | Change a role | Supervisor |
+| `DELETE /api/team/members/:id` | Remove a person, or leave | Supervisor, or that person |
+| `POST /api/inspections` | Record; the server recalculates the findings | Team member |
+| `POST /api/inspections/:id/notes`, `…/photos` | Add a note or photo | Recorder or supervisor |
+| `POST /api/inspections/:id/status` | Decide on a case | Supervisor |
+| `DELETE /api/inspections/:id` | Delete with its photos | Supervisor |
+| `GET /api/inspections/:id/report` | Word report with photos | Recorder or supervisor |
+| `GET /api/inspections/export` | Excel list for the same filters as the page | Own cases, or all for a supervisor |
+| `GET /api/photos/:id` | One photo | Recorder or supervisor |
 | `/api/auth/*` | Sign up, sign in, sign out, delete account | Better Auth |
 | `GET /r/:token` | Read-only shared report | Anyone with the link |
 
 Errors share one shape: `{ error: { code, message, fields? } }`. Another user's item returns 404, so its existence is not revealed.
 
-**Trust limit:** the server recalculates verdicts, but measurements come from the browser and could be altered. Shared reports say "measured on the submitter's device".
+**Trust limit:** the server recalculates verdicts, but measurements come from the browser and could be altered. Reports say that we have not seen the label itself.
 
 ## 7. Security
 | Threat | Protection |
@@ -163,9 +201,12 @@ Errors share one shape: `{ error: { code, message, fields? } }`. Another user's 
 | Harmful or huge PDF | Worker isolation, script evaluation off, 25 MB and 10-page limits, 20 s timeout |
 | Script hidden in label text | Escaped in HTML, SVG and PDF output; strict content policy |
 | Reading others' data | Every query includes the owner's id; tested with two accounts |
-| Guessing share links | 128-bit random token, only its hash stored, expiry and off switch |
+| Seeing another inspector's or team's cases | Every query carries a scope made on the server: the team, and for an inspector also their own id |
+| Harmful photo uploads | JPEG only, checked by its first bytes, 700 KB limit, sent back as an image with sniffing off |
+| Formulas hidden in the Excel file | All text is written as text, never as a formula |
+| Guessing share or invitation links | 128-bit random token, only its hash stored, expiry and off switch |
 | Another website using the visitor's cookie | `SameSite` cookies, and changes are refused unless they come from our own pages |
-| Abuse | 100 KB body limit; 60 saves and 60 links per account and hour; sign-in attempts limited per address |
+| Abuse | 100 KB body limit (photos 700 KB); hourly limits for each kind of change; sign-in attempts limited per address |
 | Weak passwords | At least 10 characters, stored only as a hash |
 | Leaked secrets | Environment variables only; secret scan in CI |
 
@@ -188,6 +229,10 @@ labelgauge/
   src/core/fields/    field finder
   src/core/fix/       wording and layout of the corrected panel
   src/checker/        turns form answers into facts for the rules
+  src/inspections/    cases, filters and dashboard numbers
+  src/listing/        turns the text of an online listing into a page
+  src/photo/          reads and measures photos, makes copies for inspections
+  src/reports/        Word and Excel files
   src/pdf/            opens and measures PDFs, writes the panel
   src/server/         database, sign-in, access checks
   src/components/     interface parts
@@ -207,6 +252,20 @@ npm run dev          npm run build        npm run lint
 npm run typecheck    npm test             npm run test:e2e
 ```
 
+## 9a. Deployment
+```mermaid
+flowchart LR
+  G[GitHub: main] -->|every push| CI[GitHub Actions: all checks]
+  G -->|every push| V[Vercel: build and publish]
+  V --> S[Public pages and app files from the edge]
+  V --> F[Server functions: accounts, inspections, reports]
+  F --> A[(MongoDB Atlas, free cluster)]
+```
+1. Set `MONGODB_URI`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in Vercel. They are described in `.env.example`.
+2. Push to `main`. Vercel publishes it. A push to another branch gets its own test address and leaves the live site alone.
+3. The collections and their indexes are made on the first connection. There is no migration step, because new parts use new collections.
+4. To go back, choose the earlier deployment in Vercel. Older code ignores the newer collections.
+
 ## 10. Testing
 | Level | Covers |
 |---|---|
@@ -215,9 +274,10 @@ npm run typecheck    npm test             npm run test:e2e
 | Measuring (Vitest in real Chrome) | Generated PDFs with exact known sizes. `npm run fixtures` makes them again |
 | Accuracy (Vitest in real Chrome) | 40 labels from PDF to verdict. The test fails if the numbers on `/accuracy` stop being true |
 | Photos (Vitest in real Chrome) | Made-up photos of labels, compared box by box with the PDF. Fails if a value is wrong without a warning. `npm run test:photos` runs all 20 |
-| API | Access rules with two accounts, bad input, limits |
+| API | Access rules with several accounts and both roles, bad input, limits |
+| Reports | The files are unpacked and read back |
 | Browser (Playwright) | Full journey, keyboard only, phone size |
-| Privacy | Watches all network traffic and fails if artwork is sent |
+| Privacy | Watches all network traffic and fails if artwork is sent, or a photo that was only checked |
 | Accessibility and speed | axe and Lighthouse in CI |
 
 CI runs lint, types, unit, measuring, database, browser and secret-scan jobs in parallel.
@@ -236,9 +296,11 @@ pdf-lib (1.17.1) was last released in November 2021, so it stays behind an adapt
 | Verdicts | Fixed rules | AI model | Repeatable and explainable |
 | Field finding | Suggest, then user confirms | Fully automatic | A wrong match would give a wrong verdict |
 | Database | MongoDB | PostgreSQL | Fits the stack; results are whole documents |
+| Keeping photos | In MongoDB, small copies | A file service | No extra account or cost, and one place to delete from |
+| Word and Excel files | Our own writers, about 400 lines | A library | The common ones are large or no longer looked after |
 | Code layout | One app, separated core | Several packages | Simpler for one developer |
 
 ## 13. Boundaries for building
 - **Always:** write the rule test first; cite the clause; run all checks before a commit.
-- **Ask first:** new dependencies, data model changes, anything that sends artwork off the device.
+- **Ask first:** new dependencies, data model changes, anything new that leaves the device.
 - **Never:** show an uncertain result as a pass, commit secrets, or claim legal approval.

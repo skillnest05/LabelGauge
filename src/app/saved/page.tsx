@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import { PageLink } from '../../components/page-link';
 import { AccountSection } from '../../components/account/account-section';
 import { VerdictIcon } from '../../components/checker/report';
@@ -18,16 +19,45 @@ const toneOf = (result: CheckResult) =>
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ cursor?: string | string[] }>;
+  searchParams: Promise<{ cursor?: string | string[]; q?: string | string[] }>;
 }) {
-  const { cursor } = await searchParams;
+  const { cursor, q } = await searchParams;
+  const search = typeof q === 'string' ? q.slice(0, 200) : '';
   const { api, userId } = await requireUser();
   const isCursor = typeof cursor === 'string' && /^\d{1,15}-[0-9a-f]{24}$/.test(cursor);
-  const { checks, next } = await api.listFor(userId, isCursor ? cursor : undefined);
+  const { checks, next } = await api.listFor(userId, isCursor ? cursor : undefined, search);
+  const pageAt = (from?: string) => {
+    const query = new URLSearchParams({
+      ...(search && { q: search }),
+      ...(from && { cursor: from }),
+    });
+    return query.size === 0 ? '/saved' : `/saved?${query}`;
+  };
   return (
     <div className="wrap narrow stack page">
       <h1>Saved checks</h1>
-      {checks.length === 0 ? (
+      {(checks.length > 0 || search) && (
+        <Form key={search} action="/saved" role="search" className="copy field">
+          <label className="visually-hidden" htmlFor="search">
+            Search by name
+          </label>
+          <input
+            id="search"
+            name="q"
+            type="search"
+            placeholder="Search by name"
+            defaultValue={search}
+          />
+          <button type="submit" className="button">
+            Search
+          </button>
+        </Form>
+      )}
+      {checks.length === 0 && search ? (
+        <p role="status">
+          No saved check has this name. <PageLink href="/saved">Show all saved checks</PageLink>
+        </p>
+      ) : checks.length === 0 ? (
         <p>
           Nothing saved yet. <PageLink href="/check">Check a label</PageLink> and choose “Save the
           check” on the result.
@@ -48,12 +78,12 @@ export default async function Page({
       )}
       <div className="actions">
         {isCursor && (
-          <PageLink className="button" href="/saved">
+          <PageLink className="button" href={pageAt()}>
             Newest checks
           </PageLink>
         )}
         {next && (
-          <PageLink className="button" href={`/saved?cursor=${next}`}>
+          <PageLink className="button" href={pageAt(next)}>
             Older checks
           </PageLink>
         )}

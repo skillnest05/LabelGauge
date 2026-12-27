@@ -133,13 +133,22 @@ test('the installed app reads photos without internet after the first time', asy
 
 test('never keeps anything about a person', async ({ page }) => {
   await installApp(page);
-  for (const path of ['/saved', '/sign-in', '/r/abcdefghijklmnopqrstuv', '/check']) {
+  for (const path of ['/saved', '/inspections', '/dashboard', '/team', '/join/abcdef']) {
     await page.goto(path);
+    // These send a visitor on to the sign-in page, some of them a moment later.
+    await page.waitForURL(/\/sign-in/);
   }
-  await page.evaluate(() => fetch('/api/checks'));
+  for (const path of ['/r/abcdefghijklmnopqrstuv', '/check']) await page.goto(path);
+  await page.evaluate(() =>
+    Promise.all(['/api/checks', '/api/inspections/export', '/api/photos/a'].map((p) => fetch(p))),
+  );
   const kept = await keptAddresses(page);
   expect(kept).toContain('/check');
-  expect(kept.filter((path) => /^\/(api|saved|sign-in|r)(\/|$)/.test(path))).toEqual([]);
+  expect(
+    kept.filter((path) =>
+      /^\/(api|saved|sign-in|r|inspections|dashboard|team|join)(\/|$)/.test(path),
+    ),
+  ).toEqual([]);
 });
 
 test('offers a new version, and starts it when asked', async ({ page, baseURL }) => {

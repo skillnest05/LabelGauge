@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import type { PackAnswers } from '../../checker/draft';
+import { scaleFrom, type PackAnswers, type ScaleDraft } from '../../checker/draft';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
 import styles from './checker.module.css';
 import { Choices, SelectField, TextField, Tick } from './form-parts';
+import { ScaleSection } from './scale-marks';
 
 const mm = (value: number) => String(Math.round(value * 10) / 10);
 
@@ -14,6 +15,10 @@ export function PackStep({
   page,
   pageNumber,
   marked,
+  scales,
+  onScaleKind,
+  onScale,
+  onPage,
   onDone,
 }: {
   pack: PackAnswers;
@@ -21,6 +26,11 @@ export function PackStep({
   page: ArtworkPage;
   pageNumber: number;
   marked: Box | undefined;
+  /** What is marked on each photo. */
+  scales: readonly (ScaleDraft | undefined)[];
+  onScaleKind: (kind: ScaleDraft['kind'] | undefined) => void;
+  onScale: (changes: Partial<ScaleDraft>) => void;
+  onPage: (page: number) => void;
   onDone: () => void;
 }) {
   const [isRealSize, setIsRealSize] = useState('');
@@ -33,10 +43,14 @@ export function PackStep({
     cylinder: [pack.heightMm, pack.circumferenceMm],
     other: [pack.surfaceCm2],
   }[pack.shape];
+  const isListing = pack.source === 'listing';
+  const unfinished = scales.findIndex((scale) => scale && !scaleFrom(scale));
   const isReady =
-    (page.isPhoto || isRealSize === 'yes') &&
-    sizes.every((size) => Number(size) > 0) &&
-    pack.packedOn !== '';
+    isListing ||
+    ((page.isPhoto || isRealSize === 'yes') &&
+      sizes.every((size) => Number(size) > 0) &&
+      unfinished === -1 &&
+      pack.packedOn !== '');
 
   return (
     <form
@@ -46,9 +60,10 @@ export function PackStep({
         event.preventDefault();
         setShowProblems(true);
         if (isReady) onDone();
+        else if (unfinished !== -1) onPage(unfinished + 1);
       }}
     >
-      <h1 tabIndex={-1}>Tell us about the pack</h1>
+      <h1 tabIndex={-1}>Tell us about the {isListing ? 'product' : 'pack'}</h1>
 
       {!page.isPhoto && (
         <section className="glass stack">
@@ -74,81 +89,119 @@ export function PackStep({
         </section>
       )}
 
-      <section className="glass stack">
-        <h2>Main panel</h2>
-        <p>
-          The side a buyer sees first. Its size sets how large the letters must be.
-          {page.isPhoto
-            ? ' Measure it on the pack with a ruler.'
-            : pack.shape === 'box' && ' You can also drag across it on the artwork.'}
-        </p>
-        <Choices
-          legend="Pack shape"
-          value={pack.shape}
-          options={[
-            ['box', 'Flat side'],
-            ['cylinder', 'Round'],
-            ['other', 'Another shape'],
-          ]}
-          onChange={(shape) => onChange({ shape: shape as PackAnswers['shape'] })}
-        />
-        <div className="grid-2">
-          {pack.shape !== 'other' && (
-            <TextField
-              label="Height in mm"
-              numeric
-              value={pack.heightMm}
-              problem={sizeProblem(pack.heightMm)}
-              onChange={(heightMm) => onChange({ heightMm })}
+      {!isListing && (
+        <>
+          <section className="glass stack">
+            <h2>Main panel</h2>
+            <p>
+              The side a buyer sees first. Its size sets how large the letters must be.
+              {page.isPhoto
+                ? ' Measure it on the pack with a ruler.'
+                : pack.shape === 'box' && ' You can also drag across it on the artwork.'}
+            </p>
+            <Choices
+              legend="Pack shape"
+              value={pack.shape}
+              options={[
+                ['box', 'Flat side'],
+                ['cylinder', 'Round'],
+                ['other', 'Another shape'],
+              ]}
+              onChange={(shape) => onChange({ shape: shape as PackAnswers['shape'] })}
+            />
+            <div className="grid-2">
+              {pack.shape !== 'other' && (
+                <TextField
+                  label="Height in mm"
+                  numeric
+                  value={pack.heightMm}
+                  problem={sizeProblem(pack.heightMm)}
+                  onChange={(heightMm) => onChange({ heightMm })}
+                />
+              )}
+              {pack.shape === 'box' && (
+                <TextField
+                  label="Width in mm"
+                  numeric
+                  value={pack.widthMm}
+                  problem={sizeProblem(pack.widthMm)}
+                  onChange={(widthMm) => onChange({ widthMm })}
+                />
+              )}
+              {pack.shape === 'cylinder' && (
+                <TextField
+                  label="Distance around in mm"
+                  numeric
+                  value={pack.circumferenceMm}
+                  problem={sizeProblem(pack.circumferenceMm)}
+                  onChange={(circumferenceMm) => onChange({ circumferenceMm })}
+                />
+              )}
+              {pack.shape === 'other' && (
+                <TextField
+                  label="Total outside surface in cm²"
+                  numeric
+                  value={pack.surfaceCm2}
+                  problem={sizeProblem(pack.surfaceCm2)}
+                  onChange={(surfaceCm2) => onChange({ surfaceCm2 })}
+                />
+              )}
+            </div>
+            {pack.shape === 'box' && marked && (
+              <button
+                type="button"
+                className="button small"
+                onClick={() => onChange({ widthMm: mm(marked[2]), heightMm: mm(marked[3]) })}
+              >
+                Use the marked area, {mm(marked[2])} × {mm(marked[3])} mm
+              </button>
+            )}
+            <Choices
+              legend="How are the details made?"
+              value={pack.marking}
+              options={[
+                ['printed', 'Printed'],
+                ['moulded', 'Moulded or embossed'],
+              ]}
+              onChange={(marking) => onChange({ marking: marking as PackAnswers['marking'] })}
+            />
+          </section>
+
+          <section className="glass stack">
+            <h2>Where the details are</h2>
+            <p>
+              The maker, quantity, price, date and contact details belong together. Only those
+              printed later, such as the price and date, may be together in a second place.
+            </p>
+            <Choices
+              legend="Where are they on the pack?"
+              value={pack.placement ?? 'unsure'}
+              options={[
+                ['together', 'All together'],
+                ['printed-later-apart', 'Price and date in a second place'],
+                ['spread', 'Spread over the pack'],
+                ['unsure', 'Not sure'],
+              ]}
+              onChange={(value) =>
+                onChange({
+                  placement: value === 'unsure' ? null : (value as PackAnswers['placement']),
+                })
+              }
+            />
+          </section>
+
+          {page.isPhoto && (
+            <ScaleSection
+              photoNumber={pageNumber}
+              photoCount={scales.length}
+              scale={scales[pageNumber - 1]}
+              isIncomplete={showProblems && unfinished === pageNumber - 1}
+              onKind={onScaleKind}
+              onChange={onScale}
             />
           )}
-          {pack.shape === 'box' && (
-            <TextField
-              label="Width in mm"
-              numeric
-              value={pack.widthMm}
-              problem={sizeProblem(pack.widthMm)}
-              onChange={(widthMm) => onChange({ widthMm })}
-            />
-          )}
-          {pack.shape === 'cylinder' && (
-            <TextField
-              label="Distance around in mm"
-              numeric
-              value={pack.circumferenceMm}
-              problem={sizeProblem(pack.circumferenceMm)}
-              onChange={(circumferenceMm) => onChange({ circumferenceMm })}
-            />
-          )}
-          {pack.shape === 'other' && (
-            <TextField
-              label="Total outside surface in cm²"
-              numeric
-              value={pack.surfaceCm2}
-              problem={sizeProblem(pack.surfaceCm2)}
-              onChange={(surfaceCm2) => onChange({ surfaceCm2 })}
-            />
-          )}
-        </div>
-        {pack.shape === 'box' && marked && (
-          <button
-            type="button"
-            className="button small"
-            onClick={() => onChange({ widthMm: mm(marked[2]), heightMm: mm(marked[3]) })}
-          >
-            Use the marked area, {mm(marked[2])} × {mm(marked[3])} mm
-          </button>
-        )}
-        <Choices
-          legend="How are the details made?"
-          value={pack.marking}
-          options={[
-            ['printed', 'Printed'],
-            ['moulded', 'Moulded or embossed'],
-          ]}
-          onChange={(marking) => onChange({ marking: marking as PackAnswers['marking'] })}
-        />
-      </section>
+        </>
+      )}
 
       <section className="glass stack">
         <h2>Product</h2>
@@ -180,19 +233,21 @@ export function PackStep({
           ]}
           onChange={(special) => onChange({ special: special as PackAnswers['special'] })}
         />
-        <TextField
-          label="First packing date"
-          type="date"
-          min="2024-01-01"
-          value={pack.packedOn}
-          hint={
-            page.isPhoto
-              ? 'The month printed on the pack, if we could read it. The rules in force on this date are used.'
-              : 'The rules in force on this date are used.'
-          }
-          problem={showProblems && !pack.packedOn ? 'Choose the packing date.' : undefined}
-          onChange={(packedOn) => onChange({ packedOn })}
-        />
+        {!isListing && (
+          <TextField
+            label="First packing date"
+            type="date"
+            min="2024-01-01"
+            value={pack.packedOn}
+            hint={
+              page.isPhoto
+                ? 'The month printed on the pack, if we could read it. The rules in force on this date are used.'
+                : 'The rules in force on this date are used.'
+            }
+            problem={showProblems && !pack.packedOn ? 'Choose the packing date.' : undefined}
+            onChange={(packedOn) => onChange({ packedOn })}
+          />
+        )}
         <div>
           <Tick checked={pack.imported} onChange={(imported) => onChange({ imported })}>
             It is imported
@@ -211,7 +266,7 @@ export function PackStep({
           >
             It is a soap, lotion, cream (not milk cream) or camphor
           </Tick>
-          {pack.category === 'electronic' && (
+          {pack.category === 'electronic' && !isListing && (
             <Tick
               checked={pack.hasQrForDetails}
               onChange={(hasQrForDetails) => onChange({ hasQrForDetails })}
@@ -220,18 +275,20 @@ export function PackStep({
             </Tick>
           )}
         </div>
-        <Choices
-          legend="Are all the details in English, or in Hindi in Devanagari letters?"
-          value={String(pack.inEnglishOrHindi ?? 'unsure')}
-          options={[
-            ['true', 'Yes'],
-            ['false', 'No'],
-            ['unsure', 'Not sure'],
-          ]}
-          onChange={(value) =>
-            onChange({ inEnglishOrHindi: value === 'unsure' ? null : value === 'true' })
-          }
-        />
+        {!isListing && (
+          <Choices
+            legend="Are all the details in English, or in Hindi in Devanagari letters?"
+            value={String(pack.inEnglishOrHindi ?? 'unsure')}
+            options={[
+              ['true', 'Yes'],
+              ['false', 'No'],
+              ['unsure', 'Not sure'],
+            ]}
+            onChange={(value) =>
+              onChange({ inEnglishOrHindi: value === 'unsure' ? null : value === 'true' })
+            }
+          />
+        )}
       </section>
 
       <div className="actions">

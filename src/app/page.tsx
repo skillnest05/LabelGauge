@@ -83,7 +83,7 @@ export default function Home() {
             <h3>1. Add your PDF</h3>
             <p>
               It reads the text and measures the real shape of each letter, in English and Hindi.
-              You can also use photos of a pack.
+              You can also use photos of a pack, or the text of an online listing.
             </p>
           </li>
           <li>
@@ -128,25 +128,46 @@ export default function Home() {
         </ol>
       </section>
 
+      <section className={`wrap ${styles.part} ${styles.team}`} aria-labelledby="inspect">
+        <div>
+          <h2 id="inspect">Checking packs in shops?</h2>
+          <p>
+            Take photos of a pack, or copy an online listing, and record the result for your team.
+            Each case keeps its photos, notes and history until it is settled.
+          </p>
+          <div className="actions">
+            <Link className="button" href="/team">
+              Start a team
+            </Link>
+          </div>
+        </div>
+        <ul className={styles.bullets}>
+          <li>Inspectors record what they find. Supervisors see everything and decide.</li>
+          <li>Search by product, maker, shop, place, result or date.</li>
+          <li>See the most common problems, repeat offenders and cases that wait too long.</li>
+          <li>Take reports along as Word, Excel or PDF files.</li>
+        </ul>
+      </section>
+
       <section className={styles.device} aria-labelledby="private">
         <div className="wrap">
           <div>
             <h2 id="private">Your artwork stays on your device</h2>
             <p>
-              The PDF or photo is opened, measured and checked inside your browser. It is never
+              The PDF or photo is opened, measured and checked inside your browser. Artwork is never
               uploaded, so an unreleased design stays private.
             </p>
           </div>
           <dl>
             <div>
               <dt>Stays with you, always</dt>
-              <dd>Your artwork, your photos and every measurement</dd>
+              <dd>Your artwork, and every photo you only check</dd>
             </div>
             <div>
               <dt>Sent only if you save a check</dt>
               <dd>
-                The details you confirmed, the other label text and the result.{' '}
-                <Link href="/privacy">What we keep</Link>
+                The details you confirmed, the other label text and the result. Photos only if you
+                add them to an inspection. <Link href="/privacy">What we keep</Link>
               </dd>
             </div>
           </dl>
@@ -172,7 +193,10 @@ export default function Home() {
           <h2 id="limits">What it cannot do</h2>
           <ul className={styles.bullets}>
             <li>It is a checking aid, not legal advice or government approval.</li>
-            <li>A photo does not show real sizes, so letters are measured only in a PDF.</li>
+            <li>
+              A photo does not show real sizes. Letters are measured there only after you mark one
+              length you know, and less exactly than in a PDF.
+            </li>
             <li>
               Food, cosmetics and medicines also follow other laws. It tells you where another law
               applies.

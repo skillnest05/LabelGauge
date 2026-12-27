@@ -12,6 +12,7 @@ import {
   REAL_PHOTOS,
   NEW_PHOTOS,
   LATER_PHOTOS,
+  PHOTO_SIZES,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -152,6 +153,13 @@ export default function Page() {
             labels, and the first run filled in {PHOTOS.right} of {PHOTOS.boxes} boxes correctly.
             The rest were empty. Most of those were on a label in Hindi, which cannot be read from
             photos.
+          </li>
+          <li>
+            Letters in a photo can be measured once you mark a real size on it. On{' '}
+            {PHOTO_SIZES.photos} made-up photos with exact marks, {PHOTO_SIZES.measured} of{' '}
+            {PHOTO_SIZES.details} details could be measured. The largest error was{' '}
+            {PHOTO_SIZES.largestErrorPercent}%, and the check allows for 10%. Marks made by hand add
+            their own error, and no real pack has been compared with a ruler yet.
           </li>
           <li>
             Photos of real packs are much harder, because packs are curved, creased and held in a

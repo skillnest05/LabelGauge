@@ -83,6 +83,18 @@ describe.each(stores)('%s store', (_, make) => {
     expect(pages).toEqual(all);
   });
 
+  it('searches by the words in a name', async () => {
+    const store = make();
+    const userId = id();
+    await store.addCheck(check({ userId, name: 'Hair Oil (200 ml)' }));
+    await store.addCheck(check({ userId, name: 'Hair Gel' }));
+    const find = async (...words: string[]) =>
+      (await store.listChecks(userId, 10, undefined, words)).map(({ name }) => name).sort();
+    expect(await find('hair')).toEqual(['Hair Gel', 'Hair Oil (200 ml)']);
+    expect(await find('oil', 'hair', '(200')).toEqual(['Hair Oil (200 ml)']);
+    expect(await find('.*')).toEqual([]);
+  });
+
   it('finds a shared check until its link expires, is deleted, or the check is', async () => {
     const store = make();
     const saved = check();

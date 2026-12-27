@@ -1,5 +1,7 @@
 import { detailRules } from './details';
 import { legibilityRules } from './legibility';
+import { forListing } from './listing';
+import { placementRules } from './placement';
 import { quantityRules } from './quantity';
 import { worst } from './shared';
 import type { CheckResult, Finding, LabelFacts, Rule } from './types';
@@ -12,9 +14,12 @@ export const RULES_VERSION = '2026-09-21';
 const FIRST_SUPPORTED_DATE = '2024-01-01';
 
 // Plain comparing, because localeCompare loads language data and holds up the home page on a phone.
-export const RULES: readonly Rule[] = [...detailRules, ...quantityRules, ...legibilityRules].sort(
-  (a, b) => (a.id < b.id ? -1 : 1),
-);
+export const RULES: readonly Rule[] = [
+  ...detailRules,
+  ...quantityRules,
+  ...legibilityRules,
+  ...placementRules,
+].sort((a, b) => (a.id < b.id ? -1 : 1));
 
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -46,7 +51,7 @@ function assertValidNumbers(value: unknown, path = 'facts'): void {
 }
 
 function assertPanelHasSize({ panel }: LabelFacts): void {
-  for (const [key, value] of Object.entries(panel)) {
+  for (const [key, value] of Object.entries(panel ?? {})) {
     if (value === 0) throw new RangeError(`panel.${key} must be more than zero`);
   }
 }
@@ -72,7 +77,7 @@ export function checkLabel(facts: LabelFacts, packedOn: string): CheckResult {
   assertValidNumbers(facts);
   assertPanelHasSize(facts);
 
-  const base = { rulesVersion: RULES_VERSION, packedOn };
+  const base = { rulesVersion: RULES_VERSION, packedOn, source: facts.source };
   if (packedOn < FIRST_SUPPORTED_DATE) {
     const reason = 'LabelGauge covers packs from 1 January 2024.';
     return { ...base, status: 'unsupported', reason };
@@ -86,9 +91,13 @@ export function checkLabel(facts: LabelFacts, packedOn: string): CheckResult {
     return { ...base, status: 'exempt', clause: 'Rule 26(a)', reason };
   }
 
-  const findings: Finding[] = RULES.filter(
+  if (!facts.panel && facts.source !== 'listing') throw new RangeError('A pack needs a panel');
+  const inForce = RULES.filter(
     (rule) => rule.effectiveFrom <= packedOn && packedOn <= (rule.effectiveTo ?? packedOn),
-  ).flatMap((rule) =>
+  );
+  const rules =
+    facts.source === 'listing' ? inForce.flatMap((rule) => forListing(rule) ?? []) : inForce;
+  const findings: Finding[] = rules.flatMap((rule) =>
     rule
       .check(facts, packedOn)
       .map((outcome) => ({ ruleId: rule.id, clause: rule.clause, ...outcome })),

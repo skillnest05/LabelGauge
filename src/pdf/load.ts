@@ -1,11 +1,16 @@
+import type { PhotoScale } from '../core/photo/scale';
+import type { Source } from '../core/rules/types';
 import { openArtwork, type ArtworkPage } from './artwork';
 import { openPages, readPages, type LabelReading } from './read-label';
 
 export interface LoadedLabel {
+  source: Source;
   /** Frees the memory that the artwork or the photos use. */
-  close(): void;
+  close: () => void;
   pages: ArtworkPage[];
   reading: LabelReading;
+  /** Photos only: measures again, with a real size marked on some of them. */
+  measureWith?: (scales: readonly (PhotoScale | undefined)[]) => LoadedLabel;
 }
 
 /** Opens a PDF and reads its label. The file stays in this browser. */
@@ -14,7 +19,7 @@ export async function loadLabel(data: Uint8Array): Promise<LoadedLabel> {
   try {
     const pages = await openPages(artwork);
     const reading = await readPages(pages);
-    return { close: () => void artwork.close(), pages, reading };
+    return { source: 'artwork', close: () => void artwork.close(), pages, reading };
   } catch (error) {
     await artwork.close();
     throw error;

@@ -1,4 +1,4 @@
-import { checkLabel, minimumLetterHeightMm, panelAreaMm2 } from '../rules';
+import { checkLabel, requiredLetterMm } from '../rules';
 import type { FieldName, Finding, LabelFacts, LabelFields, Letters, Party } from '../rules/types';
 import { allowedUnits, expectedUnitPricePaise, isOneUnit, UNIT_MILLI } from '../rules/unit-price';
 
@@ -51,7 +51,7 @@ const PRINTABLE = /^[\x20-\x7e\u00a1-\u00ac\u00ae-\u00ff]*$/;
  * fact, so anything it cannot work out is listed in `needs`.
  */
 export function planPanel(facts: LabelFacts, packedOn: string, date: DateKind = 'made'): PanelPlan {
-  const minimumLetterMm = minimumLetterHeightMm(panelAreaMm2(facts.panel), facts.panel.marking);
+  const minimumLetterMm = requiredLetterMm(facts);
   const corrected = correct(facts, minimumLetterMm);
   const result = checkLabel(corrected, packedOn);
   if (result.status !== 'checked') {

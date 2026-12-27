@@ -234,6 +234,86 @@ test('fills in the details from a photo, and never sends the photo', async ({ pa
   expect(sent).toEqual([]);
 });
 
+test('measures the letters in a photo once a real size is marked', async ({ page }) => {
+  test.setTimeout(90_000);
+  await addPhoto(page);
+  await next(page, 'Read the photo');
+  await expect(heading(page)).toHaveText('Tell us about the pack', { timeout: 60_000 });
+  await page.getByLabel('Height in mm').fill('180');
+  await page.getByLabel('Width in mm').fill('120');
+  await page.getByText('Corners of a flat side').click();
+  // The size of the main panel is offered, and can be changed.
+  const height = page.getByLabel('Real height of this side in mm');
+  await expect(height).toHaveValue('180');
+  await expect(page.getByLabel('Real width of this side in mm')).toHaveValue('120');
+  await height.fill('');
+  await next(page, 'Continue to details');
+  await expect(page.getByText('Enter a number above zero.')).toHaveCount(1);
+  await height.fill('180');
+
+  // One mark is dragged, and one is moved with the arrow keys.
+  const mark = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) });
+  // On a phone, the photo is above the questions.
+  await mark('Top left corner').scrollIntoViewIfNeeded();
+  const before = await mark('Top left corner').boundingBox();
+  if (!before) throw new Error('The mark is not on the page');
+  const [x, y] = [before.x + before.width / 2, before.y + before.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 6, y - 20, { steps: 4 });
+  await expect(page.getByRole('img', { name: 'The photo, enlarged' })).toBeVisible();
+  await page.mouse.up();
+  const after = await mark('Top left corner').boundingBox();
+  expect((after?.y ?? 0) - before.y).toBeCloseTo(-20, 0);
+  const label = () => mark('Top right corner').getAttribute('aria-label');
+  const first = await label();
+  await mark('Top right corner').focus();
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Shift+ArrowUp');
+  expect(await label()).not.toBe(first);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await next(page, 'Continue to details');
+  await expect(card(page, 'MRP').getByText(/^Digits about \d/)).toBeVisible();
+  await next(page, 'Check the label');
+  await expect(heading(page)).toContainText('No failures found');
+  await expect(page.getByText(/does not show real sizes/)).toHaveCount(0);
+});
+
+test('checks the text of an online listing by the rules for listings', async ({ page }) => {
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'GET') sent.push(request.url());
+  });
+  await page.goto('/check');
+  await page
+    .getByLabel('Text of the product page')
+    .fill(
+      'Nirjal Floor Cleaner\nManufacturer: Nirjal Hygiene Products Pvt. Ltd., 22 GIDC Estate, Vatva, Ahmedabad, Gujarat 382445\nNet Quantity: 975 ml',
+    );
+  await next(page, 'Read the listing');
+  await expect(heading(page)).toHaveText('Tell us about the product');
+  // The panel, the place and the packing date matter only on a pack.
+  await expect(page.getByLabel('Height in mm')).toHaveCount(0);
+  await expect(page.getByLabel('First packing date')).toHaveCount(0);
+  await expectAccessible(page);
+  await next(page, 'Continue to details');
+  await expect(card(page, 'Net quantity').getByLabel('Amount')).toHaveValue('975');
+  await card(page, 'MRP').getByText('Not on the listing').click();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await next(page, 'Check the listing');
+  await expect(heading(page)).toHaveText('1 problem on this listing');
+  await expect(page.getByRole('heading', { name: 'Letter height' })).toHaveCount(0);
+  await expectAccessible(page);
+
+  const word = page.waitForEvent('download');
+  await next(page, 'Download for Word');
+  expect((await word).suggestedFilename()).toMatch(/\.docx$/);
+  expect(sent).toEqual([]);
+});
+
 test('lets the user remove photos, and explains ones it cannot read', async ({ page }) => {
   await addPhoto(page);
   await next(page, 'Remove photo 1');

@@ -1,10 +1,12 @@
 import { expectedPrices, fits } from '../core/fields';
 import { SURE, toPhotoLines, type PhotoLine } from '../core/photo/lines';
+import type { PhotoScale, Point } from '../core/photo/scale';
 import type { Letters } from '../core/rules/types';
 import type { ArtworkPage, Box, TextLine, TextPart } from '../pdf/artwork';
 import type { LoadedLabel } from '../pdf/load';
 import { readPages, type LabelReading, type MeasuredSuggestions } from '../pdf/read-label';
 import { clearFirst } from './clear-first';
+import { lettersOf, photoMeasurer } from './measure-photo';
 import { drawPhoto, type PhotoText } from './reader';
 import type { Reply, Request } from './reader.worker';
 
@@ -31,7 +33,13 @@ export async function readPhotos(
   {
     assetsUrl = '/reader/',
     onPhoto,
-  }: { assetsUrl?: string; onPhoto?: (number: number) => void } = {},
+    otherPages = [],
+  }: {
+    assetsUrl?: string;
+    onPhoto?: (number: number) => void;
+    /** Read together with the photos, after them. */
+    otherPages?: ArtworkPage[];
+  } = {},
 ): Promise<LoadedLabel> {
   if (files.length > MAX_PHOTOS) throw new PhotoError('too-many');
   if (files.some((file) => file.size > MAX_BYTES)) throw new PhotoError('too-large');
@@ -53,19 +61,78 @@ export async function readPhotos(
   } finally {
     reader.stop();
   }
-  if (photos.every(({ lines }) => lines.length === 0)) {
+  if (otherPages.length === 0 && photos.every(({ lines }) => lines.length === 0)) {
     close();
     throw new PhotoError('no-text');
   }
 
-  const pages = photos.map(({ canvas, lines }) => photoPage(canvas, lines));
-  const reading = await readPages(pages.map(({ page }) => page));
-  const words = new Map(pages.flatMap(({ sources }) => [...sources]));
-  return {
-    pages: pages.map(({ page }) => page),
-    reading: { ...reading, suggestions: markUnsure(reading.suggestions, reading, words) },
+  const drawn = photos.map(({ canvas, lines }) => photoPage(canvas, lines));
+  const pages = [...drawn.map(({ page }) => page), ...otherPages];
+  const reading = await readPages(pages);
+  const words = new Map(drawn.flatMap(({ sources }) => [...sources]));
+  const suggestions = markUnsure(reading.suggestions, reading, words);
+  const measureWith = (scales: readonly (PhotoScale | undefined)[]): LoadedLabel => ({
+    source: 'photo',
+    pages,
+    reading: { ...reading, suggestions: measureAll(suggestions, reading, words, photos, scales) },
     close,
+    measureWith,
+  });
+  return measureWith([]);
+}
+
+/** Measures every detail on its photo. Real sizes need a scale, but contrast does not. */
+function measureAll(
+  suggestions: MeasuredSuggestions,
+  { lines }: LabelReading,
+  sources: Map<TextLine, PhotoLine>,
+  photos: { canvas: OffscreenCanvas }[],
+  scales: readonly (PhotoScale | undefined)[],
+): MeasuredSuggestions {
+  const inDots = ([x, y]: Point): Point => [x * DOTS_PER_UNIT, y * DOTS_PER_UNIT];
+  const measurers = photos.map(({ canvas }, i) => {
+    const scale = scales[i];
+    if (!scale) return { isScaled: false, ...photoMeasurer(canvas, undefined) };
+    const onPhoto: PhotoScale =
+      scale.kind === 'line'
+        ? { ...scale, from: inDots(scale.from), to: inDots(scale.to) }
+        : { ...scale, corners: scale.corners.map(inDots) as typeof scale.corners };
+    return { isScaled: true, ...photoMeasurer(canvas, onPhoto) };
+  });
+  type Item = MeasuredSuggestions[keyof MeasuredSuggestions][number];
+  const measure = (field: string, item: Item) => {
+    const parts = item.parts.flatMap(({ line: index, start, end }) => {
+      const { page, line } = lines[index] as LabelReading['lines'][number];
+      const [source, measurer] = [sources.get(line), measurers[page - 1]];
+      const words = wordsIn({ line, start, end }, sources);
+      return source && measurer && words.length > 0 ? [{ source, measurer, words }] : [];
+    });
+    const [first] = parts;
+    if (!first) return item;
+    const letters = parts.every(({ measurer }) => measurer.isScaled)
+      ? lettersOf(parts.map(({ source, measurer, words }) => measurer.letters(source, words)))
+      : NOT_MEASURED;
+    if (field !== 'mrp' && field !== 'netQuantity') return { ...item, letters };
+
+    const ratios = parts.flatMap(({ source, measurer }) => measurer.contrast(source) ?? []);
+    const numeral = letters.state === 'measured' ? letters.digitsMm : undefined;
+    const clearSpace =
+      field === 'netQuantity' && numeral !== undefined && parts.length === 1
+        ? first.measurer.clearSpace(first.source, first.words, numeral)
+        : undefined;
+    const value = {
+      ...item.value,
+      ...(ratios.length > 0 && { contrastRatio: Math.min(...ratios) }),
+      ...(clearSpace && { clearSpace }),
+    };
+    return { ...item, letters, value };
   };
+  return Object.fromEntries(
+    Object.entries(suggestions).map(([field, items]) => [
+      field,
+      items.map((item) => measure(field, item)),
+    ]),
+  ) as unknown as MeasuredSuggestions;
 }
 
 interface Reader {
@@ -112,7 +179,7 @@ async function readPhoto(file: Blob, reader: Reader) {
   }
 }
 
-/** Nobody can tell the real size of a letter from a photo. */
+/** Nobody can tell the real size of a letter from a photo, unless something in it has a known size. */
 const NOT_MEASURED: Letters = { state: 'unmeasurable', reason: 'photo' };
 
 /** Presents a photo as a page of artwork on which nothing can be measured. */

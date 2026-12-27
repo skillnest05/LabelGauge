@@ -267,7 +267,7 @@ textarea {
   gap: 0.4rem;
   margin-top: 0.5rem;
 }
-.choices label {
+.choices :is(label, a) {
   position: relative;
   display: flex;
   align-items: center;
@@ -279,7 +279,7 @@ textarea {
   font-weight: 480;
   cursor: pointer;
 }
-.choices label:hover {
+.choices :is(label, a):hover {
   background: var(--cyan-tint);
 }
 .choices input {
@@ -289,7 +289,10 @@ textarea {
   opacity: 0;
   cursor: pointer;
 }
-.choices label:has(:checked) {
+.choices a {
+  text-decoration: none;
+}
+.choices :is(label:has(:checked), [aria-current]) {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--white);
@@ -419,12 +422,47 @@ details[open] > summary {
   gap: 0.25rem 1.5rem;
   font-weight: 450;
 }
+@media (max-width: 30rem) {
+  .site-header .site-nav {
+    gap: 0.25rem 0.85rem;
+    font-size: 0.9375rem;
+  }
+}
 .site-nav a {
   padding-block: 0.4rem;
   text-decoration-color: transparent;
 }
 .site-nav a:hover {
   text-decoration-color: var(--cyan);
+}
+.team-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.team-tabs strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 30rem) {
+  .team-tabs strong {
+    flex-basis: 100%;
+  }
+}
+.team-tabs a {
+  padding-block: 0.4rem;
+  text-decoration-color: transparent;
+}
+.team-tabs a:hover,
+.team-tabs [aria-current] {
+  text-decoration-color: var(--cyan);
+}
+.team-tabs [aria-current] {
+  font-weight: 560;
+  text-decoration-thickness: 3px;
 }
 .update-notice {
   display: flex;

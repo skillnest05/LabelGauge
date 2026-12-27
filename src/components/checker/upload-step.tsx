@@ -3,7 +3,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import type { LoadedLabel } from '../../pdf/load';
 import styles from './checker.module.css';
-import { PhotoPicker } from './photo-picker';
+import { ListingPicker, PackPhotos } from './photo-picker';
 import { ARTWORK_PROBLEMS } from './wording';
 
 export function UploadStep({
@@ -40,6 +40,7 @@ export function UploadStep({
     if (!isBusy) readFile(event.dataTransfer.files[0]);
   };
 
+  const pickers = { isDisabled: isBusy, onBusy: setIsReadingPhotos, onLoaded };
   return (
     <div className={styles.upload}>
       <div className="stack">
@@ -103,20 +104,18 @@ export function UploadStep({
             {problem}
           </p>
         )}
-        <PhotoPicker
-          isDisabled={status === 'reading'}
-          onBusy={setIsReadingPhotos}
-          onLoaded={onLoaded}
-        />
+        <PackPhotos {...pickers} />
+        <ListingPicker {...pickers} />
         <p className="label">
-          Artwork and photos are read in this browser. They are never uploaded.
+          Everything is read in this browser. Artwork is never uploaded, and photos only when you
+          choose to keep them with an inspection.
         </p>
       </div>
       <aside className={`stack ${styles.scope}`}>
         <h2>What it checks</h2>
         <p>
           The Legal Metrology (Packaged Commodities) Rules, 2011: the details a retail pack must
-          show, how large they are printed, and the unit price.
+          show, where and how large they are printed, and the unit price.
         </p>
         <h2>What it leaves out</h2>
         <ul className={styles.bullets}>
@@ -124,7 +123,6 @@ export function UploadStep({
           <li>Medicines, medical devices and alcohol</li>
           <li>Wholesale packs and loose garments</li>
           <li>Best-before dates and stickers</li>
-          <li>Letter sizes, spacing and contrast in photos</li>
         </ul>
       </aside>
     </div>

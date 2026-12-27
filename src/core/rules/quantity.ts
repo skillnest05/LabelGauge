@@ -96,6 +96,7 @@ function checkClearSpace(facts: LabelFacts): Outcome {
   }
 
   const numeral = letters.digitsMm;
+  const { errorMm } = letters;
   const sides = [
     { side: 'above', space: space.aboveMm, needed: numeral },
     { side: 'below', space: space.belowMm, needed: numeral },
@@ -103,7 +104,8 @@ function checkClearSpace(facts: LabelFacts): Outcome {
     { side: 'right', space: space.rightMm, needed: 2 * numeral },
   ].map((item) => ({
     ...item,
-    verdict: item.space === null ? ('pass' as const) : compareSize(item.space, item.needed),
+    verdict:
+      item.space === null ? ('pass' as const) : compareSize(item.space, item.needed, errorMm),
   }));
 
   const verdict = worst(sides.map((item) => item.verdict));

@@ -6,20 +6,25 @@ import {
   emptyPack,
   factsFrom,
   fieldsToAsk,
+  newScale,
   packedOnFrom,
+  placementOf,
+  remeasured,
+  scaleFrom,
   type Details,
   type PackAnswers,
   type Problems,
+  type ScaleDraft,
 } from '../../checker/draft';
 import { checkLabel } from '../../core/rules';
+import { failedChecks } from '../../reports/result-words';
 import type { CheckResult, FieldName, LabelFacts } from '../../core/rules';
 import type { LoadedLabel } from '../../pdf/load';
 import type { Box } from '../../pdf/artwork';
-import { ArtworkView, type Highlight } from './artwork-view';
+import { ArtworkView, ListingText, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { DetailsStep } from './details-step';
 import { PackStep } from './pack-step';
-import { failedChecks } from './report';
 import { ResultStep } from './result-step';
 import { UploadStep } from './upload-step';
 import { FIELD_LABELS } from './wording';
@@ -46,7 +51,10 @@ export function Checker() {
   const [markedArea, setMarkedArea] = useState<Box>();
   const top = useRef<HTMLDivElement>(null);
 
-  useEffect(() => () => label?.close(), [label]);
+  const [scales, setScales] = useState<(ScaleDraft | undefined)[]>([]);
+
+  const close = label?.close;
+  useEffect(() => () => close?.(), [close]);
 
   const goTo = (next: number) => {
     setStep(next);
@@ -70,10 +78,15 @@ export function Checker() {
     setFileName(name);
     setPack({
       ...emptyPack(today()),
-      ...(size?.isPhoto
-        ? packedOnFrom(found)
-        : { widthMm: inMm(size?.widthMm), heightMm: inMm(size?.heightMm) }),
+      source: loaded.source,
+      placement: placementOf(loaded.reading),
+      ...(loaded.source === 'photo' && packedOnFrom(found)),
+      ...(loaded.source === 'artwork' && {
+        widthMm: inMm(size?.widthMm),
+        heightMm: inMm(size?.heightMm),
+      }),
     });
+    setScales(loaded.source === 'photo' ? loaded.pages.map(() => undefined) : []);
     setDetails(found);
     setProblems({});
     setOutcome(undefined);
@@ -84,6 +97,16 @@ export function Checker() {
     setLabel(undefined);
     setDetails(undefined);
     goTo(0);
+  };
+
+  const changeScale = (next: ScaleDraft | undefined) =>
+    setScales((old) => old.map((scale, i) => (i === pageNumber - 1 ? next : scale)));
+  /** Measures the letters in the photos with the sizes that were marked. */
+  const measure = () => {
+    if (!label?.measureWith) return;
+    const measured = label.measureWith(scales.map((scale) => scale && scaleFrom(scale)));
+    setLabel(measured);
+    setDetails((old) => old && remeasured(old, measured.reading.suggestions));
   };
 
   const check = () => {
@@ -151,15 +174,26 @@ export function Checker() {
       ) : (
         <div className={styles.split}>
           <div className={`glass ${styles.artwork}`}>
-            <ArtworkView
-              page={page}
-              pageNumber={pageNumber}
-              pageCount={label.pages.length}
-              onPage={setPageNumber}
-              highlights={highlights}
-              active={active}
-              {...(step < 3 && !page.isPhoto && { onMark: setMarkedArea, marked: markedArea })}
-            />
+            {page.isText ? (
+              <ListingText page={page} highlights={highlights} active={active} />
+            ) : (
+              <ArtworkView
+                page={page}
+                pageNumber={pageNumber}
+                pageCount={label.pages.length}
+                onPage={setPageNumber}
+                highlights={highlights}
+                active={active}
+                {...(step < 3 && !page.isPhoto && { onMark: setMarkedArea, marked: markedArea })}
+                scale={scales[pageNumber - 1]}
+                {...(step === 1 && {
+                  onScale: (points) => {
+                    const scale = scales[pageNumber - 1];
+                    if (scale) changeScale({ ...scale, points });
+                  },
+                })}
+              />
+            )}
           </div>
           <div>
             {progress}
@@ -170,7 +204,17 @@ export function Checker() {
                 page={page}
                 pageNumber={pageNumber}
                 marked={markedArea}
-                onDone={() => goTo(2)}
+                scales={scales}
+                onScaleKind={(kind) => changeScale(kind && newScale(kind, page, pack))}
+                onScale={(changes) => {
+                  const scale = scales[pageNumber - 1];
+                  if (scale) changeScale({ ...scale, ...changes });
+                }}
+                onPage={setPageNumber}
+                onDone={() => {
+                  measure();
+                  goTo(2);
+                }}
               />
             )}
             {step === 2 && (

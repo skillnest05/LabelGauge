@@ -339,6 +339,86 @@ export const GUIDES: Guide[] = [
     note: 'Goods that can become unfit for people over time also need a best before date, unless another law covers it. LabelGauge does not check that date yet.',
   },
   {
+    slug: 'where-details-go',
+    name: 'Where details go',
+    title: 'Where to print the details on a pack',
+    description:
+      'Which side of an Indian pack must show the MRP, net quantity and other details, and when they may be in two places, with the rule.',
+    answer:
+      'Print every required detail on the main panel, together in one place. Details that are printed later, such as the MRP and date, may be together in a second place.',
+    points: [
+      'The main panel is the whole surface where the required details are.',
+      'One group can hold what is printed with the pack, and one other group what is added on the packing line.',
+      'Details spread over several sides do not meet the rule.',
+      'A sticker must not hide or change a detail. It may only lower the MRP.',
+      'Write the details in English, or in Hindi in Devanagari. You can add other languages.',
+    ],
+    rules: ['LG-18', 'LG-16'],
+    examples: [
+      {
+        label: 'All details in one block on the back',
+        rule: 'LG-18',
+        verdict: 'pass',
+        facts: exampleLabel(),
+      },
+      {
+        label: 'MRP and date stamped on the cap, the rest on the label',
+        rule: 'LG-18',
+        verdict: 'pass',
+        facts: exampleLabel({}, { placement: 'printed-later-apart' }),
+      },
+      {
+        label: 'Maker on one side, net quantity on another, care details on the base',
+        rule: 'LG-18',
+        verdict: 'fail',
+        facts: exampleLabel({}, { placement: 'spread' }),
+      },
+    ],
+    note: 'LabelGauge works out the places from a PDF when it can, and always asks you to confirm.',
+  },
+  {
+    slug: 'online-listings',
+    name: 'Online listings',
+    title: 'What an online listing must show',
+    description:
+      'The pack details that shopping sites in India must show before you buy, what they may leave out, and how listings are checked.',
+    answer:
+      'A product page must show the maker or importer, product name, net quantity and MRP, and the country of origin for imports. Only the month and year may be left out.',
+    points: [
+      'The details must be on the page where the buyer decides, not only on the pack.',
+      'The marketplace has to show them. The seller answers for whether they are right.',
+      'The rule for listings does not name the unit price or the consumer care details. The pack still needs both.',
+      'Letter size and place are rules for packs, so they are not checked on a listing.',
+    ],
+    rules: ['LG-01', 'LG-02', 'LG-03', 'LG-04', 'LG-09'],
+    examples: [
+      {
+        label: 'Page with maker, name, quantity and MRP',
+        rule: 'LG-09',
+        verdict: 'pass',
+        facts: exampleLabel({}, { source: 'listing', placement: null }),
+      },
+      {
+        label: 'Page without the MRP',
+        rule: 'LG-09',
+        verdict: 'fail',
+        facts: exampleLabel({}, { source: 'listing', placement: null, missing: ['mrp'] }),
+      },
+      {
+        label: 'Imported product with no country of origin',
+        rule: 'LG-02',
+        verdict: 'fail',
+        facts: exampleLabel(
+          {
+            importer: { name: 'Sona Traders', address: '2 Dock Road, Mumbai, Maharashtra 400001' },
+          },
+          { source: 'listing', placement: null, product: { imported: true } },
+        ),
+      },
+    ],
+    note: 'Rule 6(10) sets this out. When a detail is there but written in a way that would fail on a pack, we ask you to review it instead.',
+  },
+  {
     slug: 'cosmetics-dot',
     name: 'Dot on cosmetics',
     title: 'Green, red or brown dot on cosmetics',

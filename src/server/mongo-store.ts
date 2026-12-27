@@ -7,6 +7,10 @@ const toStored = <T extends { id: string }>({ id, ...rest }: T) =>
 const fromStored = <T extends { id: string }>({ _id, ...rest }: Stored<T>) =>
   ({ id: _id, ...rest }) as unknown as T;
 
+/** Text to search for as it is, with no special meaning. */
+export const plain = (word: string) => word.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+const named = (word: string) => ({ name: { $regex: plain(word), $options: 'i' } });
+
 /** Keeps everything in MongoDB. */
 export function mongoStore(db: Db): Store {
   const checks = db.collection('checks') as unknown as Collection<Stored<SavedCheck>>;
@@ -17,7 +21,7 @@ export function mongoStore(db: Db): Store {
     async addCheck(check) {
       await checks.insertOne(toStored(check) as never);
     },
-    async listChecks(userId, limit, after) {
+    async listChecks(userId, limit, after, words = []) {
       const position = after && {
         $or: [
           { createdAt: { $lt: after.createdAt } },
@@ -25,7 +29,9 @@ export function mongoStore(db: Db): Store {
         ],
       };
       const found = await checks
-        .find({ userId, ...position } as never, { projection: { facts: 0, userId: 0 } })
+        .find({ $and: [{ userId }, position ?? {}, ...words.map(named)] } as never, {
+          projection: { facts: 0, userId: 0 },
+        })
         .sort({ createdAt: -1, _id: -1 })
         .limit(limit)
         .toArray();

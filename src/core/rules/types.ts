@@ -23,6 +23,8 @@ export type Letters =
       narrowest?: LetterSize;
       /** The same for lowercase letters and scripts without capitals. */
       narrowestOther?: LetterSize;
+      /** How far off the sizes may be. Left out for a PDF, where they are close to exact. */
+      errorMm?: number;
     }
   | { state: 'unmeasurable'; reason?: UnmeasurableReason };
 
@@ -40,8 +42,10 @@ export type UnmeasurableReason =
   | 'unknown-letters'
   /** The text has no letters or digits. */
   | 'no-letters'
-  /** It was read from a photo, which does not show real sizes. */
-  | 'photo';
+  /** It was read from a photo on which no real size was marked. */
+  | 'photo'
+  /** It is too blurred, small or crowded in the photo to tell its letters apart. */
+  | 'photo-unclear';
 
 /**
  * One detail on the label.
@@ -141,9 +145,19 @@ export type Panel = { marking: 'printed' | 'moulded' } & (
   | { shape: 'other'; totalSurfaceMm2: number }
 );
 
+/** What was checked. On a listing, only what a shopping site has to show counts. */
+export type Source = 'artwork' | 'photo' | 'listing';
+
+/** Where the required details are on the pack. */
+export type Placement = 'together' | 'printed-later-apart' | 'spread';
+
 export interface LabelFacts {
+  source: Source;
   product: Product;
-  panel: Panel;
+  /** `null` for a listing, which has no panel. */
+  panel: Panel | null;
+  /** `null` if not confirmed. */
+  placement: Placement | null;
   fields: LabelFields;
   /** All other text found on the pack. */
   otherText: string;
@@ -177,7 +191,8 @@ export interface Rule {
   check(facts: LabelFacts, packedOn: string): Outcome[];
 }
 
-export type CheckResult = { rulesVersion: string; packedOn: string } & (
+/** Checks saved before 27 December 2026 do not have a `source`. */
+export type CheckResult = { rulesVersion: string; packedOn: string; source?: Source } & (
   | { status: 'checked'; verdict: 'pass' | 'fail' | 'review'; findings: Finding[] }
   | { status: 'exempt'; clause: string; reason: string }
   | { status: 'unsupported'; reason: string }

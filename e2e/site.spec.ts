@@ -11,7 +11,7 @@ test('every public page is findable, complete and accessible', async ({ page, re
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) =>
     pathOf(address ?? ''),
   );
-  expect(paths.length).toBeGreaterThanOrEqual(14);
+  expect(paths.length).toBeGreaterThanOrEqual(18);
   const titles = new Set<string>();
   const linked = new Set<string>();
   const errors: string[] = [];
@@ -100,7 +100,9 @@ test('the calculators answer, and explain what they need', async ({ page }) => {
 });
 
 test('keeps private pages out of search engines', async ({ request }) => {
-  for (const path of ['/sign-in', '/saved', '/r/aaaaaaaaaaaaaaaaaaaaaa']) {
+  const invite = '/join/aaaaaaaaaaaaaaaaaaaaaa';
+  const team = ['/inspections', '/dashboard', '/team', invite];
+  for (const path of ['/sign-in', '/saved', '/r/aaaaaaaaaaaaaaaaaaaaaa', ...team]) {
     expect(await (await request.get(path)).text(), path).toContain('noindex');
   }
   expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: .+\/sitemap\.xml/);

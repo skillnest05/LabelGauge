@@ -1,18 +1,14 @@
 'use client';
 
-import {
-  minimumLetterHeightMm,
-  panelAreaMm2,
-  type CheckResult,
-  type LabelFacts,
-} from '../../core/rules';
+import { requiredLetterMm, type CheckResult, type LabelFacts } from '../../core/rules';
 import type { LoadedLabel } from '../../pdf/load';
 import { SaveSection } from '../account/save-section';
-import { formatDate } from '../dates';
+import { formatDate, rulesUsed } from '../dates';
 import type { Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { PanelSection } from './panel-section';
 import { Report } from './report';
+import { PrintButton, WordButton } from './report-buttons';
 
 export function ResultStep({
   facts,
@@ -37,18 +33,20 @@ export function ResultStep({
   const page = label.pages[0];
   // The width of a photo says nothing about the pack.
   const artworkWidthMm = page && !page.isPhoto ? page.widthMm : 0;
-  const productName = commonName.state === 'present' ? commonName.value.text : '';
+  const hasPanel = result.status === 'checked' && facts.source !== 'listing';
+  const name =
+    (commonName.state === 'present' && commonName.value.text) || fileName.replace(/\.pdf$/i, '');
   return (
     <div className={`stack ${styles.form}`}>
       <Report
         result={result}
-        requiredMm={minimumLetterHeightMm(panelAreaMm2(facts.panel), facts.panel.marking)}
+        requiredMm={requiredLetterMm(facts)}
         pages={label.pages}
         active={active}
         onShow={onShow}
         actions={
           <div className="actions no-print">
-            {result.status === 'checked' && (
+            {hasPanel && (
               <a className="button primary" href="#corrected-panel">
                 Get a corrected panel
               </a>
@@ -56,16 +54,15 @@ export function ResultStep({
             <a className="button" href="#save-check">
               Save this check
             </a>
-            <button type="button" className="button" onClick={() => window.print()}>
-              Print or save the report
-            </button>
+            <PrintButton />
+            <WordButton name={name} result={result} facts={facts} />
           </div>
         }
       >
-        {fileName}, checked against the rules for packs made on {formatDate(result.packedOn)}.
+        {fileName}, checked against {rulesUsed(result)}.
       </Report>
 
-      {result.status === 'checked' && (
+      {hasPanel && (
         <PanelSection
           facts={facts}
           packedOn={result.packedOn}
@@ -76,7 +73,8 @@ export function ResultStep({
       <SaveSection
         facts={facts}
         packedOn={result.packedOn}
-        suggestedName={productName || fileName.replace(/\.pdf$/i, '')}
+        suggestedName={name}
+        pages={label.pages}
       />
 
       <div className="actions no-print">

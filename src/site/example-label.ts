@@ -23,9 +23,12 @@ export function exampleLabel(
     missing?: (keyof LabelFields)[];
     product?: Partial<Product>;
     panel?: LabelFacts['panel'];
+    source?: LabelFacts['source'];
+    placement?: LabelFacts['placement'];
   } = {},
 ): LabelFacts {
   const { letters = LETTERS, missing = [], product, panel } = options;
+  const { source = 'artwork', placement = 'together' } = options;
   const values: FieldValues = {
     maker: { name: 'Vashmo Home Care Pvt. Ltd.', address: ADDRESS },
     commonName: { text: 'Dishwash powder' },
@@ -70,6 +73,8 @@ export function exampleLabel(
     ]),
   ) as unknown as LabelFields;
   return {
+    source,
+    placement,
     product: {
       category: 'general',
       special: 'none',

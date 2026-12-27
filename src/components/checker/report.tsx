@@ -1,47 +1,19 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { RULES, type CheckResult, type Finding, type Verdict } from '../../core/rules';
+import { type CheckResult, type Finding, type Verdict } from '../../core/rules';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
 import { PageDrawing, PhotoStrip, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
+import { headline, titleOf, WHERE } from '../../reports/result-words';
 import { FIELD_LABELS, VERDICT_WORDS } from './wording';
 
 const GROUPS = [
   ['fail', 'Fix these before printing'],
   ['review', 'Check these yourself'],
   ['pass', 'Passed'],
-  ['not-applicable', 'Does not apply to this pack'],
+  ['not-applicable', 'Does not apply here'],
 ] as const;
-
-/** These rules look at several details, so the title says which one. */
-const PER_DETAIL = new Set(['LG-12', 'LG-13', 'LG-15']);
-
-function titleOf({ ruleId, field }: Finding): string {
-  const title = RULES.find((rule) => rule.id === ruleId)?.title ?? ruleId;
-  if (!field || !PER_DETAIL.has(ruleId)) return title;
-  return `${title.split(' of ')[0]}: ${FIELD_LABELS[field].toLowerCase().replace('mrp', 'MRP')}`;
-}
-
-function headline(result: CheckResult, isPrinted: boolean): string {
-  if (result.status === 'exempt') return 'This pack is exempt';
-  if (result.status === 'unsupported') return 'LabelGauge does not cover this pack';
-  const count = (verdict: Verdict) =>
-    result.findings.filter((finding) => finding.verdict === verdict).length;
-  const things = (number: number) => `${number} ${number === 1 ? 'problem' : 'problems'}`;
-  if (result.verdict === 'fail') {
-    return `${things(count('fail'))} ${isPrinted ? 'on this pack' : 'to fix before you print'}`;
-  }
-  if (result.verdict === 'review') {
-    const number = count('review');
-    return `No failures found, but ${number === 1 ? '1 thing needs' : `${number} things need`} your review`;
-  }
-  return 'Every check passed';
-}
-
-/** The failed checks in the order they are numbered, in the list and on the artwork. */
-export const failedChecks = (findings: readonly Finding[]) =>
-  findings.filter((finding) => finding.verdict === 'fail');
 
 function counts(findings: readonly Finding[]): string {
   const count = (verdict: Verdict) =>
@@ -73,8 +45,7 @@ export function Report({
   onShow?: (highlight: Highlight | undefined) => void;
 }) {
   const findings = result.status === 'checked' ? result.findings : [];
-  // A photo is of a pack that is already printed.
-  const isPrinted = pages[0]?.isPhoto === true;
+  const { source = 'artwork' } = result;
 
   // A printed report shows every check, so the closed groups are opened while it prints.
   useEffect(() => {
@@ -98,7 +69,7 @@ export function Report({
   return (
     <>
       <div className={styles.summary}>
-        <h1 tabIndex={-1}>{headline(result, isPrinted)}</h1>
+        <h1 tabIndex={-1}>{headline(result)}</h1>
         {findings.length > 0 && <p>{counts(findings)}</p>}
         <p className="hint">{children}</p>
       </div>
@@ -130,7 +101,7 @@ export function Report({
         return verdict === 'fail' || verdict === 'review' ? (
           <section key={verdict} className="stack" aria-labelledby={`group-${verdict}`}>
             <h2 id={`group-${verdict}`}>
-              {verdict === 'fail' && isPrinted ? 'Problems on this pack' : title}
+              {verdict === 'fail' && source !== 'artwork' ? `Problems ${WHERE[source]}` : title}
             </h2>
             {list}
             {verdict === 'fail' && actions}
@@ -219,7 +190,7 @@ function FindingItem({
           {isActive ? 'Close' : 'Look closer'}
         </button>
       )}
-      {isActive && evidence && page?.isPhoto && (
+      {isActive && evidence && page?.isPhoto && !page.isText && (
         <PhotoStrip page={page} box={evidence.box} name={titleOf(finding)} />
       )}
       {isActive && evidence && page && !page.isPhoto && (

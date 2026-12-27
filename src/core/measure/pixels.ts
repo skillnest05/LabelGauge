@@ -8,7 +8,7 @@ export interface Pixels {
   height: number;
 }
 
-type Colour = [red: number, green: number, blue: number];
+export type Colour = [red: number, green: number, blue: number];
 
 const LINEAR = Array.from({ length: 256 }, (_, value) => {
   const part = value / 255;
@@ -45,7 +45,7 @@ export function lowestContrast(letter: number[], around: number[]): number | und
   return 1;
 }
 
-interface Shape {
+export interface Shape {
   minX: number;
   maxX: number;
   minY: number;
@@ -90,7 +90,7 @@ function findInk(
 }
 
 /** Finds each separate patch of ink. */
-function findShapes(isInk: Uint8Array, width: number): Shape[] {
+export function findShapes(isInk: Uint8Array, width: number): Shape[] {
   const left = isInk.slice();
   const height = left.length / width;
   const shapes: Shape[] = [];
@@ -126,7 +126,7 @@ function findShapes(isInk: Uint8Array, width: number): Shape[] {
 }
 
 /** Joins patches that sit above each other, such as the dot and stem of an i. */
-function joinParts(shapes: Shape[], minimumOverlap: number): Shape[] {
+export function joinParts(shapes: Shape[], minimumOverlap: number): Shape[] {
   const joined: Shape[] = [];
   for (const shape of [...shapes].sort((a, b) => a.minX - b.minX)) {
     const last = joined.at(-1);

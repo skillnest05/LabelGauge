@@ -17,11 +17,19 @@ const letters = z.discriminatedUnion('state', [
     otherScriptsMm: size.exactOptional(),
     narrowest: letterSize.exactOptional(),
     narrowestOther: letterSize.exactOptional(),
+    errorMm: size.exactOptional(),
   }),
   z.strictObject({
     state: z.literal('unmeasurable'),
     reason: z
-      .enum(['font-not-embedded', 'legacy-hindi-font', 'unknown-letters', 'no-letters', 'photo'])
+      .enum([
+        'font-not-embedded',
+        'legacy-hindi-font',
+        'unknown-letters',
+        'no-letters',
+        'photo',
+        'photo-unclear',
+      ])
       .exactOptional(),
   }),
 ]);
@@ -49,6 +57,9 @@ const contrastRatio = size.exactOptional();
 const marking = z.enum(['printed', 'moulded']);
 
 const factsSchema = z.strictObject({
+  // The installed app may be a version from before these two existed.
+  source: z.enum(['artwork', 'photo', 'listing']).default('artwork'),
+  placement: z.enum(['together', 'printed-later-apart', 'spread']).nullable().default(null),
   product: z.strictObject({
     category: z.enum(['general', 'food', 'cosmetic', 'electronic', 'unsupported']),
     special: z.enum(['none', 'tobacco', 'pan-masala', 'incense-sticks']),
@@ -57,16 +68,18 @@ const factsSchema = z.strictObject({
     mayUseWhenPacked: z.boolean(),
     hasQrForDetails: z.boolean(),
   }),
-  panel: z.discriminatedUnion('shape', [
-    z.strictObject({ marking, shape: z.literal('box'), heightMm: size, widthMm: size }),
-    z.strictObject({
-      marking,
-      shape: z.literal('cylinder'),
-      heightMm: size,
-      circumferenceMm: size,
-    }),
-    z.strictObject({ marking, shape: z.literal('other'), totalSurfaceMm2: size }),
-  ]),
+  panel: z
+    .discriminatedUnion('shape', [
+      z.strictObject({ marking, shape: z.literal('box'), heightMm: size, widthMm: size }),
+      z.strictObject({
+        marking,
+        shape: z.literal('cylinder'),
+        heightMm: size,
+        circumferenceMm: size,
+      }),
+      z.strictObject({ marking, shape: z.literal('other'), totalSurfaceMm2: size }),
+    ])
+    .nullable(),
   fields: z.strictObject({
     maker: field(party),
     packer: field(party),

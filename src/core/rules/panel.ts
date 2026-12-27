@@ -1,4 +1,9 @@
-import type { Panel } from './types';
+import type { LabelFacts, Panel } from './types';
+
+/** The height the letters need, or 0 when there is no panel, as on a listing. */
+export function requiredLetterMm({ panel }: Pick<LabelFacts, 'panel'>): number {
+  return panel ? minimumLetterHeightMm(panelAreaMm2(panel), panel.marking) : 0;
+}
 
 /** Area of the main panel under rule 7(4). */
 export function panelAreaMm2(panel: Panel): number {

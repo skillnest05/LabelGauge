@@ -13,8 +13,9 @@ export function SiteHeader() {
         </Link>
         <nav className="site-nav no-print" aria-label="Main">
           <Link href="/check">Check a label</Link>
-          <Link href="/rules">Label rules</Link>
+          <Link href="/rules">Rules</Link>
           <Link href="/saved">Saved checks</Link>
+          <Link href="/inspections">Inspections</Link>
         </nav>
       </div>
     </header>

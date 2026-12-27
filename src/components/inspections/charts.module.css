@@ -1,0 +1,217 @@
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.panel {
+  align-content: start;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+
+.tiles {
+  display: grid;
+  gap: 1rem 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+.tiles > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.tiles dt {
+  color: var(--soft);
+}
+.tiles dd {
+  font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3.25rem);
+  font-weight: 320;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.tiles a {
+  text-decoration-color: transparent;
+}
+.tiles a:hover {
+  text-decoration-color: var(--cyan);
+}
+
+.bars {
+  display: grid;
+  gap: 0.85rem;
+}
+.bars li {
+  display: grid;
+  gap: 0.25rem;
+}
+.bars a {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  text-decoration-color: transparent;
+}
+.bars a:hover {
+  text-decoration-color: var(--cyan);
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Room for the number after the longest bar. */
+  padding-right: 9rem;
+}
+.bar {
+  flex: none;
+  height: 0.75rem;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #0072a8;
+}
+.count {
+  font-weight: 560;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.6rem;
+  height: calc(11rem + 1.2rem);
+  font-size: 0.875rem;
+  color: var(--soft);
+  text-align: right;
+  line-height: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.columns {
+  display: flex;
+  height: 11rem;
+  margin-bottom: 1.75rem;
+  background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
+  border-bottom: 1px solid var(--edge);
+}
+.columns[data-half='true'] {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+}
+.columns li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.columns a {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  padding-inline: 1px;
+}
+.columns a:hover,
+.columns a:focus-visible {
+  background: rgb(0 114 168 / 0.1);
+}
+.column {
+  width: 100%;
+  max-width: 1.5rem;
+  border-radius: 4px 4px 0 0;
+  background: #0072a8;
+}
+@media (max-width: 30rem) {
+  .plot {
+    gap: 0.3rem;
+    margin-right: -0.6rem;
+  }
+}
+.tick {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.875rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.columns li:last-child .tick {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.tip {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--round-small);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.tip[data-side='right'] {
+  left: auto;
+  right: 0;
+}
+.columns a:hover .tip,
+.columns a:focus-visible .tip {
+  display: grid;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table :is(th, td) {
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+.table th:first-child {
+  font-weight: inherit;
+  text-align: left;
+}
+.table thead th {
+  border: 0;
+  font-weight: 560;
+}
+
+.waiting li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 1.5rem;
+  padding-block: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.waiting li + li {
+  border-top: 1px solid var(--line);
+}
+.waiting a {
+  justify-self: start;
+  font-weight: 560;
+}
+
+@media (forced-colors: active) {
+  .bar,
+  .column {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

@@ -80,7 +80,7 @@ test('saves a check, shares it with someone else, and deletes everything', async
   const answer = await other.goto(address);
   expect(answer?.headers()['referrer-policy']).toBe('no-referrer');
   await expect(heading(other)).toHaveText('3 problems to fix before you print');
-  await expect(other.getByText(/measured on the device of the person/)).toBeVisible();
+  await expect(other.getByText(/have not seen the label itself/)).toBeVisible();
   expect(await other.content()).not.toMatch(new RegExp(`${email}|Residency Road|1800 000`));
   await expectAccessible(other);
   await other.goto(page.url());

@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import type { ScaleDraft } from '../../checker/draft';
+import type { Point } from '../../core/photo/scale';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
 import styles from './checker.module.css';
+import { ScaleMarks } from './scale-marks';
 
 export interface Highlight {
   page: number;
@@ -24,6 +27,8 @@ export function ArtworkView({
   active,
   onMark,
   marked,
+  scale,
+  onScale,
 }: {
   page: ArtworkPage;
   pageNumber: number;
@@ -35,6 +40,9 @@ export function ArtworkView({
   active: Highlight | undefined;
   onMark?: (area: Box | undefined) => void;
   marked?: Box | undefined;
+  /** The real size that is marked on this photo. With `onScale`, its marks can be moved. */
+  scale?: ScaleDraft | undefined;
+  onScale?: (points: Point[]) => void;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -159,14 +167,53 @@ export function ArtworkView({
             </span>
           )}
           {marked && <span className={styles.marked} style={place(marked)} />}
+          {scale && onScale && <ScaleMarks page={page} scale={scale} onMove={onScale} />}
         </div>
       </div>
       <p className={styles.sizeNote}>
         {page.isPhoto
-          ? 'A photo does not show real sizes, so letter sizes are not checked.'
+          ? scale
+            ? 'Sizes are worked out from what you marked, so they are close but not exact.'
+            : 'No real size is marked on this photo.'
           : `${Math.round(widthMm * 10) / 10} × ${Math.round(heightMm * 10) / 10} mm. The rulers show real millimetres.`}
       </p>
     </div>
+  );
+}
+
+/** The text of a listing, with the details that were found in it marked. */
+export function ListingText({
+  page,
+  highlights,
+  active,
+}: {
+  page: ArtworkPage;
+  highlights: Highlight[];
+  active: Highlight | undefined;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const [box, line] = [list.current, list.current?.querySelector<HTMLElement>('[data-active]')];
+    if (box && line) box.scrollTop = line.offsetTop - box.clientHeight / 2;
+  }, [active]);
+  const at = (line: ArtworkPage['lines'][number], items: Highlight[]) =>
+    items.find(({ box }) => box[1] === line.box[1]);
+  return (
+    <ul ref={list} className={styles.listing} tabIndex={0} aria-label="Text of the listing">
+      {page.lines.map((line, i) => {
+        const found = at(line, highlights);
+        const isActive = active && at(line, [active]);
+        return (
+          <li
+            key={i}
+            data-tone={(isActive ?? found)?.tone}
+            data-active={isActive ? true : undefined}
+          >
+            {line.text}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -34,6 +34,8 @@ const config: NextConfig = {
     },
     // The address of a shared report is its key, so it is never passed on to another site.
     { source: '/r/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+    // The same is true for an invite to a team.
+    { source: '/join/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
   ],
 };
 

@@ -3,7 +3,8 @@ import { Checker } from '../../components/checker/checker';
 
 export const metadata: Metadata = {
   title: 'Check a label',
-  description: 'Add your pack artwork as a PDF and see which label rules it breaks.',
+  description:
+    'Add pack artwork as a PDF, photos of a pack or an online listing, and see which Indian label rules it breaks.',
   alternates: { canonical: '/check' },
 };
 

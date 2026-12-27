@@ -251,6 +251,98 @@
   border: 2px dashed var(--ink);
   background: rgb(255 216 0 / 0.3);
 }
+.scaleLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scaleLines polygon {
+  fill: rgb(0 159 227 / 0.12);
+  stroke: var(--cyan-deep);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+/* A ring with a dot, so the exact place stays visible. Large enough for a finger. */
+.handle {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--cyan-deep) 0 2.5px,
+    transparent 3px 9px,
+    var(--white) 9.5px 10.5px,
+    var(--cyan-deep) 11px 13px,
+    var(--white) 13.5px 14.5px,
+    transparent 15px
+  );
+  cursor: move;
+  touch-action: none;
+}
+.magnifier {
+  position: absolute;
+  top: 0.5rem;
+  width: 132px;
+  height: 132px;
+  overflow: hidden;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--cyan-deep);
+  background: var(--table);
+  pointer-events: none;
+  z-index: 2;
+}
+.magnifier[data-side='right'] {
+  right: 0.5rem;
+}
+.magnifier[data-side='left'] {
+  left: 0.5rem;
+}
+.magnifier::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--cyan-deep), var(--cyan-deep)) center / 1px 34px no-repeat,
+    linear-gradient(var(--cyan-deep), var(--cyan-deep)) center / 34px 1px no-repeat;
+}
+.listing {
+  position: relative;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+.listing li {
+  padding: 0.35rem 0.75rem;
+  border-left: 4px solid transparent;
+  overflow-wrap: anywhere;
+}
+.listing li[data-tone] {
+  --tone: var(--cyan-deep);
+  border-left-color: var(--tone);
+  background: var(--cyan-tint);
+}
+.listing li[data-tone='fail'] {
+  --tone: var(--magenta);
+  background: var(--magenta-tint);
+}
+.listing li[data-tone='review'] {
+  --tone: #6b5d00;
+  background: var(--yellow-tint);
+}
+.listing li[data-tone='pass'] {
+  --tone: var(--green);
+}
+.listing li[data-active] {
+  outline: 2.5px solid var(--tone);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
 .sizeNote {
   margin-top: 0.5rem;
   color: var(--soft);
@@ -466,6 +558,9 @@
     position: static;
     padding: 0.75rem;
   }
+  .listing {
+    max-height: 40vh;
+  }
   .proof {
     max-width: calc(44vh * var(--ratio) + 24px);
   }
@@ -513,6 +608,9 @@
 }
 
 @media print {
+  .listing {
+    max-height: none;
+  }
   .split {
     display: block;
   }

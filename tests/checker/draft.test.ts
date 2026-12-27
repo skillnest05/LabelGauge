@@ -4,7 +4,11 @@ import {
   emptyPack,
   factsFrom,
   fieldsToAsk,
+  newScale,
   packedOnFrom,
+  placementOf,
+  remeasured,
+  scaleFrom,
   type Details,
   type PackAnswers,
 } from '../../src/checker/draft';
@@ -235,4 +239,91 @@ it('takes the packing date from the month printed on a pack, if it is clear', ()
     packedOnFrom(answersFrom({ ...nothing, madeOn: found({ month: 9, year: 2026 }, isGuess) }));
   expect(from(false)).toEqual({ packedOn: '2026-09-01' });
   expect(from(true)).toEqual({});
+});
+
+describe('an online listing', () => {
+  const details = answersFrom(suggestions);
+
+  it('asks only for what a shopping site must show', () => {
+    expect(fieldsToAsk({ ...pack, source: 'listing' })).toEqual([
+      'commonName',
+      'netQuantity',
+      'mrp',
+      'unitPrice',
+      'maker',
+    ]);
+  });
+
+  it('needs no panel, and a code on the pack does not count', () => {
+    const answers = { source: 'listing', heightMm: '', hasQrForDetails: true } as const;
+    expect(facts(details, { ...answers, placement: 'spread' })).toMatchObject({
+      source: 'listing',
+      panel: null,
+      placement: null,
+      product: { hasQrForDetails: false },
+    });
+  });
+});
+
+describe('placementOf', () => {
+  const pages = [{ widthMm: 100, heightMm: 100 }];
+  const reading = (found: MeasuredSuggestions) => ({
+    pages,
+    lines: [],
+    otherText: '',
+    suggestions: found,
+  });
+
+  it('looks only at details that were clearly found', () => {
+    const unitPrice = found({ paise: 25, per: 'g' as const });
+    expect(placementOf(reading({ ...suggestions, unitPrice }))).toBe('together');
+    expect(placementOf(reading({ ...suggestions, unitPrice: [] }))).toBe('together');
+    expect(placementOf(reading({ ...suggestions, mrp: [] }))).toBeNull();
+  });
+});
+
+describe('a real size marked on a photo', () => {
+  const photo = { widthMm: 300, heightMm: 225 };
+
+  it('starts from the size of the main panel', () => {
+    const flat = newScale('flat', photo, pack);
+    expect(flat).toMatchObject({ widthMm: '120', heightMm: '90', lengthMm: '' });
+    expect(scaleFrom(flat)).toEqual({
+      kind: 'flat',
+      corners: [
+        [45, 33.75],
+        [255, 33.75],
+        [255, 191.25],
+        [45, 191.25],
+      ],
+      widthMm: 120,
+      heightMm: 90,
+    });
+    const line = newScale('line', photo, { ...pack, shape: 'cylinder' });
+    expect(scaleFrom(line)).toEqual({
+      kind: 'line',
+      from: [150, 33.75],
+      to: [150, 191.25],
+      lengthMm: 90,
+    });
+  });
+
+  it('is not used while something is missing or crossed', () => {
+    const flat = newScale('flat', photo, pack);
+    expect(scaleFrom({ ...flat, widthMm: '' })).toBeUndefined();
+    expect(scaleFrom({ ...flat, points: [...flat.points].reverse() })).toBeUndefined();
+    expect(scaleFrom(newScale('line', photo, pack))).toBeUndefined();
+  });
+
+  it('brings new measurements to the answers, and keeps what was typed', () => {
+    const details = answersFrom(suggestions);
+    details.maker.values.name = 'Acme Ltd';
+    const again = { ...suggestions, maker: suggestions.maker.map((item) => ({ ...item })) };
+    for (const item of again.maker) item.letters = { state: 'measured', digitsMm: 4, errorMm: 0.4 };
+    const after = remeasured(details, again);
+    expect(after.maker.values.name).toBe('Acme Ltd');
+    expect(after.maker.mark?.letters).toMatchObject({ digitsMm: 4 });
+    expect(after.originDot).toBe(details.originDot);
+    expect(remeasured(details, nothing).maker).toBe(details.maker);
+  });
 });

@@ -1,17 +1,23 @@
+import { isUsable, type PhotoScale, type Point } from '../core/photo/scale';
+import { placementFrom } from '../core/rules/placement';
 import type {
   FieldName,
   LabelFacts,
   LabelFields,
   NetQuantity,
   Panel,
+  Placement,
   Product,
   QuantityKind,
   QuantityUnit,
+  Source,
 } from '../core/rules/types';
-import type { Measured, MeasuredSuggestions } from '../pdf/read-label';
+import type { LabelReading, Measured, MeasuredSuggestions } from '../pdf/read-label';
 
 /** What the user says about the pack. Numbers stay as typed until the check. */
 export interface PackAnswers extends Product {
+  source: Source;
+  placement: Placement | null;
   shape: Panel['shape'];
   marking: Panel['marking'];
   heightMm: string;
@@ -38,6 +44,8 @@ const LAST_DOT_DATE = '2026-09-20';
 
 export function emptyPack(today: string): PackAnswers {
   return {
+    source: 'artwork',
+    placement: null,
     category: 'general',
     special: 'none',
     imported: false,
@@ -134,6 +142,71 @@ export function answersFrom(suggestions: MeasuredSuggestions): Details {
   ) as Details;
 }
 
+/** Works out where the details are on the pack, if the artwork shows it clearly. */
+export function placementOf({ suggestions, pages }: LabelReading): Placement | null {
+  const found = (Object.keys(suggestions) as (keyof MeasuredSuggestions)[]).flatMap((field) => {
+    const best = suggestions[field][0];
+    return best && !best.isGuess ? [{ field, evidence: best.evidence }] : [];
+  });
+  return placementFrom(found, pages);
+}
+
+/** Puts new measurements next to the answers. What the user typed or chose stays. */
+export function remeasured(details: Details, suggestions: MeasuredSuggestions): Details {
+  return Object.fromEntries(
+    (Object.entries(details) as [FieldName, Detail][]).map(([field, detail]) => {
+      const { mark } = detail;
+      if (field === 'originDot' || !mark) return [field, detail];
+      const same = suggestions[field].find(({ evidence }) => evidence === mark.evidence);
+      return [field, same ? { ...detail, mark: markFrom(same) } : detail];
+    }),
+  ) as Details;
+}
+
+/** What the user is marking on one photo. Lengths stay as typed. */
+export interface ScaleDraft {
+  kind: PhotoScale['kind'];
+  /** Four corners, clockwise from the top left, or the two ends of a length. */
+  points: Point[];
+  widthMm: string;
+  heightMm: string;
+  lengthMm: string;
+}
+
+export function newScale(
+  kind: ScaleDraft['kind'],
+  photo: { widthMm: number; heightMm: number },
+  pack: PackAnswers,
+): ScaleDraft {
+  const at = (x: number, y: number): Point => [x * photo.widthMm, y * photo.heightMm];
+  const isBox = pack.shape === 'box';
+  return {
+    kind,
+    points:
+      kind === 'flat'
+        ? [at(0.15, 0.15), at(0.85, 0.15), at(0.85, 0.85), at(0.15, 0.85)]
+        : [at(0.5, 0.15), at(0.5, 0.85)],
+    widthMm: isBox ? pack.widthMm : '',
+    heightMm: isBox ? pack.heightMm : '',
+    lengthMm: isBox ? '' : pack.heightMm,
+  };
+}
+
+/** The marks as a scale, or `undefined` while a size is missing or the corners are crossed. */
+export function scaleFrom(draft: ScaleDraft): PhotoScale | undefined {
+  const [a, b, c, d] = draft.points as [Point, Point, Point, Point];
+  const scale: PhotoScale =
+    draft.kind === 'flat'
+      ? {
+          kind: 'flat',
+          corners: [a, b, c, d],
+          widthMm: toNumber(draft.widthMm) ?? 0,
+          heightMm: toNumber(draft.heightMm) ?? 0,
+        }
+      : { kind: 'line', from: a, to: b, lengthMm: toNumber(draft.lengthMm) ?? 0 };
+  return isUsable(scale) ? scale : undefined;
+}
+
 /** A pack in the hand was packed in the month printed on it. The user can still change it. */
 export function packedOnFrom({ madeOn }: Details): Partial<PackAnswers> {
   const { month = '', year = '' } = madeOn.values;
@@ -148,6 +221,10 @@ export function fieldsToAsk(pack: PackAnswers): FieldName[] {
     : pack.packedByAnotherCompany
       ? ['maker', 'packer']
       : ['maker'];
+  // Rule 6(10) leaves the date and the contact details to the pack.
+  if (pack.source === 'listing') {
+    return ['commonName', 'netQuantity', 'mrp', 'unitPrice', ...parties];
+  }
   const hasDot = pack.category === 'cosmetic' && pack.packedOn <= LAST_DOT_DATE;
   return [
     'commonName',
@@ -236,21 +313,27 @@ export function factsFrom(
     (Object.keys(BLANK) as FieldName[]).map((name) => [name, field(name)]),
   ) as unknown as LabelFields;
 
-  const panel = panelFrom(pack, number);
+  const isListing = pack.source === 'listing';
+  const panel = isListing ? null : panelFrom(pack, number);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(pack.packedOn)) problems.packedOn = 'Choose the packing date.';
   if (Object.keys(problems).length > 0) return { problems };
 
-  const { category, special, imported, packedByAnotherCompany } = pack;
-  const { mayUseWhenPacked, hasQrForDetails, inEnglishOrHindi } = pack;
+  const { source, category, special, imported, packedByAnotherCompany } = pack;
+  const { mayUseWhenPacked, inEnglishOrHindi } = pack;
   const product = {
     category,
     special,
     imported,
     packedByAnotherCompany,
     mayUseWhenPacked,
-    hasQrForDetails,
+    // A code on the pack does not help somebody who reads the listing.
+    hasQrForDetails: pack.hasQrForDetails && !isListing,
   };
-  return { facts: { product, panel, fields, otherText, inEnglishOrHindi }, problems };
+  const placement = isListing ? null : pack.placement;
+  return {
+    facts: { source, product, panel, placement, fields, otherText, inEnglishOrHindi },
+    problems,
+  };
 }
 
 function panelFrom(

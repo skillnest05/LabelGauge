@@ -1,4 +1,8 @@
+import type { Point } from '../../src/core/photo/scale';
 import type { ArtworkPage } from '../../src/pdf/artwork';
+
+/** How much of the photo the label fills. */
+const SHARE = 0.86;
 
 export interface Shot {
   /** How far each corner of the label moves inwards or outwards, as a share of the photo. */
@@ -61,11 +65,28 @@ export const SHOTS: Shot[] = [
   },
 ];
 
+/** Where the corners of the label are on the photo, clockwise from the top left, in dots. */
+export function cornersIn(page: ArtworkPage, shot: Shot): [Point, Point, Point, Point] {
+  const [width, height] = shot.size ?? [2400, 3000];
+  const scale = Math.min((width * SHARE) / page.widthMm, (height * SHARE) / page.heightMm);
+  const [w, h] = [Math.round(page.widthMm * scale), Math.round(page.heightMm * scale)];
+  const [left, top] = [(width - w) / 2, (height - h) / 2];
+  const straight: Point[] = [
+    [left, top],
+    [left + w, top],
+    [left + w, top + h],
+    [left, top + h],
+  ];
+  return straight.map(([x, y], i): Point => {
+    const [dx, dy] = shot.corners[i] ?? [0, 0];
+    return [x + dx * width, y + dy * height];
+  }) as [Point, Point, Point, Point];
+}
+
 /** Draws a page of artwork as if someone had taken a photo of it on a table. */
 export async function takePhoto(page: ArtworkPage, shot: Shot): Promise<Blob> {
   const [width, height] = shot.size ?? [2400, 3000];
-  const share = 0.86;
-  const scale = Math.min((width * share) / page.widthMm, (height * share) / page.heightMm);
+  const scale = Math.min((width * SHARE) / page.widthMm, (height * SHARE) / page.heightMm);
   const label = await page.draw([0, 0, page.widthMm, page.heightMm], scale);
   const source = pixelsOf(label);
 

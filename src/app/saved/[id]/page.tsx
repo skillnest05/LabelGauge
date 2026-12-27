@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DeleteCheck } from '../../../components/account/delete-check';
+import { DeleteSection } from '../../../components/account/delete-section';
 import { ShareSection } from '../../../components/account/share-section';
 import { Report } from '../../../components/checker/report';
-import { formatDate, formatDay } from '../../../components/dates';
+import { PrintButton, WordButton } from '../../../components/checker/report-buttons';
+import { formatDay, rulesUsed } from '../../../components/dates';
 import { requireUser } from '../../../server/session';
 
 export const metadata: Metadata = {
@@ -17,16 +18,19 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { api, userId } = await requireUser();
   const check = await api.checkFor(userId, id);
   if (!check) notFound();
-  const { name, createdAt, result, links } = check;
+  const { name, createdAt, result, facts, links } = check;
   return (
     <div className="wrap narrow stack page">
       <p className="no-print">
         <Link href="/saved">All saved checks</Link>
       </p>
       <Report result={result}>
-        {name}, saved on {formatDay(createdAt)}. Checked against the rules for packs made on{' '}
-        {formatDate(result.packedOn)}.
+        {name}, saved on {formatDay(createdAt)}. Checked against {rulesUsed(result)}.
       </Report>
+      <div className="actions no-print">
+        <PrintButton />
+        <WordButton name={name} result={result} facts={facts} />
+      </div>
       <ShareSection
         checkId={id}
         links={links.map((link) => ({
@@ -35,7 +39,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           expiresAt: link.expiresAt.toISOString(),
         }))}
       />
-      <DeleteCheck checkId={id} />
+      <DeleteSection
+        title="Delete this check"
+        note="Its links stop working too."
+        address={`/api/checks/${id}`}
+        next="/saved"
+      />
     </div>
   );
 }

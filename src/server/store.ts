@@ -30,7 +30,13 @@ export interface Position {
 export interface Store {
   addCheck(check: SavedCheck): Promise<void>;
   /** Newest first, starting after `after`. */
-  listChecks(userId: string, limit: number, after?: Position): Promise<CheckSummary[]>;
+  /** Newest first, starting after `after`. Every word must be in the name. */
+  listChecks(
+    userId: string,
+    limit: number,
+    after?: Position,
+    words?: readonly string[],
+  ): Promise<CheckSummary[]>;
   findCheck(userId: string, id: string): Promise<SavedCheck | undefined>;
   /** Deletes a check with its links. False when this user has no such check. */
   deleteCheck(userId: string, id: string): Promise<boolean>;
@@ -67,13 +73,18 @@ export function memoryStore(): Store {
     async addCheck(check) {
       checks.set(check.id, structuredClone(check));
     },
-    async listChecks(userId, limit, after) {
+    async listChecks(userId, limit, after, words = []) {
       const isAfter = ({ createdAt, id }: SavedCheck) =>
         !after ||
         createdAt < after.createdAt ||
         (createdAt.getTime() === after.createdAt.getTime() && id < after.id);
       return [...checks.values()]
-        .filter((check) => check.userId === userId && isAfter(check))
+        .filter(
+          (check) =>
+            check.userId === userId &&
+            isAfter(check) &&
+            words.every((word) => check.name.toLowerCase().includes(word)),
+        )
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
         .slice(0, limit)
         .map(summaryOf);

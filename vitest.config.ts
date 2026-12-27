@@ -37,8 +37,9 @@ export default defineConfig({
         'src/photo/reader.worker.ts',
         'src/server/server.ts',
         'src/server/session.ts',
-        // Needs a real database. `npm run test:database` covers it.
+        // Need a real database. `npm run test:database` covers them.
         'src/server/mongo-store.ts',
+        'src/server/mongo-team-store.ts',
       ],
       reporter: ['text-summary', 'text'],
       thresholds: { statements: 95, branches: 95, functions: 95, lines: 95 },

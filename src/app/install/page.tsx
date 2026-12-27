@@ -51,13 +51,15 @@ export default function Page() {
             You can read photos after you have read one with internet. The first time, the app loads
             its photo reader, which is about 30 MB.
           </li>
-          <li>Signing in, saving a check and opening saved checks need internet.</li>
+          <li>
+            Signing in, saving a check, and opening saved checks or inspections need internet.
+          </li>
         </ul>
       </section>
       <section className="stack section">
         <h2>Space and privacy</h2>
         <p>
-          The app first loads about 4 MB. Artwork and photos stay on your device, as on the website.{' '}
+          The app first loads about 4 MB. What you check stays on your device, as on the website.{' '}
           <Link href="/privacy">What we keep</Link>
         </p>
       </section>

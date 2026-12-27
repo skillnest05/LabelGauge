@@ -36,6 +36,21 @@ From 1 February 2026, pan masala packs of 10 g or less are no longer exempt.
 | Does rule 7(5) exempt the unit price on food? | A small unit price gives Needs review |
 | What counts as printed information near the quantity? | Text that is too close fails. A picture, line or colour change that is too close gives Needs review, because the rule bans only information |
 | A size within 0.03 mm of the limit | Needs review, because that is the measuring error |
+| Where must the details be? | Rule 8(1) puts them on the principal display panel, and rule 2(h) allows two groups: pre-printed, and printed later. Spread over more places fails (LG-18). The user confirms this |
+
+## Online listings
+Rule 6(10) asks shopping sites to show the details of rule 6(1), except the month and year.
+
+| Check | On a listing |
+|---|---|
+| Maker or importer, country of origin on imports, product name, net quantity, MRP | Missing is a Fail |
+| The same details, there but written wrongly for a pack | Needs review, because those wording rules were made for packs |
+| Unit price and consumer care | Not asked for by rule 6(10), so not needed. A unit price that is shown is still checked |
+| Month and year | Not needed |
+| Letter size, spacing, contrast, place | Not checked, because they are rules for packs |
+
+## Letter sizes from photos
+The user marks a length they know, or the four corners of a flat panel. The measured height then has a margin of 10%, and never less than 0.1 mm. A Fail or a Pass is given only when the whole margin is on one side of the limit. Everything else is Needs review.
 
 Food and cosmetics always get at least one Needs review, because other laws set some of their details.
 

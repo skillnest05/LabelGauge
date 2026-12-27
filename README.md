@@ -10,15 +10,18 @@ A pack sold in India must show details such as the MRP, unit price and net quant
 
 ## What it does
 
-1. Reads the label PDF, or photos of a pack, in your browser. Nothing is uploaded.
+1. Reads the label PDF, photos of a pack or the text of an online listing, in your browser. Checking uploads nothing.
 2. Fills in the details and asks you to confirm them.
-3. Measures the letters in millimetres and runs 17 checks. Each result shows its rule number and its place on the artwork.
+3. Measures the letters in millimetres and runs 18 checks. Each result shows its rule number and its place on the artwork. On photos it can measure letters after you mark one length you know.
 4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
 5. Saves a check and shares a report link, if you make an account.
+6. Downloads the report for Word, or prints it as a PDF.
+
+**For teams that inspect packs in shops or online**, it also records inspections with photos, notes and history. Inspectors see their own cases. Supervisors see the whole team, decide on cases and invite people. There is search, a dashboard with common problems and repeat offenders, and an Excel download.
 
 It can be [installed as an app](https://labelgauge.vercel.app/install) on a phone or computer, free and without an app store. The installed app checks labels without internet.
 
-It also has a unit price calculator, a label text size tool and eight plain guides to the rules.
+It also has a unit price calculator, a label text size tool and ten plain guides to the rules.
 
 ## How it works
 
@@ -28,7 +31,7 @@ It also has a unit price calculator, a label text size tool and eight plain guid
 - **Rules by date.** A pack is judged by the rules in force on its packing date.
 - **Never a hopeful pass.** Anything uncertain is Needs review.
 
-The rules are plain TypeScript with no browser, clock or network in them. The checker, the server, the calculators and the guides all use the same code. See [the architecture](docs/ARCHITECTURE.md).
+The rules are plain TypeScript with no browser, clock or network in them. The server works out every saved result again with the same rules, so a changed browser cannot send in a false verdict for the details it gives. The checker, the server, the calculators and the guides all use the same code. See [the architecture](docs/ARCHITECTURE.md).
 
 **Built with** TypeScript, Next.js, React, pdf.js, PaddleOCR, ONNX Runtime, MongoDB, Better Auth, Vitest and Playwright.
 
@@ -52,6 +55,8 @@ Photos of real packs are much harder. We tested 11 openly licensed photos of Ind
 Expect fewer on a pack it has not seen. We then used 27 other photos that shoppers had put on Open Food Facts, in two sets. The first runs, before any change made because of them, got 31 of 68 and 11 of 31 printed details right. One detail in the first set was wrong without a warning: on a curved pack, the last date was given as the date of making. That cause is fixed and has a test.
 
 A later round used 25 more packs from Open Beauty Facts and Open Products Facts, such as creams, batteries, glue and a computer mouse. The first runs got 57 of 89 and, after fixes, 30 of 47 on packs that no fix was made for. In the first of these, two details were wrong without a warning: the company that made the plastic case of a lip balm was given as the maker. That is fixed too, and the reader now always asks when two companies are named as the maker. Take a sharp, flat, close photo, and check every detail.
+
+Letters in photos were measured on 20 made-up photos with exact marks: 126 of 130 details could be measured, and the largest error was 8%. The check allows for 10%. Marks made by hand add their own error, and no real pack has been compared with a ruler yet.
 
 ## Run it
 
@@ -79,10 +84,12 @@ These need Google Chrome.
 ## Limits
 
 - It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol, wholesale packs or best-before dates.
-- A photo does not show real sizes, so letter sizes, spacing and contrast are not checked from photos.
+- A photo shows no real sizes until you mark one. Even then, sizes near the limit are Needs review. Light and shadow change the contrast in a photo, so low contrast is never a Fail.
 - Photos are read in English only. Shiny, curved, blurred or hand-held packs are harder to read.
 - The photo reader is about 30 MB. It loads the first time you use photos, and the browser then keeps it.
 - Without internet, the installed app cannot sign in or save checks, and it reads photos only after it has read one with internet.
+- An online listing is checked from its copied text or a screenshot. LabelGauge does not visit shopping sites by itself.
+- A person can be in one team. A team can have 50 people, 2,000 inspections and 300 photos, to stay inside the free database.
 - Text turned into shapes has to be marked and typed in by hand.
 - Email addresses are not verified, and a forgotten password cannot be reset yet.
 - It is a checking aid, not legal advice.

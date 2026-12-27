@@ -4,7 +4,7 @@ import styles from '../../components/site/site.module.css';
 export const metadata: Metadata = {
   title: 'Privacy',
   description:
-    'Your artwork and photos never leave your browser. What LabelGauge keeps if you make an account and save a check, and how to delete all of it.',
+    'Artwork never leaves your browser, and photos only if you add them to an inspection. What LabelGauge keeps with an account, and how to delete it.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -13,8 +13,8 @@ export default function Page() {
     <div className="wrap narrow stack page">
       <h1>What we keep</h1>
       <p className={styles.answer}>
-        Checking a label sends us nothing about it. Artwork and photos are read in your browser and
-        are never uploaded.
+        Checking a label sends us nothing about it. Artwork is never uploaded. Photos are uploaded
+        only when you add them to an inspection for your team.
       </p>
       <section className="stack section">
         <h2>If you save a check</h2>
@@ -33,6 +33,25 @@ export default function Page() {
         </p>
       </section>
       <section className="stack section">
+        <h2>If you record inspections</h2>
+        <ul className={styles.bullets}>
+          <li>
+            We keep the product, maker, shop, place, notes and result, your name in the team, and
+            the photos you add. Photos are made smaller first, which also removes the place and
+            camera details that phones hide in them.
+          </li>
+          <li>
+            You and the supervisors of your team can see them. Other inspectors and other teams
+            cannot. Whoever has a downloaded report can read all of it.
+          </li>
+          <li>
+            Inspections belong to the team. If you leave, they stay. If you delete your account,
+            your name is taken off them. If you were the only member, everything is deleted.
+          </li>
+          <li>Do not add photos of people, or of papers that show private details.</li>
+        </ul>
+      </section>
+      <section className="stack section">
         <h2>If you install the app</h2>
         <p>
           It keeps the public pages, the checker and the photo reader on your device, so that it
@@ -47,7 +66,8 @@ export default function Page() {
         <h2>Deleting everything</h2>
         <p>
           Open Saved checks and choose “Delete your account”. Your checks, links and account are
-          deleted at once and cannot be brought back.
+          deleted at once and cannot be brought back. The only supervisor of a team first has to
+          make someone else a supervisor.
         </p>
       </section>
     </div>

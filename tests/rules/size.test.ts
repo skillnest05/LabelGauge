@@ -314,3 +314,26 @@ describe('LG-15 contrast', () => {
     expect(verdictOf(goodLabel({}, {}, { panel }), 'LG-15')).toBe('not-applicable');
   });
 });
+
+describe('sizes from a photo', () => {
+  const letters = (digitsMm: number): Letters => ({ state: 'measured', digitsMm, errorMm: 0.25 });
+  const heightOf = (digitsMm: number) =>
+    findingsFor(goodLabel({ mrp: present(mrp, letters(digitsMm)) }), 'LG-12').find(
+      ({ field }) => field === 'mrp',
+    );
+
+  it('passes or fails only outside the margin of error', () => {
+    expect(heightOf(2.8)).toMatchObject({ verdict: 'pass', actual: 'about 2.8 mm' });
+    expect(heightOf(2.6)?.verdict).toBe('review');
+    expect(heightOf(2.4)?.verdict).toBe('review');
+    expect(heightOf(2.2)?.verdict).toBe('fail');
+  });
+
+  it('never fails a narrow letter, which may have been read wrongly', () => {
+    const narrow = { ...letters(3), narrowest: { widthMm: 0.3, heightMm: 3 } } as Letters;
+    const facts = goodLabel({ mrp: present(mrp, narrow) });
+    expect(findingsFor(facts, 'LG-13').find(({ field }) => field === 'mrp')?.verdict).toBe(
+      'review',
+    );
+  });
+});

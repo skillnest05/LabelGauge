@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LoadedLabel } from '../../pdf/load';
 import styles from './checker.module.css';
+import { TextField } from './form-parts';
 import { PHOTO_PROBLEMS } from './wording';
 
 const MOST = 6;
@@ -12,15 +13,86 @@ interface Chosen {
   address: string;
 }
 
-/** Collects photos of one pack, then reads their text on this device. */
-export function PhotoPicker({
-  isDisabled,
-  onBusy,
-  onLoaded,
-}: {
+interface PickerProps {
   isDisabled: boolean;
   onBusy: (isBusy: boolean) => void;
   onLoaded: (label: LoadedLabel, name: string) => void;
+}
+
+/** Photos of one pack. Their text is read on this device. */
+export function PackPhotos(props: PickerProps) {
+  return (
+    <PhotoPicker
+      {...props}
+      id="photos"
+      title="Only have the pack? Use photos"
+      thing="photo"
+      nameOf={(count) => (count === 1 ? 'Photo of the pack' : `${count} photos`)}
+      read={async (files, onPhoto) => {
+        const { readPhotos } = await import('../../photo/read-photos');
+        return readPhotos(files, { onPhoto });
+      }}
+    >
+      <p>
+        We read the text and fill in the details for you. Take one close, sharp photo of each side
+        that has small print, straight from the front. Have a ruler ready: with one real size we can
+        measure the letters too.
+      </p>
+    </PhotoPicker>
+  );
+}
+
+/** The text of a product page, screenshots of it, or both. */
+export function ListingPicker(props: PickerProps) {
+  const [text, setText] = useState('');
+  return (
+    <PhotoPicker
+      {...props}
+      id="listing"
+      title="Selling online? Check the listing"
+      thing="screenshot"
+      hasText={text.trim() !== ''}
+      nameOf={() => 'Online listing'}
+      read={async (files, onPhoto) => {
+        const { readListing } = await import('../../listing/read-listing');
+        return readListing(text, files, { onPhoto });
+      }}
+    >
+      <p>
+        A product page must show the maker, net quantity, MRP and more before anyone buys. Copy the
+        text of the page, add screenshots, or do both.
+      </p>
+      <TextField
+        label="Text of the product page"
+        multiline
+        rows={5}
+        value={text}
+        onChange={(value) => setText(value.slice(0, 20_000))}
+      />
+    </PhotoPicker>
+  );
+}
+
+function PhotoPicker({
+  isDisabled,
+  onBusy,
+  onLoaded,
+  id,
+  title,
+  thing,
+  hasText = false,
+  nameOf,
+  read: readAll,
+  children,
+}: PickerProps & {
+  id: string;
+  title: string;
+  thing: 'photo' | 'screenshot';
+  /** There is text to read as well. */
+  hasText?: boolean;
+  nameOf: (count: number) => string;
+  read: (files: File[], onPhoto: (number: number) => void) => Promise<LoadedLabel>;
+  children: ReactNode;
 }) {
   const [photos, setPhotos] = useState<Chosen[]>([]);
   const [progress, setProgress] = useState('');
@@ -51,15 +123,18 @@ export function PhotoPicker({
   };
   const read = async () => {
     setProblem('');
-    setProgress('Getting the text reader ready. It is about 30 MB the first time…');
+    setProgress(
+      photos.length === 0
+        ? 'Reading the text…'
+        : 'Getting the text reader ready. It is about 30 MB the first time…',
+    );
     onBusy(true);
     try {
-      const { readPhotos } = await import('../../photo/read-photos');
-      const label = await readPhotos(
+      const label = await readAll(
         photos.map(({ file }) => file),
-        { onPhoto: (number) => setProgress(`Reading photo ${number} of ${photos.length}…`) },
+        (number) => setProgress(`Reading ${thing} ${number} of ${photos.length}…`),
       );
-      onLoaded(label, photos.length === 1 ? 'Photo of the pack' : `${photos.length} photos`);
+      onLoaded(label, nameOf(photos.length));
     } catch (error) {
       const code = (error as { code?: keyof typeof PHOTO_PROBLEMS }).code;
       setProblem((code && PHOTO_PROBLEMS[code]) ?? PHOTO_PROBLEMS['not-loaded']);
@@ -69,47 +144,51 @@ export function PhotoPicker({
     }
   };
 
+  const isPack = thing === 'photo';
   const isBusy = progress !== '';
   const isOff = isDisabled || isBusy;
   const isFull = photos.length >= MOST;
   return (
-    <section className={`glass ${styles.photos}`} aria-labelledby="photos-title">
-      <h2 id="photos-title">Only have the pack? Use photos</h2>
-      <p>
-        We read the text and fill in the details for you. Take one close, sharp photo of each side
-        that has small print. Photos cannot show letter sizes, so those are not checked.
-      </p>
+    <section className={`glass ${styles.photos}`} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {children}
       {photos.length > 0 && (
         <ul className={styles.thumbs}>
           {photos.map((photo, i) => (
             <li key={photo.address}>
               {/* A photo from this device. There is nothing for the image service to optimise. */}
-              <img src={photo.address} alt={`Photo ${i + 1}`} />
+              <img src={photo.address} alt={`${isPack ? 'Photo' : 'Screenshot'} ${i + 1}`} />
               <button
                 type="button"
                 className="button small"
                 disabled={isOff}
                 onClick={() => remove(photo)}
               >
-                Remove<span className="visually-hidden"> photo {i + 1}</span>
+                Remove
+                <span className="visually-hidden">
+                  {' '}
+                  {thing} {i + 1}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <input
-        ref={camera}
-        className="visually-hidden"
-        type="file"
-        accept="image/*"
-        capture="environment"
-        tabIndex={-1}
-        aria-label="Camera"
-        onChange={(event) => {
-          add(event.target.files);
-          event.target.value = '';
-        }}
-      />
+      {isPack && (
+        <input
+          ref={camera}
+          className="visually-hidden"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          tabIndex={-1}
+          aria-label="Camera"
+          onChange={(event) => {
+            add(event.target.files);
+            event.target.value = '';
+          }}
+        />
+      )}
       <input
         ref={files}
         className="visually-hidden"
@@ -117,38 +196,44 @@ export function PhotoPicker({
         accept="image/jpeg,image/png,image/webp"
         multiple
         tabIndex={-1}
-        aria-label="Photos of the pack"
+        aria-label={isPack ? 'Photos of the pack' : 'Screenshots of the listing'}
         onChange={(event) => {
           add(event.target.files);
           event.target.value = '';
         }}
       />
       <div className="actions">
-        {photos.length > 0 && (
+        {(photos.length > 0 || hasText) && (
           <button
             type="button"
             className="button primary"
             disabled={isOff}
             onClick={() => void read()}
           >
-            {photos.length === 1 ? 'Read the photo' : `Read the ${photos.length} photos`}
+            {!isPack
+              ? 'Read the listing'
+              : photos.length === 1
+                ? 'Read the photo'
+                : `Read the ${photos.length} photos`}
           </button>
         )}
-        <button
-          type="button"
-          className={`button ${styles.cameraButton}`}
-          disabled={isOff || isFull}
-          onClick={() => camera.current?.click()}
-        >
-          Take a photo
-        </button>
+        {isPack && (
+          <button
+            type="button"
+            className={`button ${styles.cameraButton}`}
+            disabled={isOff || isFull}
+            onClick={() => camera.current?.click()}
+          >
+            Take a photo
+          </button>
+        )}
         <button
           type="button"
           className="button"
           disabled={isOff || isFull}
           onClick={() => files.current?.click()}
         >
-          {photos.length > 0 ? 'Add more photos' : 'Choose photos'}
+          {photos.length > 0 ? `Add more ${thing}s` : isPack ? 'Choose photos' : 'Add screenshots'}
         </button>
       </div>
       <p role="status" className={isBusy ? styles.progress : 'visually-hidden'}>

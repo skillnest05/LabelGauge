@@ -11,14 +11,20 @@ const TOLERANCE_MICRONS = 30;
 export const TOLERANCE_MM = TOLERANCE_MICRONS / 1000;
 
 /** Compares a measured size with a minimum. Too close to call is `review`. */
-export function compareSize(measuredMm: number, minimumMm: number): 'pass' | 'review' | 'fail' {
+export function compareSize(
+  measuredMm: number,
+  minimumMm: number,
+  errorMm = TOLERANCE_MM,
+): 'pass' | 'review' | 'fail' {
   const difference = Math.round(measuredMm * 1000) - Math.round(minimumMm * 1000);
-  if (difference > TOLERANCE_MICRONS) return 'pass';
-  return difference < -TOLERANCE_MICRONS ? 'fail' : 'review';
+  const tolerance = Math.max(TOLERANCE_MICRONS, Math.round(errorMm * 1000));
+  if (difference > tolerance) return 'pass';
+  return difference < -tolerance ? 'fail' : 'review';
 }
 
-export function mm(value: number): string {
-  return `${Number(value.toFixed(2))} mm`;
+/** A size from a photo is an estimate, so it is not shown to a hundredth. */
+export function mm(value: number, errorMm = 0): string {
+  return errorMm > 0 ? `about ${value.toFixed(1)} mm` : `${Number(value.toFixed(2))} mm`;
 }
 
 export function rupees(paise: number): string {

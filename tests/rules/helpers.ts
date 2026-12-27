@@ -37,6 +37,8 @@ export function goodLabel(
   rest: Partial<Omit<LabelFacts, 'fields' | 'product'>> = {},
 ): LabelFacts {
   return {
+    source: 'artwork',
+    placement: 'together',
     product: {
       category: 'general',
       special: 'none',

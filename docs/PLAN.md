@@ -1,6 +1,6 @@
-# LabelGauge V1: product plan and spec
+# LabelGauge: product plan and spec
 
-Status: approved 24 December 2026. All milestones are built. It is not deployed yet. System design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+Status: approved 24 December 2026. All milestones of version 1 are built and live at https://labelgauge.vercel.app. Version 2 adds inspections (section 13). System design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. What it is
 Upload pack artwork as a PDF. LabelGauge checks it against India's packaged-goods label rules, shows exactly what is wrong and where, and gives back a corrected declaration panel.
@@ -113,6 +113,7 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 | LG-15 | MRP and quantity contrast with background | 9(1)(b) | Below 4.5:1. The rule gives no number, so this is our benchmark and never a Fail |
 | LG-16 | Details in English or Hindi | 9(4) | |
 | LG-17 | Green, red or brown dot on soap and cosmetics | 6(8) | Packs up to 20 September 2026 only; the dot became optional after that |
+| LG-18 | Details together in one place, or two if some are printed later (added in version 2) | 8(1), 2(h) | Until the user confirms the place |
 
 **Minimum letter height, printed text**
 
@@ -133,12 +134,13 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 ## 7. Out of scope for V1
 | Deferred | Why |
 |---|---|
-| Letter sizes from photos | Needs a size reference in the photo. Reading the details from photos was added after V1 |
+| Letter sizes from photos | Needs a size reference in the photo. Added in version 2 |
 | Food-safety (FSSAI) label rules | A separate, larger rule set |
 | Medicines, medical devices, alcohol, loose garments, wholesale packs | Different rules |
 | Saving artwork files | Privacy and cost; V1 saves results only |
 | Best-before date (rule 6(1)(da)), product dimensions, stickers, outer wrappers, packs of 10 cm3 or less | Cannot be decided from the label alone, or rare |
-| Team accounts, payments | Not needed to prove the product |
+| Team accounts | Not needed to prove the product. Added in version 2 |
+| Payments | Not needed to prove the product |
 | AI-written explanations | Fixed wording is more reliable for legal text |
 
 The app states these limits before a check starts. LabelGauge is a checking aid, not legal advice.
@@ -197,3 +199,30 @@ Each ends with something that works and is tested.
 | Artwork is not real size | Step 3 of the journey confirms dimensions |
 | Shapes over a photo cannot be separated | Needs review, never a guess. Normal text is not affected |
 | Scope grows | New ideas go to section 7 |
+
+## 13. Version 2: inspections
+Version 1 helps a brand before printing. Version 2 also helps the people who check packs that are already on sale.
+
+**Users**
+- *Inspector:* finds a pack in a shop or a product online, and records what is wrong with proof.
+- *Supervisor:* sees what the team found, decides on each case and looks for patterns.
+
+| Part | What it does | Done when |
+|---|---|---|
+| Letter sizes from photos | The user marks a known length or the corners of a flat panel | On test photos, no error is larger than the margin the check allows |
+| Place of the details | LG-18, worked out from a PDF when possible and always confirmed | Pass, fail and review tests |
+| Online listings | Pasted text or a screenshot, judged by rule 6(10) | A listing is never judged by rules for packs |
+| Inspections | Product, maker, shop, place, notes, up to 6 photos, and a history that is only added to | An inspector cannot open the case of another; tested with several accounts |
+| Roles | Inspector and supervisor, joined by a link that works once | A team always has a supervisor |
+| Search and dashboard | Find cases; common problems, repeat offenders, oldest open cases | Every number opens the list it counts |
+| Reports | Word for editing, PDF by printing, Excel for a list | Word and Excel open the files without a warning |
+
+**Left out on purpose**
+| Idea | Why |
+|---|---|
+| Visiting shopping sites automatically | Their terms often forbid it, and pages change often |
+| Deciding penalties or writing legal notices | That is the work of an officer, not of a checking aid |
+| Working without internet for inspections | Photos and roles need the server |
+| Email messages, password reset | Need an email service |
+
+This is the finish line. After it, only serious faults are fixed.

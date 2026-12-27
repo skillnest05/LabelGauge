@@ -5,6 +5,7 @@ import { planPanel, type DateKind } from '../../core/fix';
 import type { LabelFacts } from '../../core/rules';
 import type { Panel } from '../../pdf/panel';
 import { ArtworkView } from './artwork-view';
+import { saveFile } from '../save-file';
 import styles from './checker.module.css';
 import { Choices, TextField } from './form-parts';
 import { FIELD_LABELS } from './wording';
@@ -177,11 +178,15 @@ function Finished({ panel }: { panel: Panel }) {
         <button
           type="button"
           className="button primary"
-          onClick={() => save(files.pdf, 'label-panel.pdf')}
+          onClick={() => saveFile(files.pdf, 'label-panel.pdf')}
         >
           Download PDF
         </button>
-        <button type="button" className="button" onClick={() => save(files.svg, 'label-panel.svg')}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => saveFile(files.svg, 'label-panel.svg')}
+        >
           Download SVG
         </button>
       </div>
@@ -191,13 +196,4 @@ function Finished({ panel }: { panel: Panel }) {
       </p>
     </>
   );
-}
-
-function save(file: Blob, name: string) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = name;
-  link.click();
-  // The browser needs the address for a moment after the click.
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }

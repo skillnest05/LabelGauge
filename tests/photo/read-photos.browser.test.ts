@@ -29,7 +29,7 @@ async function drawing(paint?: (context: CanvasRenderingContext2D) => void): Pro
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob as Blob)));
 }
 
-it('fills in the details from a photo, and measures nothing', { timeout: LONG }, async () => {
+it('fills in the details from a photo, and measures only contrast', { timeout: LONG }, async () => {
   const seen: number[] = [];
   const { pages, reading, close } = await readPhotos([await pack()], {
     onPhoto: (number) => seen.push(number),
@@ -44,7 +44,9 @@ it('fills in the details from a photo, and measures nothing', { timeout: LONG },
   const [page] = pages;
   expect(page?.isPhoto).toBe(true);
   expect(mrp.mark?.letters).toEqual({ state: 'unmeasurable', reason: 'photo' });
-  expect(reading.suggestions.mrp[0]?.value).not.toHaveProperty('contrastRatio');
+  // Contrast needs no real size. Sizes and space do.
+  const mrpFound = reading.suggestions.mrp[0]?.value as { contrastRatio?: number };
+  expect(mrpFound.contrastRatio).toBeGreaterThan(4.5);
   expect(reading.suggestions.netQuantity[0]?.value).not.toHaveProperty('clearSpace');
   expect(page?.measure([])).toEqual({ letters: mrp.mark?.letters, box: undefined });
   const box = [0, 0, 1, 1] as [number, number, number, number];

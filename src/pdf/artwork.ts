@@ -70,6 +70,8 @@ export interface TextPart {
 export interface ArtworkPage {
   /** A photo of a pack. Its sizes are not real millimetres, so nothing on it can be measured. */
   isPhoto?: true;
+  /** Text that was pasted. There is nothing to draw. */
+  isText?: true;
   widthMm: number;
   heightMm: number;
   lines: TextLine[];

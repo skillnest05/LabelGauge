@@ -190,6 +190,16 @@
   margin-bottom: 0.35rem;
 }
 
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+.team > div {
+  display: grid;
+  gap: 1rem;
+}
 .device {
   margin-block: clamp(1rem, 3vw, 2.5rem);
   padding-block: clamp(2.5rem, 5vw, 4.5rem);

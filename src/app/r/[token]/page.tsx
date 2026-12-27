@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Report } from '../../../components/checker/report';
-import { formatDate, formatDay } from '../../../components/dates';
+import { formatDay, rulesUsed } from '../../../components/dates';
 import { getServer } from '../../../server/server';
 
 export const metadata: Metadata = {
@@ -21,12 +21,12 @@ export default async function Page({ params }: { params: Promise<{ token: string
   return (
     <div className="wrap narrow stack page">
       <Report result={result}>
-        {name}, checked on {formatDay(createdAt)} against the rules for packs made on{' '}
-        {formatDate(result.packedOn)}.
+        {name}, checked on {formatDay(createdAt)} against {rulesUsed(result)}.
       </Report>
       <p className="hint">
-        The sizes were measured on the device of the person who shared this. We worked out the
-        result from them but have not seen the artwork. This is a checking aid, not legal advice.
+        The details were confirmed on the device of the person who shared this. We worked out the
+        result from them but have not seen the label itself. This is a checking aid, not legal
+        advice.
       </p>
       <p className="no-print">
         <Link className="button" href="/check">

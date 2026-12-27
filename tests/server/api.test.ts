@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkLabel, type LabelFacts } from '../../src/core/rules';
 import { createApi, type Api } from '../../src/server/api';
 import { createAuth, memoryAuthDatabase } from '../../src/server/auth';
+import { ApiError } from '../../src/server/http';
 import { memoryStore, type Store } from '../../src/server/store';
 import { goodLabel, PACKED_ON, present, quantity } from '../rules/helpers';
 
@@ -325,6 +326,39 @@ describe('accounts', () => {
     expect(
       await errorOf(await api.listChecks(request('GET', '/api/checks', undefined, owner))),
     ).toEqual([401, 'signed-out']);
+  });
+
+  it('keeps the account, and says why, when its data cannot be deleted', async () => {
+    const reasons = [new ApiError('last-supervisor'), new Error('secret database address')];
+    const own = createAuth({
+      database: memoryAuthDatabase(),
+      secret: 'a secret that is only used in tests',
+      siteUrl: SITE,
+      limitRequests: false,
+      onDeleteUser: async () => {
+        const reason = reasons.shift();
+        if (reason) throw reason;
+      },
+    });
+    const body = { name: 'a', email: 'a@example.com', password: 'correct horse battery' };
+    const made = await own.handler(request('POST', '/api/auth/sign-up/email', body));
+    const headers = { cookie: made.headers.getSetCookie().join('; ') };
+    const { password } = body;
+    const remove = () =>
+      own.handler(request('POST', '/api/auth/delete-user', { password }, headers));
+
+    const refused = await remove();
+    expect([refused.status, await refused.text()]).toEqual([
+      409,
+      expect.stringContaining('someone else a supervisor'),
+    ]);
+    const broken = await remove().then(
+      (response) => response.text(),
+      () => 'no answer',
+    );
+    expect(broken).not.toContain('secret');
+    // The account was still there both times.
+    expect((await remove()).status).toBe(200);
   });
 
   it('needs a password of ten letters or more, and keeps it only as a hash', async () => {

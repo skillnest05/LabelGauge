@@ -75,3 +75,13 @@ export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithou
  * them wrong without a warning, and then, after that was fixed, 30 of 47 and none.
  */
 export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWithoutWarning: 2 };
+
+/** Heights of digits and capitals on photos with exactly marked corners, compared with the artwork. */
+export const PHOTO_SIZES = {
+  photos: 20,
+  details: 130,
+  measured: 126,
+  largestErrorPercent: 8,
+  /** Details whose error was larger than the margin that the check allows for. */
+  outsideMargin: 0,
+};

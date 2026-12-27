@@ -1,7 +1,9 @@
+import { APIError } from 'better-auth/api';
 import { memoryAdapter } from 'better-auth/adapters/memory';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { betterAuth, type BetterAuthOptions } from 'better-auth/minimal';
 import type { Db, MongoClient } from 'mongodb';
+import { ApiError } from './http';
 
 type Adapter = NonNullable<BetterAuthOptions['database']>;
 export interface AuthDatabase {
@@ -42,7 +44,15 @@ export function createAuth(options: {
       deleteUser: {
         enabled: true,
         // Labels first. If this fails, the account is still there to try again.
-        beforeDelete: (user) => onDeleteUser(user.id),
+        beforeDelete: async (user) => {
+          try {
+            await onDeleteUser(user.id);
+          } catch (error) {
+            // Only our own answers are shown, such as that a team would be left without a supervisor.
+            if (!(error instanceof ApiError)) throw error;
+            throw new APIError('CONFLICT', { message: error.message });
+          }
+        },
       },
     },
     // Kept in the database, because each server has its own memory.

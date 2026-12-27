@@ -1,5 +1,6 @@
 export { checkLabel, RULES, RULES_VERSION } from './engine';
-export { minimumLetterHeightMm, panelAreaMm2 } from './panel';
+export { minimumLetterHeightMm, panelAreaMm2, requiredLetterMm } from './panel';
+export { placementFrom } from './placement';
 export { rupees, TOLERANCE_MM } from './shared';
 export {
   allowedUnits,

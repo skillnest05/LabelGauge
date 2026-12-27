@@ -1,13 +1,18 @@
 import { randomBytes } from 'node:crypto';
 import { MongoClient } from 'mongodb';
-import { createApi, unavailable, type Api } from './api';
+import { createApi, type Api } from './api';
 import { createAuth, memoryAuthDatabase, mongoAuthDatabase, type Auth } from './auth';
+import { unavailable } from './http';
 import { mongoStore, prepareDatabase } from './mongo-store';
-import { memoryStore } from './store';
+import { mongoTeamStore, prepareTeams } from './mongo-team-store';
+import { memoryStore, type Store } from './store';
+import { createTeamApi, type TeamApi } from './team-api';
+import { memoryTeamStore, type TeamStore } from './team-store';
 
 export interface Server {
   auth: Auth;
   api: Api;
+  teamApi: TeamApi;
 }
 
 // Next.js loads this file more than once in one process. All copies share one connection.
@@ -35,16 +40,13 @@ async function connect(uri: string): Promise<Server> {
   try {
     await client.connect();
     const db = client.db(MONGODB_DB ?? 'labelgauge');
-    await prepareDatabase(db);
-    const store = mongoStore(db);
-    const auth = createAuth({
+    await Promise.all([prepareDatabase(db), prepareTeams(db)]);
+    return assemble(mongoStore(db), mongoTeamStore(db), {
       database: mongoAuthDatabase(db, client),
       secret,
       siteUrl,
       limitRequests: true,
-      onDeleteUser: (userId) => store.deleteUser(userId),
     });
-    return { auth, api: createApi({ auth, store }) };
   } catch (error) {
     await client.close();
     throw error;
@@ -53,15 +55,28 @@ async function connect(uri: string): Promise<Server> {
 
 /** For trying the app and testing it. Everything is lost when the process stops. */
 async function startInMemory(): Promise<Server> {
-  const store = memoryStore();
-  const auth = createAuth({
+  return assemble(memoryStore(), memoryTeamStore(), {
     database: memoryAuthDatabase(),
     secret: randomBytes(32).toString('hex'),
     siteUrl: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
     limitRequests: false,
-    onDeleteUser: (userId) => store.deleteUser(userId),
   });
-  return { auth, api: createApi({ auth, store }) };
+}
+
+function assemble(
+  store: Store,
+  teams: TeamStore,
+  options: Omit<Parameters<typeof createAuth>[0], 'onDeleteUser'>,
+): Server {
+  const auth = createAuth({
+    ...options,
+    async onDeleteUser(userId) {
+      await teamApi.forgetUser(userId);
+      await store.deleteUser(userId);
+    },
+  });
+  const teamApi = createTeamApi({ auth, store, teams });
+  return { auth, api: createApi({ auth, store }), teamApi };
 }
 
 /** Runs a request once the server is ready, or answers that saving is not available. */

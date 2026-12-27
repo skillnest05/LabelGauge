@@ -11,6 +11,7 @@ export function TextField(props: {
   type?: 'text' | 'date' | 'email' | 'tel';
   numeric?: boolean;
   multiline?: boolean;
+  rows?: number;
   max?: string;
   min?: string;
 }) {
@@ -27,7 +28,7 @@ export function TextField(props: {
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {multiline ? (
-        <textarea rows={2} {...shared} />
+        <textarea rows={props.rows ?? 2} {...shared} />
       ) : (
         <input
           type={type}

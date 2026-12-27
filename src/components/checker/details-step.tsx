@@ -48,7 +48,7 @@ export function DetailsStep({
   const fields = fieldsToAsk(pack);
   const open = fields.filter((field) => details[field].answer === 'unknown');
   const hasText = label.reading.lines.length > 0;
-  const isPhoto = label.pages[0]?.isPhoto === true;
+  const { source } = label;
   return (
     <form
       noValidate
@@ -59,10 +59,11 @@ export function DetailsStep({
       }}
     >
       <h1 tabIndex={-1}>Confirm the details</h1>
-      {isPhoto ? (
+      {source !== 'artwork' ? (
         <p>
-          We filled these in from your photos. Compare each one with its picture. Yellow boxes were
-          hard to read, so check them carefully.
+          We filled these in from {source === 'photo' ? 'your photos' : 'the listing'}. Compare each
+          one with {source === 'photo' ? 'its picture' : 'what the page says'}. We are not sure
+          about the yellow boxes, so check them carefully.
         </p>
       ) : hasText ? (
         <p>
@@ -94,7 +95,7 @@ export function DetailsStep({
       </p>
       <div className="actions">
         <button type="submit" className="button primary">
-          Check the label
+          Check the {source === 'listing' ? 'listing' : 'label'}
         </button>
         <button type="button" className="button" onClick={onBack}>
           Back to pack
@@ -125,7 +126,8 @@ function DetailCard({
   const name = FIELD_LABELS[field];
   const suggestions = field === 'originDot' ? [] : label.reading.suggestions[field];
   const markedPage = mark && label.pages[mark.evidence.page - 1];
-  const isPhoto = label.pages[0]?.isPhoto === true;
+  const isPhoto = label.source !== 'artwork';
+  const thing = label.source === 'listing' ? 'listing' : 'pack';
   const others = suggestions.filter((item) => item.evidence !== mark?.evidence);
   const show = (shown = mark) =>
     onShow(shown && { ...shown.evidence, label: name, tone: 'neutral' });
@@ -146,27 +148,29 @@ function DetailCard({
     >
       <div className={styles.cardHead}>
         <h2 id={`detail-${field}`}>{name}</h2>
-        {mark && !isPhoto && <p className={styles.size}>{describeLetters(mark.letters)}</p>}
+        {mark && (!isPhoto || mark.letters.state === 'measured') && (
+          <p className={styles.size}>{describeLetters(mark.letters)}</p>
+        )}
       </div>
       {FIELD_HINTS[field] && <p className="hint">{FIELD_HINTS[field]}</p>}
-      {isPhoto && mark && markedPage && (
+      {isPhoto && mark && markedPage && !markedPage.isText && (
         <PhotoStrip page={markedPage} box={mark.evidence.box} name={name} />
       )}
 
       <Choices
         legend={
           answer !== 'unknown'
-            ? 'Is it on the pack?'
+            ? `Is it on the ${thing}?`
             : mark
               ? 'We are not sure about this one. Is it right?'
               : field === 'originDot'
                 ? 'Is there a coloured dot on the pack?'
-                : 'We did not find this. Is it on the pack?'
+                : `We did not find this. Is it on the ${thing}?`
         }
         value={answer}
         options={[
           ['present', 'Yes'],
-          ['missing', 'Not on the pack'],
+          ['missing', `Not on the ${thing}`],
           ['unknown', 'Not sure'],
         ]}
         onChange={(value) => onChange({ answer: value as Answer })}
@@ -181,7 +185,7 @@ function DetailCard({
                 {text('address', 'Full address with PIN code', { multiline: true })}
               </>
             )}
-            {field === 'commonName' && text('text', 'Name on the pack')}
+            {field === 'commonName' && text('text', `Name on the ${thing}`)}
             {field === 'countryOfOrigin' && text('text', 'Country')}
             {field === 'netQuantity' && (
               <>
@@ -192,7 +196,7 @@ function DetailCard({
                   options={UNIT_OPTIONS}
                   onChange={set('unit')}
                 />
-                {text('text', 'Exact words on the pack')}
+                {text('text', `Exact words on the ${thing}`)}
               </>
             )}
             {field === 'mrp' && (
@@ -390,7 +394,9 @@ function PlacePicker({
 
 function describeLetters(letters: Letters): string {
   if (letters.state !== 'measured') return 'Size not measured';
-  const mm = (value: number) => `${value.toFixed(2)} mm`;
+  const { errorMm } = letters;
+  const mm = (value: number) =>
+    errorMm === undefined ? `${value.toFixed(2)} mm` : `about ${value.toFixed(1)} mm`;
   if (letters.digitsMm !== undefined) return `Digits ${mm(letters.digitsMm)}`;
   if (letters.capitalsMm !== undefined) return `Capitals ${mm(letters.capitalsMm)}`;
   const other = letters.lowercaseMm ?? letters.otherScriptsMm;

@@ -91,7 +91,7 @@ export default async function Page(props: Props) {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">On the pack</th>
+                <th scope="col">{slug === 'online-listings' ? 'On the page' : 'On the pack'}</th>
                 <th scope="col">What LabelGauge says</th>
               </tr>
             </thead>

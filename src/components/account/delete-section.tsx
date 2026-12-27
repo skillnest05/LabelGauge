@@ -4,26 +4,38 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { send } from './request';
 
-/** Asks once more before deleting, because a deleted check cannot be brought back. */
-export function DeleteCheck({ checkId }: { checkId: string }) {
+/** Asks once more before deleting, because a deleted item cannot be brought back. */
+export function DeleteSection({
+  title,
+  note,
+  address,
+  next,
+}: {
+  title: string;
+  note: string;
+  /** What to delete on the server. */
+  address: string;
+  /** The page to show after. */
+  next: string;
+}) {
   const router = useRouter();
   const [isAsking, setIsAsking] = useState(false);
   const [problem, setProblem] = useState<string>();
 
   const remove = async () => {
-    const { status, message } = await send('DELETE', `/api/checks/${checkId}`);
+    const { status, message } = await send('DELETE', address);
     if (status !== 204) {
       setProblem(message);
       return;
     }
-    router.replace('/saved');
+    router.replace(next);
     router.refresh();
   };
 
   return (
     <section className="stack section no-print" aria-labelledby="delete">
-      <h2 id="delete">Delete this check</h2>
-      <p>Its links stop working too. This cannot be undone.</p>
+      <h2 id="delete">{title}</h2>
+      <p>{note} This cannot be undone.</p>
       <p role="alert" className="problem">
         {problem}
       </p>
