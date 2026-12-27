@@ -2,6 +2,7 @@ import Form from 'next/form';
 import { RULES } from '../../core/rules';
 import { OUTCOMES, STATUSES } from '../../inspections/types';
 import { PageLink } from '../page-link';
+import { BarcodeButton } from './barcode-button';
 import styles from './inspections.module.css';
 import { OUTCOME_WORDS, STATUS_WORDS } from './words';
 
@@ -67,6 +68,7 @@ export function FilterForm({
       <div className={`field ${styles.search}`}>
         <label htmlFor="filter-q">Product, barcode, maker, shop or place</label>
         <input id="filter-q" name="q" type="search" maxLength={200} defaultValue={asked.q ?? ''} />
+        <BarcodeButton inputId="filter-q" />
       </div>
       {select(
         'result',

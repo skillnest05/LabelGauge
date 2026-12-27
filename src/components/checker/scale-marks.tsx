@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ScaleDraft } from '../../checker/draft';
 import type { Point } from '../../core/photo/scale';
@@ -131,12 +132,39 @@ export function ScaleSection({
     (scale.kind === 'flat'
       ? Number(scale.widthMm) > 0 && Number(scale.heightMm) > 0
       : Number(scale.lengthMm) > 0);
+  if (scale?.isCard) {
+    return (
+      <section className="stack" aria-labelledby="letter-sizes">
+        <h2 id="letter-sizes">Letter sizes</h2>
+        <p>
+          <strong>We found your printed card</strong>
+          {photoCount > 1 && ` in photo ${photoNumber}`}, so the letters around it are measured
+          already.
+        </p>
+        <TextField
+          label="Width of its black square in mm"
+          numeric
+          value={scale.widthMm}
+          hint="30 if the card was printed at 100%. Check it once with a ruler."
+          problem={problem(scale.widthMm)}
+          onChange={(size) => onChange({ widthMm: size, heightMm: size })}
+        />
+        <button type="button" className="button small" onClick={() => onKind(undefined)}>
+          Do not use the card
+        </button>
+      </section>
+    );
+  }
   return (
-    <section className="glass stack" aria-labelledby="letter-sizes">
+    <section className="stack" aria-labelledby="letter-sizes">
       <h2 id="letter-sizes">Letter sizes</h2>
       <p>
-        A photo has no real sizes of its own. Mark something you have measured with a ruler, and we
-        work out the height of the letters from it.
+        A photo has no real sizes of its own. Put our{' '}
+        <Link href="/gauge-card" target="_blank">
+          printed card
+        </Link>{' '}
+        beside the small print before you take it, and the letters are measured for you. Without the
+        card, mark something you have measured with a ruler.
         {photoCount > 1 && ' Do this for each photo that has small print.'}
       </p>
       <Choices

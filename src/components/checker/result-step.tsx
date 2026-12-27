@@ -75,6 +75,8 @@ export function ResultStep({
         packedOn={result.packedOn}
         suggestedName={name}
         pages={label.pages}
+        scannedBarcode={label.barcode}
+        link={label.link}
       />
 
       <div className="actions no-print">

@@ -9,6 +9,12 @@ export interface LoadedLabel {
   close: () => void;
   pages: ArtworkPage[];
   reading: LabelReading;
+  /** Listings only: the product page that was opened. */
+  link?: string;
+  /** Photos only: the number of a barcode in them. */
+  barcode?: string;
+  /** Photos only: the real size on each photo that shows the printed card. */
+  cards?: readonly (PhotoScale | undefined)[];
   /** Photos only: measures again, with a real size marked on some of them. */
   measureWith?: (scales: readonly (PhotoScale | undefined)[]) => LoadedLabel;
 }

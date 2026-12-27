@@ -1,10 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import { MongoClient } from 'mongodb';
+import { after } from 'next/server';
+import { createAccountApi, type AccountApi } from './account-api';
 import { createApi, type Api } from './api';
 import { createAuth, memoryAuthDatabase, mongoAuthDatabase, type Auth } from './auth';
 import { unavailable } from './http';
+import { createListingApi } from './listing-api';
+import { mailerFrom } from './mail';
 import { mongoStore, prepareDatabase } from './mongo-store';
 import { mongoTeamStore, prepareTeams } from './mongo-team-store';
+import { getOverHttps } from './open-page';
 import { memoryStore, type Store } from './store';
 import { createTeamApi, type TeamApi } from './team-api';
 import { memoryTeamStore, type TeamStore } from './team-store';
@@ -13,10 +18,14 @@ export interface Server {
   auth: Auth;
   api: Api;
   teamApi: TeamApi;
+  accountApi: AccountApi;
+  count: Store['count'];
 }
 
 // Next.js loads this file more than once in one process. All copies share one connection.
 const shared = globalThis as { labelGaugeServer?: Promise<Server> };
+/** Counts requests when there is no database, and stands in for the secret. */
+const alone = { count: memoryStore().count, secret: randomBytes(32).toString('hex') };
 
 /** Connects on first use. `undefined` when this copy of the site has no database set up. */
 export async function getServer(): Promise<Server | undefined> {
@@ -70,13 +79,16 @@ function assemble(
 ): Server {
   const auth = createAuth({
     ...options,
+    sendMail: mailerFrom(process.env),
+    inBackground: (work) => after(work),
     async onDeleteUser(userId) {
       await teamApi.forgetUser(userId);
       await store.deleteUser(userId);
     },
   });
   const teamApi = createTeamApi({ auth, store, teams });
-  return { auth, api: createApi({ auth, store }), teamApi };
+  const accountApi = createAccountApi({ auth, store, secret: options.secret });
+  return { auth, api: createApi({ auth, store }), teamApi, accountApi, count: store.count };
 }
 
 /** Runs a request once the server is ready, or answers that saving is not available. */
@@ -84,6 +96,22 @@ export async function withServer(handle: (server: Server) => Promise<Response>):
   try {
     const server = await getServer();
     return server ? await handle(server) : unavailable();
+  } catch (error) {
+    console.error('LabelGauge server', error);
+    return unavailable();
+  }
+}
+
+/** Reading a product page works without a database too. */
+export async function withListings(
+  handle: (readPage: ReturnType<typeof createListingApi>) => Promise<Response>,
+): Promise<Response> {
+  try {
+    const { BETTER_AUTH_SECRET, BETTER_AUTH_URL } = process.env;
+    const count = (await getServer())?.count ?? alone.count;
+    const get = getOverHttps(BETTER_AUTH_URL ?? 'https://labelgauge.vercel.app');
+    const secret = BETTER_AUTH_SECRET || alone.secret;
+    return await handle(createListingApi({ get, count, secret }));
   } catch (error) {
     console.error('LabelGauge server', error);
     return unavailable();

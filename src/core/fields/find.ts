@@ -20,6 +20,7 @@ import {
 import {
   completeContact,
   expectedPrices,
+  fits,
   guessContact,
   guessCountedGoods,
   guessDate,
@@ -31,6 +32,7 @@ import {
   guessPricePair,
   guessQuantity,
   guessUnitPrice,
+  withReference,
 } from './guesses';
 import { goesOnWithCompany, readParty } from './party';
 import { findBestBefore, findDimensions } from './some-products';
@@ -170,6 +172,17 @@ export function findDetails(lines: LabelLine[]): Suggestions {
   const unitPrices = distinct([...(needsPair ? pair.unitPrice : []), ...unitPrice]);
   const expected = expectedPrices(unitPrices, netQuantity);
   const guessedPrices = [...pair.mrp, ...guessPrice(rows, isInclusive, expected)];
+  /** A captioned price that is not what the quantity costs may be another number, such as a "2". */
+  const proven =
+    mrp.length > 0 && !mrp.some(({ value }) => fits(value.paise, expected))
+      ? guessedPrices.filter(({ value }) => fits(value.paise, expected))
+      : [];
+  const prices =
+    mrp.length === 0
+      ? guessedPrices
+      : proven.length === 0
+        ? mrp
+        : [...proven, ...mrp].map((price) => ({ ...price, isGuess: true }));
   // A generic name says what the product is. A product name often starts with the brand.
   const isGeneric = ({ row, caption }: Found) =>
     /common|generic|commodity/i.test(row.plain.text.slice(caption.start, caption.end));
@@ -179,7 +192,7 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     maker: distinct(hasParty ? maker : guessMaker(rows)),
     packer: distinct(packer),
     importer: distinct(importer),
-    countryOfOrigin: distinct(readAll(of('countryOfOrigin', 'madeIn'), readWords).map(suggest)),
+    countryOfOrigin: distinct(readAll(of('countryOfOrigin', 'madeIn'), readCountry).map(suggest)),
     commonName: distinct([
       ...readAll(names, readWords).map(suggest),
       ...guessCountedGoods(rows),
@@ -189,11 +202,15 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     ]),
     netQuantity,
     madeOn: distinct(madeOn),
-    mrp: distinct(mrp.length > 0 ? mrp : guessedPrices),
+    mrp: distinct(prices),
     unitPrice: unitPrices,
     dimensions: findDimensions(rows),
     bestBefore: findBestBefore(rows),
-    consumerCare: distinct(consumerCare.length > 0 ? consumerCare : guessContact(rows)),
+    consumerCare: distinct(
+      (consumerCare.length > 0 ? consumerCare : guessContact(rows)).map((contact) =>
+        withReference(contact, rows),
+      ),
+    ),
   };
 }
 
@@ -435,6 +452,13 @@ function readWords(text: string): Read<{ text: string }> | undefined {
   const words = match?.[1]?.trim();
   if (!match || !words) return undefined;
   return { value: { text: words }, start: 0, end: match[0].trimEnd().length };
+}
+
+/** "Made in India for export only" names India. */
+function readCountry(text: string): Read<{ text: string }> | undefined {
+  const words = readWords(text);
+  const country = words?.value.text.replace(/\s+(?:for|by|under)(?!\p{L}).*$/iu, '');
+  return words && country ? { ...words, value: { text: country } } : words;
 }
 
 /** How much text after the amount still belongs to it, such as "when packed". */

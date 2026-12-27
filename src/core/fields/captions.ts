@@ -90,7 +90,7 @@ const SOURCES: [CaptionKind, string][] = [
   ],
   [
     'netQuantity',
-    String.raw`net\s*(?:qty|quant\p{L}{0,3}ty|wt|weight|vol|volume|contents?|length|measure|mass)\.?`,
+    String.raw`nett?\s*(?:qty|quant\p{L}{0,3}ty|wt|weight|vol|volume|contents?|length|measure|mass)\.?`,
   ],
   ['quantity', String.raw`(?:contents?|quantity|qty\.?)(?=\s*(?:[:-]|\d))`],
   ['quantity', String.raw`^(?:weight|wt\.?)(?=\s*:?\s*\d)`],

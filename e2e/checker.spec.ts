@@ -20,8 +20,11 @@ async function expectNoSidewaysScroll(page: Page) {
   expect(extra).toBe(0);
 }
 
-const answer = (page: Page, question: RegExp, text: string) =>
-  page.getByRole('group', { name: question }).getByText(text, { exact: true }).click();
+/** A detail that was clearly read shows only its value until someone wants to correct it. */
+async function openCard(page: Page, name: string) {
+  const correct = card(page, name).getByRole('button', { name: /^Correct it/ });
+  if (await correct.isVisible()) await correct.click();
+}
 
 async function openSample(page: Page) {
   await page.goto('/check');
@@ -29,8 +32,6 @@ async function openSample(page: Page) {
   await expect(heading(page)).toHaveText('Tell us about the pack');
 }
 async function toDetails(page: Page) {
-  await answer(page, /know its size/, 'No');
-  await answer(page, /unfit to eat/, 'No');
   await page
     .getByRole('group', { name: /real printed size/ })
     .getByText('Yes')
@@ -203,6 +204,8 @@ test('fills in the details from a photo, and never sends the photo', async ({ pa
     if (!/^(blob|data):/.test(request.url()) && (!isOurs || hasBody)) sent.push(request.url());
     if (/nirjal|156\.00/i.test(decodeURIComponent(request.url()))) sent.push(request.url());
   });
+  // The scanner for barcodes comes from our own site too.
+  const scanner = page.waitForResponse(/\/reader\/zxing_reader\.wasm$/, { timeout: 60_000 });
   await addPhoto(page);
   // Without this, the photo reader may use only one processor core.
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
@@ -210,19 +213,24 @@ test('fills in the details from a photo, and never sends the photo', async ({ pa
   await expectNoSidewaysScroll(page);
   await next(page, 'Read the photo');
   await expect(heading(page)).toHaveText('Tell us about the pack', { timeout: 60_000 });
-  await expect(page.getByLabel('First packing date')).toHaveValue('2026-11-01');
-  await expect(page.getByLabel('Height in mm')).toHaveValue('');
+  expect((await scanner).status()).toBe(200);
+  // The date is printed on the pack, and sizes are only asked of those who want them checked.
+  await expect(page.getByLabel('First packing date')).toHaveCount(0);
+  await expect(page.getByLabel('Height in mm')).toBeHidden();
   await expect(page.getByText(/real printed size/)).toHaveCount(0);
   await expectAccessible(page);
 
+  await page.getByText('Check the letter sizes too').click();
   await page.getByLabel('Height in mm').fill('220');
   await page.getByLabel('Width in mm').fill('80');
   await next(page, 'Continue to details');
   await expect(heading(page)).toHaveText('Confirm the details');
   const mrp = card(page, 'MRP');
+  await openCard(page, 'MRP');
   await expect(mrp.getByLabel('Price in rupees')).toHaveValue('156.00');
   await expect(mrp.getByRole('img', { name: 'MRP in your photo' })).toBeVisible();
   await expect(mrp.getByText('Wrong place on the artwork?')).toHaveCount(0);
+  await openCard(page, 'Consumer care');
   await expect(card(page, 'Consumer care').getByLabel('Email')).toHaveValue(
     'care@nirjal.example.com',
   );
@@ -244,6 +252,7 @@ test('measures the letters in a photo once a real size is marked', async ({ page
   await addPhoto(page);
   await next(page, 'Read the photo');
   await expect(heading(page)).toHaveText('Tell us about the pack', { timeout: 60_000 });
+  await page.getByText('Check the letter sizes too').click();
   await page.getByLabel('Height in mm').fill('180');
   await page.getByLabel('Width in mm').fill('120');
   await page.getByText('Corners of a flat side').click();
@@ -293,7 +302,7 @@ test('checks the text of an online listing by the rules for listings', async ({ 
   });
   await page.goto('/check');
   await page
-    .getByLabel('Text of the product page')
+    .getByLabel('Or paste the text of the page')
     .fill(
       'Nirjal Floor Cleaner\nManufacturer: Nirjal Hygiene Products Pvt. Ltd., 22 GIDC Estate, Vatva, Ahmedabad, Gujarat 382445\nNet Quantity: 975 ml',
     );
@@ -304,6 +313,7 @@ test('checks the text of an online listing by the rules for listings', async ({ 
   await expect(page.getByLabel('First packing date')).toHaveCount(0);
   await expectAccessible(page);
   await next(page, 'Continue to details');
+  await openCard(page, 'Net quantity');
   await expect(card(page, 'Net quantity').getByLabel('Amount')).toHaveValue('975');
   await card(page, 'MRP').getByText('Not on the listing').click();
   await expectAccessible(page);
@@ -322,6 +332,34 @@ test('checks the text of an online listing by the rules for listings', async ({ 
   expect(file.suggestedFilename()).toMatch(/\.pdf$/);
   expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe('%PDF-');
   expect(sent).toEqual([]);
+});
+
+test('reads a listing from its link', async ({ page }) => {
+  // Our server opens the page, so the answer stands in for a shop.
+  const text = 'Nirjal Floor Cleaner\nMRP: ₹156.00 (Inclusive of all taxes)\nNet Quantity: 975 ml';
+  await page.route('**/api/listing', (route) =>
+    route.fulfill({ json: { url: 'https://onlinebazaar.example/p/1', text } }),
+  );
+  await page.goto('/check');
+  const link = page.getByLabel('Link to the product page');
+  await link.fill('https://onlinebazaar.example/p/1');
+  await expectAccessible(page);
+  await next(page, 'Read the listing');
+  await expect(heading(page)).toHaveText('Tell us about the product');
+  await next(page, 'Continue to details');
+  await openCard(page, 'MRP');
+  await expect(card(page, 'MRP').getByLabel('Price in rupees')).toHaveValue('156.00');
+});
+
+test('does not open links into a private network', async ({ page }) => {
+  await page.goto('/check');
+  const alert = page.getByRole('main').getByRole('alert').filter({ hasText: /\S/ });
+  for (const link of ['https://localhost/admin', 'https://169.254.169.254/latest', 'not a link']) {
+    await page.getByLabel('Link to the product page').fill(link);
+    await next(page, 'Read the listing');
+    await expect(alert).toBeVisible();
+    await expect(heading(page)).toHaveText('What do you want to check?');
+  }
 });
 
 test('lets the user remove photos, and explains ones it cannot read', async ({ page }) => {

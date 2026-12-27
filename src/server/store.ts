@@ -29,7 +29,6 @@ export interface Position {
 /** Everything kept for users. Each call that reads or changes something names its owner. */
 export interface Store {
   addCheck(check: SavedCheck): Promise<void>;
-  /** Newest first, starting after `after`. */
   /** Newest first, starting after `after`. Every word must be in the name. */
   listChecks(
     userId: string,
@@ -44,6 +43,12 @@ export interface Store {
   listLinks(userId: string, checkId: string, now: Date): Promise<ShareLink[]>;
   deleteLink(userId: string, id: string): Promise<boolean>;
   findShared(tokenHash: string, now: Date): Promise<SavedCheck | undefined>;
+  /** Keeps the hash of a recovery code. An older code of this user stops working. */
+  setRecovery(userId: string, codeHash: string, createdAt: Date): Promise<void>;
+  /** When the code that works now was made. */
+  findRecovery(userId: string): Promise<Date | undefined>;
+  /** Uses up a code. False when it is not the one that works now. */
+  takeRecovery(userId: string, codeHash: string): Promise<boolean>;
   deleteUser(userId: string): Promise<void>;
   /** Counts one more use of `key` and returns the total. The count is dropped after `until`. */
   count(key: string, until: Date): Promise<number>;
@@ -61,6 +66,7 @@ export function memoryStore(): Store {
   const checks = new Map<string, SavedCheck>();
   const links = new Map<string, ShareLink>();
   const counts = new Map<string, number>();
+  const recovery = new Map<string, { codeHash: string; createdAt: Date }>();
   const ownCheck = (userId: string, id: string) => {
     const check = checks.get(id);
     return check?.userId === userId ? check : undefined;
@@ -114,7 +120,17 @@ export function memoryStore(): Store {
       if (!link || link.expiresAt <= now) return undefined;
       return structuredClone(checks.get(link.checkId));
     },
+    async setRecovery(userId, codeHash, createdAt) {
+      recovery.set(userId, { codeHash, createdAt });
+    },
+    async findRecovery(userId) {
+      return recovery.get(userId)?.createdAt;
+    },
+    async takeRecovery(userId, codeHash) {
+      return recovery.get(userId)?.codeHash === codeHash && recovery.delete(userId);
+    },
     async deleteUser(userId) {
+      recovery.delete(userId);
       for (const check of checks.values()) if (check.userId === userId) checks.delete(check.id);
       deleteLinks((link) => link.userId === userId);
     },

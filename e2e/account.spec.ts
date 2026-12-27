@@ -18,6 +18,17 @@ async function pressUntilAllowed(page: Page, button: string, result: Locator) {
   }).toPass({ timeout: 40_000, intervals: [11_000] });
 }
 
+/** Makes an account from the form on the page, and gives its recovery code. */
+async function signUp(page: Page, result: Locator) {
+  const kept = page.getByRole('button', { name: 'I have kept it' });
+  await pressUntilAllowed(page, 'Create account', kept);
+  const code = await page.locator('.code').innerText();
+  await expectAccessible(page);
+  await kept.click();
+  await expect(result).toBeVisible();
+  return code;
+}
+
 async function expectAccessible(page: Page) {
   await expect(page).toHaveTitle(/LabelGauge/);
   const { violations } = await new AxeBuilder({ page })
@@ -64,7 +75,7 @@ test('saves a check, shares it with someone else, and deletes everything', async
   await expect(page.getByText('Use a password of at least 10 characters.')).toBeVisible();
   await page.getByLabel('Password').fill(password);
   await expectAccessible(page);
-  await pressUntilAllowed(page, 'Create account', page.getByText('Saved.'));
+  await signUp(page, page.getByText('Saved.'));
   expect(sent.join()).not.toContain('%PDF');
 
   await page.getByRole('link', { name: 'Open the saved check' }).click();
@@ -99,7 +110,7 @@ test('saves a check, shares it with someone else, and deletes everything', async
   await expectAccessible(page);
 
   await page.getByText('Delete your account').click();
-  await page.getByLabel('Your password').fill(password);
+  await page.getByLabel('Your password').filter({ visible: true }).fill(password);
   await press(page, 'Delete my account and checks');
   await expect(heading(page)).toHaveText('Sign in to see saved checks');
   await page.getByLabel('Email').fill(email);
@@ -107,14 +118,14 @@ test('saves a check, shares it with someone else, and deletes everything', async
   await pressUntilAllowed(page, 'Sign in', page.getByText(/invalid email or password/i));
 });
 
-test('signs in and out', async ({ page }, { project }) => {
+test('signs in and out, and gets back in with the recovery code', async ({ page }, { project }) => {
   const email = `again-${project.name}-${Date.now()}@example.com`;
   await page.goto('/saved');
   await press(page, 'I am new here');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   const saved = page.getByRole('heading', { level: 1, name: 'Saved checks', exact: true });
-  await pressUntilAllowed(page, 'Create account', saved);
+  const code = await signUp(page, saved);
   await press(page, 'Sign out');
   await expect(heading(page)).toHaveText('Sign in to see saved checks');
   await page.goto('/saved');
@@ -122,4 +133,28 @@ test('signs in and out', async ({ page }, { project }) => {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await pressUntilAllowed(page, 'Sign in', saved);
+
+  // The password is forgotten, but the code was kept.
+  await press(page, 'Sign out');
+  await expect(heading(page)).toHaveText('Sign in to see saved checks');
+  await page.goto('/reset');
+  await expectAccessible(page);
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Recovery code').fill(code.toLowerCase());
+  await page.getByLabel('New password').fill('a different horse');
+  const changed = page.getByText('Your password is changed.');
+  await pressUntilAllowed(page, 'Change my password', changed);
+  await page.getByRole('link', { name: 'Sign in' }).last().click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('a different horse');
+  await pressUntilAllowed(page, 'Sign in', page.getByRole('button', { name: 'Sign out' }));
+
+  // A code works once.
+  await page.goto('/reset');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Recovery code').fill(code);
+  await page.getByLabel('New password').fill(password);
+  await press(page, 'Change my password');
+  await expect(page.getByRole('main').getByRole('alert').filter({ hasText: /\S/ })).toBeVisible();
+  await expect(changed).toHaveCount(0);
 });

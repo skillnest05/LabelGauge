@@ -271,7 +271,7 @@ describe('details that run together on a pack', () => {
 
   it.each([
     ['MADE IN P.R.C.', 'P.R.C.'],
-    ['Made in U.K. for Tarana Crafts', 'U.K. for Tarana Crafts'],
+    ['Made in U.K. for Tarana Crafts', 'U.K.'],
     ['Country of origin: U.S.A', 'U.S.A'],
     ['Made in India. Store in a dry place.', 'India'],
     ['Product of Thailand.', 'Thailand'],

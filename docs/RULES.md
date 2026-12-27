@@ -20,7 +20,7 @@ Checked for newer amendments on 24 December 2026.
 
 No amendment after 21 September 2026 was found. Check again every three months.
 
-On 27 December 2026 rules 6(1)(da), 6(1)(f), 6(3), 6(4), 6(9), 14 to 17, 18(5) and 18(6) were read from [a law firm's copy of the rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) for LG-19, LG-20 and LG-21.
+On 27 December 2026 rules 6(1)(da), 6(1)(f), 6(3), 6(4), 6(9), 14 to 17, 18(5) and 18(6) were read from [a law firm's copy of the rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) for LG-19, LG-20 and LG-21, and rules 6(1)(e), 11, 12(6) and 18(2-A) for LG-22 and LG-23.
 
 **Not checked:** whether the pack holds what it says, the number of pieces or sheets, the price of each piece under rule 14, marks on each piece, and outer wrappers.
 
@@ -42,6 +42,9 @@ From 1 February 2026, pan masala packs of 10 g or less are no longer exempt.
 | Which stickers are allowed? | One with a lower MRP that leaves the printed MRP readable, rule 6(3). Anything that covers or changes a detail or the price fails (LG-19). Rule 6(9) lets an importer add a label, but not hide what is printed. Artwork has no stickers, so there it does not apply |
 | When are dimensions "relevant"? | Rules 14 to 17 name cloth goods, sheets and containers. The user says whether buyers need the size (LG-20). No number fails. A size without a metric unit gives Needs review |
 | Which goods need a best before date? | General goods that can become unfit to eat, drink or chew (LG-21). Rule 6(1)(da) leaves out goods for which another law sets the date, so food and cosmetics do not get this check |
+| When do details contradict each other? | The details must be true and clear, and rule 18(2-A) bans two MRPs on the same pack. A best before date earlier than the date of making fails (LG-22). A second price, a second quantity of the same kind, or a country that does not fit the rest gives Needs review, because one of them may belong to something else |
+| Which claims are misleading? | The MRP includes all taxes, rule 6(1)(e), so "taxes extra" beside it fails on artwork (LG-23) and gives Needs review on a photo. "25% extra" or "50 g free" gives Needs review, because rule 12(6) bans words that make the quantity look larger. Other claims, such as "clinically proven", are not judged |
+| Must consumer care repeat an address that the pack already gives? | No. "At the above address" counts as the address, and the user confirms it |
 | Is "24 months from manufacture" enough? | The rule asks for the date, month and year, so anything less gives Needs review, not a Fail |
 
 ## Online listings
@@ -55,10 +58,11 @@ Rule 6(10) asks shopping sites to show the details of rule 6(1), except the mont
 | Month and year | Not needed |
 | Dimensions | Needed when buyers need the size. Missing is a Fail |
 | Best before date | Rule 6(10) leaves out only the month and year of manufacture, but this date differs from pack to pack. Missing gives Needs review |
+| Contradictions and claims about tax or free goods | Checked. A second price is not a problem, because shops show their own price beside the MRP |
 | Letter size, spacing, contrast, place, stickers | Not checked, because they are rules for packs |
 
 ## Letter sizes from photos
-The user marks a length they know, or the four corners of a flat panel. The measured height then has a margin of 10%, and never less than 0.1 mm. A Fail or a Pass is given only when the whole margin is on one side of the limit. Everything else is Needs review.
+The size comes from our printed card in the photo, a length the user marks, or the four corners of a flat panel. With marks, the measured height has a margin of 10%, and never less than 0.1 mm. With the card the margin is wider, and grows with the distance from it. A Fail or a Pass is given only when the whole margin is on one side of the limit. Everything else is Needs review.
 
 Food and cosmetics always get at least one Needs review, because other laws set some of their details.
 

@@ -10,14 +10,15 @@ A pack sold in India must show details such as the MRP, unit price and net quant
 
 ## What it does
 
-1. Reads the label PDF, photos of a pack or the text of an online listing, in your browser. Checking uploads nothing.
-2. Fills in the details and asks you to confirm them.
-3. Measures the letters in millimetres and runs 21 checks. Each result shows its rule number and its place on the artwork. On photos it can measure letters after you mark one length you know.
-4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
-5. Saves a check and shares a report link, if you make an account.
-6. Downloads the report as a PDF, or for Word if you want to edit it.
+1. Reads the label PDF, photos of a pack or an online listing. Files and photos are read in your browser, and checking uploads none of them. For a listing you give its link, its text or screenshots.
+2. Works out what kind of product it is, fills in the details and asks you to confirm them. What it read clearly needs one look. What it is not sure about is marked yellow.
+3. Measures the letters in millimetres and runs 23 checks. Each result shows its rule number and its place on the artwork. On photos it measures letters when [a printed card](https://labelgauge.vercel.app/gauge-card) is in the picture, or after you mark one length you know.
+4. Looks for details that contradict each other, such as two prices or a best before date earlier than the date of making, and for misleading claims, such as taxes on top of the MRP.
+5. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
+6. Saves a check and shares a report link, if you make an account.
+7. Downloads the report as a PDF, or for Word if you want to edit it.
 
-**For teams that inspect packs in shops or online**, it also records inspections with photos, notes and history. Inspectors see their own cases. Supervisors see the whole team, decide on cases and invite people. The barcode links every inspection of the same product and shows which checks failed again. There is search, a dashboard with common problems and repeat offenders, and an Excel download.
+**For teams that inspect packs in shops or online**, it also records inspections with photos, notes and history. Inspectors see their own cases. Supervisors see the whole team, decide on cases and invite people. The barcode is read from the photo or typed in. It links every inspection of the same product and shows which checks failed again. There is search, a dashboard with common problems and repeat offenders, and an Excel download.
 
 It can be [installed as an app](https://labelgauge.vercel.app/install) on a phone or computer, free and without an app store. The installed app checks labels without internet.
 
@@ -62,9 +63,15 @@ The latest round used 16 more packs, such as a power bank, zip bags, staples and
 
 Then the reader learned to read text that runs sideways, prices and dates that are stamped without a caption, sizes and best before dates. The next round tested that on 22 new packs, such as a shoe box, pens, a plug and detergent. The first run got 100 of 150 details right, about as many as the round before. 30 were empty, 16 were wrong but marked as not sure, and four were wrong without a warning: a date read as the price, a phone number stuck to an email address, and two addresses with a part missing. All four are fixed and have a test. With those fixes the same photos now give 114, but the first run is the fairer figure. Of the names 12 of 20 were right, and of the whole addresses 3 of 9.
 
-The latest round used 18 other packs, such as talc, lip balm, sunscreen, soap and a mosquito refill. The first run got 103 of 137 details right. 18 were empty, 14 were wrong but marked as not sure, and two were wrong without a warning: "P" for "Made in P.R.C.", which is fixed and has a test, and a whole address with two other lines in front of it. Of the product names 8 of 13 were right, and of the whole addresses 12 of 15. Over the last five rounds that makes 397 of 589, so expect about two of three details to be filled in correctly. Take a sharp, flat, close photo, and check every detail, the name and address most of all.
+The next round used 18 other packs, such as talc, lip balm, sunscreen, soap and a mosquito refill. The first run got 103 of 137 details right. 18 were empty, 14 were wrong but marked as not sure, and two were wrong without a warning: "P" for "Made in P.R.C.", which is fixed and has a test, and a whole address with two other lines in front of it. Of the product names 8 of 13 were right, and of the whole addresses 12 of 15.
 
-Letters in photos were measured on 20 made-up photos with exact marks: 126 of 130 details could be measured, and the largest error was 8%. The check allows for 10%. Marks made by hand add their own error, and no real pack has been compared with a ruler yet. On nine details of six photos of real packs, we measured the height of the digits in the photo by hand. The app measured six of them, all within 8% of ours, and said that the other three were not clear enough.
+The latest round used 16 other packs, and tested the final answers too. What the rules should say was written down before the first run. LabelGauge said so for 15 of 16, with no wrong Fail and no wrong Pass. That is less than it sounds, because no photo showed a whole pack, so the right answer was nearly always Needs review. The other pack was too old for these rules, which the app knows only once the date is confirmed. Of the details, 42 of 66 were right and one was wrong without a warning: "India For EXPORT ONLY" as the country, which is fixed. Of the product names 4 of 7 were right, and of the whole addresses 6 of 14.
+
+Then the details of the three most complete packs were confirmed, as a careful user would. One was refused as too old. The other two got a Fail they did not deserve: they say "contact us at the above address", and LabelGauge wanted the address again. That is fixed and has a test.
+
+Over the last six rounds that makes 439 of 655 details, so expect about two of three to be filled in correctly. Take a sharp, flat, close photo, and check every detail, the name and address most of all.
+
+Letters in photos were measured on 20 made-up photos. With exact marks, 125 of 130 details could be measured, and the largest error was 8%. With the printed card and no marks, it was 102 of 127 and 17%. Every error was inside the margin that the check leaves. Marks made by hand add their own error, and no real pack has been compared with a ruler yet. On nine details of six photos of real packs, we measured the height of the digits in the photo by hand. The app measured six of them, all within 8% of ours, and said that the other three were not clear enough.
 
 ## Run it
 
@@ -93,14 +100,15 @@ These need Google Chrome.
 
 - It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol or wholesale packs. It does not weigh or count what is inside.
 - It cannot see stickers or changed prices by itself, so it asks you. It suggests sizes and best before dates when it can read them, and says where the details are on a photo, but you confirm them. An open answer is Needs review.
-- A photo shows no real sizes until you mark one. Even then, sizes near the limit are Needs review. Light and shadow change the contrast in a photo, so low contrast is never a Fail.
+- A photo shows no real sizes without the printed card or a length you mark. Even then, sizes near the limit are Needs review. Light and shadow change the contrast in a photo, so low contrast is never a Fail.
 - Photos are read in English only. Shiny, curved, blurred or hand-held packs are harder to read.
 - The photo reader is about 30 MB. It loads the first time you use photos, and the browser then keeps it.
 - Without internet, the installed app cannot sign in or save checks, and it reads photos only after it has read one with internet.
-- An online listing is checked from its copied text or a screenshot. LabelGauge does not visit shopping sites by itself.
+- LabelGauge opens only the one product page you give it, and obeys the site's rules for robots. In our tests Amazon, Flipkart and 1mg opened. BigBasket, JioMart and Meesho refused, and some shops send an empty page. Paste the text or add a screenshot then.
 - A person can be in one team. A team can have 50 people, 2,000 inspections and 300 photos, to stay inside the free database.
 - Text turned into shapes has to be marked and typed in by hand.
-- Email addresses are not verified, and a forgotten password cannot be reset yet.
+- A forgotten password is reset with the recovery code you get when you sign up. Emails to confirm an address or reset a password are sent only if the owner of the site sets up a free Brevo account.
+- It finds misleading claims about taxes and free goods, and details that contradict each other. It cannot judge other claims, such as "clinically proven".
 - It is a checking aid, not legal advice.
 
 ## Documents

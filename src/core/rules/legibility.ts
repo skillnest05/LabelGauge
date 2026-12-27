@@ -1,4 +1,4 @@
-import { requiredLetterMm } from './panel';
+import { ANY_PANEL_MM, requiredLetterMm } from './panel';
 import { at, compareSize, mm, worst } from './shared';
 import type {
   FieldName,
@@ -147,6 +147,22 @@ function checkHeight(letters: MeasuredLetters, label: string, minimumMm: number)
   };
 }
 
+/** Nobody measured the panel. Letters may still be too small, or large enough, for every size. */
+function checkHeightOnAnyPanel(letters: MeasuredLetters, label: string): Outcome | null {
+  const { least, most } = ANY_PANEL_MM;
+  const smallestAllowed = checkHeight(letters, label, least);
+  if (smallestAllowed?.verdict === 'fail') return smallestAllowed;
+  const largestNeeded = checkHeight(letters, label, most);
+  if (!largestNeeded || largestNeeded.verdict === 'pass') return largestNeeded;
+  const { actual } = largestNeeded;
+  return {
+    verdict: 'review',
+    message: `Enter the size of the main panel to check the letters in the ${label}.`,
+    expected: `${mm(least)} to ${mm(most)}, by the size of the panel`,
+    ...(actual && { actual }),
+  };
+}
+
 function checkWidth(
   { narrowest, narrowestOther, errorMm }: MeasuredLetters,
   label: string,
@@ -186,6 +202,7 @@ export const legibilityRules: Rule[] = [
     clause: 'Rule 7(2), Table I',
     effectiveFrom: V1_START,
     check(facts) {
+      if (!facts.panel) return checkLetters(facts, checkHeightOnAnyPanel);
       const minimumMm = requiredLetterMm(facts);
       return checkLetters(facts, (letters, label) => checkHeight(letters, label, minimumMm));
     },

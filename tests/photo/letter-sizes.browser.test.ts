@@ -4,11 +4,13 @@ import type { PhotoLine, PhotoWord } from '../../src/core/photo/lines';
 import { distance, type PhotoScale, type Point } from '../../src/core/photo/scale';
 import type { Letters } from '../../src/core/rules/types';
 import type { ArtworkPage } from '../../src/pdf/artwork';
-import { readPages } from '../../src/pdf/read-label';
+import type { LoadedLabel } from '../../src/pdf/load';
+import { readPages, type LabelReading } from '../../src/pdf/read-label';
 import { lettersOf, photoMeasurer } from '../../src/photo/measure-photo';
 import { readPhotos } from '../../src/photo/read-photos';
-import { PHOTO_SIZES } from '../../src/site/accuracy';
+import { CARD_SIZES, PHOTO_SIZES } from '../../src/site/accuracy';
 import { practice, unseen, type Label } from './score';
+import { withCard } from './with-card';
 import { cornersIn, SHOTS, takePhoto, type Shot } from './take-photo';
 
 const DOTS_PER_UNIT = 10;
@@ -184,10 +186,15 @@ const isWide = ([a, b, , d]: Point[]) =>
   a !== undefined && b !== undefined && d !== undefined && distance(a, b) > distance(a, d);
 
 /** Compares the letters in a photo with the same letters in the artwork, where sizes are exact. */
-async function compare({ pages }: Label, shot: Shot) {
+async function compare({ pages }: Label, shot: Shot, cardDegrees?: number) {
   const page = (await pages())[0];
   if (!page) throw new Error('The label has no page');
   const { suggestions: exact } = await readPages([page]);
+  if (cardDegrees !== undefined) {
+    const photo = await readPhotos([await takePhoto(await withCard(page, cardDegrees), shot)]);
+    if (!photo.cards?.[0]) throw new Error('The card was not found');
+    return differences(exact, photo);
+  }
   const photo = await readPhotos([
     await withDots(await takePhoto(page, shot), cornersIn(page, shot)),
   ]);
@@ -197,7 +204,10 @@ async function compare({ pages }: Label, shot: Shot) {
   const upright = { kind: 'flat', corners, ...sizes } as PhotoScale;
   const turned = { ...upright, widthMm: sizes.heightMm, heightMm: sizes.widthMm } as PhotoScale;
   const scale = isWide(corners) === page.widthMm > page.heightMm ? upright : turned;
-  const { reading } = photo.measureWith?.([scale]) ?? photo;
+  return differences(exact, photo.measureWith?.([scale]) ?? photo);
+}
+
+function differences(exact: LabelReading['suggestions'], { reading, close }: LoadedLabel) {
   const found = (Object.keys(exact) as (keyof typeof exact)[]).flatMap((field) => {
     // The published results are about the required details, which have a least height.
     if (field === 'dimensions' || field === 'bestBefore') return [];
@@ -210,7 +220,7 @@ async function compare({ pages }: Label, shot: Shot) {
     });
     return [{ errors, isOutside: errors.some(({ by }) => Math.abs(by) > (seen.errorMm ?? 0)) }];
   });
-  photo.close();
+  close();
   return found;
 }
 
@@ -221,32 +231,53 @@ it('measures the letters on a photo of a whole label', { timeout: 60_000 }, asyn
   expect(found.some(({ isOutside }) => isOutside)).toBe(false);
 });
 
-it.runIf(import.meta.env.MODE === 'photos')(
-  'keeps the published accuracy of letter heights',
+it.each([0, 14, 90, 180])(
+  'finds the printed card when it is turned by %i degrees, and measures with it',
+  { timeout: 60_000 },
+  async (degrees) => {
+    const found = await compare(practice[1] as Label, SHOTS[1] as Shot, degrees);
+    expect(found.filter(({ errors }) => errors.length > 0).length).toBeGreaterThan(3);
+    expect(found.some(({ isOutside }) => isOutside)).toBe(false);
+  },
+);
+
+/** What a run on several labels comes to, in the words of the published figures. */
+function summary(photos: number, found: ReturnType<typeof differences>) {
+  const shares = found.flatMap(({ errors }) => errors.map(({ share }) => share));
+  return {
+    photos,
+    details: found.length,
+    measured: found.filter(({ errors }) => errors.length > 0).length,
+    largestErrorPercent: Math.ceil(Math.max(...shares) * 100),
+    outsideMargin: found.filter(({ isOutside }) => isOutside).length,
+  };
+}
+
+const labels = [...unseen.slice(10), ...practice.slice(10, 20)];
+it.runIf(import.meta.env.MODE === 'photos').each([
+  ['marked by hand', PHOTO_SIZES, undefined],
+  ['with the printed card', CARD_SIZES, [0, 8, 90, -12]],
+] as const)(
+  'keeps the published accuracy of letter heights: %s',
   { timeout: 300_000 },
-  async () => {
-    const labels = [...unseen.slice(10), ...practice.slice(10, 20)];
+  async (_, published, degrees) => {
     const queue = [...labels.entries()];
-    const found: Awaited<ReturnType<typeof compare>> = [];
+    const found: ReturnType<typeof differences> = [];
     await Promise.all(
       [1, 2, 3].map(async () => {
         for (let next = queue.shift(); next; next = queue.shift()) {
-          found.push(...(await compare(next[1], SHOTS[next[0] % SHOTS.length] as Shot)));
+          const [i, label] = next;
+          const shot = SHOTS[i % SHOTS.length] as Shot;
+          found.push(...(await compare(label, shot, degrees?.[i % degrees.length])));
         }
       }),
     );
-    const shares = found.flatMap(({ errors }) => errors.map(({ share }) => share));
-    const now = {
-      photos: labels.length,
-      details: found.length,
-      measured: found.filter(({ errors }) => errors.length > 0).length,
-      largestErrorPercent: Math.ceil(Math.max(...shares) * 100),
-      outsideMargin: found.filter(({ isOutside }) => isOutside).length,
-    };
-    const { photos, details, measured, largestErrorPercent, outsideMargin } = PHOTO_SIZES;
-    expect(now).toMatchObject({ photos, details, outsideMargin });
+    const now = summary(labels.length, found);
+    console.info(JSON.stringify(now));
+    const { photos, outsideMargin } = published;
+    expect(now).toMatchObject({ photos, outsideMargin });
     // Another computer can draw a photo a little differently, and measure one detail more.
-    expect(now.measured).toBeGreaterThanOrEqual(measured);
-    expect(now.largestErrorPercent).toBeLessThanOrEqual(largestErrorPercent);
+    expect(now.measured).toBeGreaterThanOrEqual(published.measured);
+    expect(now.largestErrorPercent).toBeLessThanOrEqual(published.largestErrorPercent);
   },
 );

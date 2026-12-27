@@ -667,4 +667,66 @@ describe('findDetails on layouts from real packs', () => {
     const larger = lines.map((line, i) => (i === 4 ? { ...line, sizeMm: 9 } : line));
     expect(findDetails(larger).commonName[0]?.value.text ?? '').not.toContain('India');
   });
+
+  it('reads "Nett Wt."', () => {
+    const { netQuantity } = findDetails(label('Nett Wt. : 300g.'));
+    expect(netQuantity[0]?.value).toMatchObject({ kind: 'mass', amountMilli: 300_000 });
+  });
+
+  it('does not take the sign of an open jar or a tiny part for the quantity', () => {
+    expect(findDetails(label('Tarana', '12M', '6 M', '0.04g')).netQuantity).toEqual([]);
+    const { netQuantity } = findDetails(label('Tarana', '12M', '', '150 mle'));
+    expect(netQuantity.map(({ value }) => value.amountMilli)).toEqual([150_000]);
+  });
+
+  it.each([
+    ['Made in India For EXPORT ONLY', 'India'],
+    ['Country of Origin: United Arab Emirates', 'United Arab Emirates'],
+    ['Made in P.R.C.', 'P.R.C.'],
+  ])('reads the country in "%s"', (text, country) => {
+    expect(findDetails(label(text)).countryOfOrigin[0]?.value.text).toBe(country);
+  });
+
+  it('prefers the price that the quantity costs to another number after the caption', () => {
+    const { mrp } = findDetails(
+      label('Net Qty: 250 ml', '', 'MRP: ₹2', '', '<Rs.5.04/ml>', '', '1259.00'),
+    );
+    expect(mrp[0]).toMatchObject({ value: { paise: 125_900 }, isGuess: true });
+    expect(mrp.every(({ isGuess }) => isGuess)).toBe(true);
+  });
+
+  it('keeps a price that the quantity does not cost when there is no better one', () => {
+    const { mrp } = findDetails(label('Net Qty: 250 ml', 'MRP: ₹200.00', 'USP: ₹1.00/ml'));
+    expect(mrp).toHaveLength(1);
+    expect(mrp[0]?.value.paise).toBe(20_000);
+    expect(mrp[0]?.isGuess).toBeFalsy();
+  });
+
+  it.each([
+    ['Contact us at the above marketed by address', 'at the above marketed by address'],
+    ['write to "Customer Care" at the Brand Owner address', 'at the Brand Owner address'],
+    ['Write To: "Manufactured by" Address', 'Manufactured by Address'],
+    ['Reach the officer at Regd. Office.', 'at Regd. Office'],
+  ])('takes the words of "%s" for the address of consumer care', (text, address) => {
+    const lines = label(
+      'Marketed by: Tarana Crafts Ltd., 7 Lake Road, Sonitpur - 784 105',
+      '',
+      text,
+      'Customer Care No.: 1800 000 1234',
+      'Email: care@tarana.example',
+    );
+    const [contact] = findDetails(lines).consumerCare;
+    expect(contact).toMatchObject({
+      value: { address, phone: '1800 000 1234', email: 'care@tarana.example' },
+      isGuess: true,
+    });
+  });
+
+  it('does not make up an address when the pack points to none', () => {
+    const lines = label(
+      'For mfg. unit address, read the first letter of the batch no.',
+      'Customer Care No.: 1800 000 1234',
+    );
+    expect(findDetails(lines).consumerCare[0]?.value.address).toBe('');
+  });
 });

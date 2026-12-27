@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/rules',
     '/tools/unit-price-calculator',
     '/tools/label-text-size',
+    '/gauge-card',
     '/accuracy',
     '/install',
     '/privacy',

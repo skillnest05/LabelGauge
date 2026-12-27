@@ -30,6 +30,9 @@ describe('readAmount', () => {
     ['500 g (4 x 125 g)', 'mass', 500_000, 'g'],
     ['75 g x 3', 'mass', 225_000, 'g'],
     ['3 bars x 75 g', 'mass', 225_000, 'g'],
+    ['250 ml ℮', 'volume', 250_000, 'ml'],
+    ['250 mle', 'volume', 250_000, 'ml'],
+    ['75 g e', 'mass', 75_000, 'g'],
   ])('reads "%s"', (text, kind, amountMilli, unitShown) => {
     expect(readAmount(plain(text))?.value).toEqual({ kind, amountMilli, unitShown });
   });

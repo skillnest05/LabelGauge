@@ -15,6 +15,9 @@ import {
   LAST_ROUND,
   LATEST_PHOTOS,
   PHOTO_SIZES,
+  CARD_SIZES,
+  VERDICTS,
+  CONFIRMED_VERDICTS,
 } from '../../site/accuracy';
 
 export const metadata: Metadata = {
@@ -157,11 +160,14 @@ export default function Page() {
             photos.
           </li>
           <li>
-            Letters in a photo can be measured once you mark a real size on it. On{' '}
-            {PHOTO_SIZES.photos} made-up photos with exact marks, {PHOTO_SIZES.measured} of{' '}
-            {PHOTO_SIZES.details} details could be measured. The largest error was{' '}
-            {PHOTO_SIZES.largestErrorPercent}%, and the check allows for 10%. Marks made by hand add
-            their own error, and no real pack has been compared with a ruler yet.
+            Letters in a photo can be measured with our printed card in it, or once you mark a real
+            size. With the card, {CARD_SIZES.measured} of {CARD_SIZES.details} details could be
+            measured on {CARD_SIZES.photos} made-up photos, and the largest error was{' '}
+            {CARD_SIZES.largestErrorPercent}%. Every error was inside the margin that the check
+            leaves. With marks, on {PHOTO_SIZES.photos} made-up photos with exact marks,{' '}
+            {PHOTO_SIZES.measured} of {PHOTO_SIZES.details} details could be measured. The largest
+            error was {PHOTO_SIZES.largestErrorPercent}%, and the check allows for 10%. Marks made
+            by hand add their own error, and no real pack has been compared with a ruler yet.
           </li>
           <li>
             Photos of real packs are much harder, because packs are curved, creased and held in a
@@ -174,17 +180,31 @@ export default function Page() {
             never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
-            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
-            five rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest six
+            rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
+          </li>
+          <li>
+            The answers matter more than the details. For the {VERDICTS.packs} packs of the last
+            round we wrote down what the rules should say before the first run. LabelGauge said so
+            for {VERDICTS.asExpected}, and gave no wrong Fail and no wrong Pass. That is less than
+            it sounds: no photo showed a whole pack, so the right answer was nearly always Needs
+            review. The other pack was too old for these rules, which it only knows once you confirm
+            the date.
+          </li>
+          <li>
+            Then we confirmed the details of the {CONFIRMED_VERDICTS.packs} most complete packs, as
+            you would. {CONFIRMED_VERDICTS.wrongFailsFirst} of them got a Fail they did not deserve:
+            for complaints they say “at the above address”, and LabelGauge wanted the address again.
+            That is fixed, and no wrong Fail is left on these three.
           </li>
           <li>
             Product names are the weakest part, and addresses change a lot from round to round. In
             the last round it got {LAST_ROUND.namesRight} of {LAST_ROUND.names} product names and{' '}
-            {LAST_ROUND.addressesRight} of {LAST_ROUND.addresses} whole addresses right. In the
-            round before, only 3 of 9 addresses were right. Earlier rounds compared only a part of
-            each address, such as its PIN code, and one of them left out names and addresses. Read
-            both yourself.
+            {LAST_ROUND.addressesRight} of {LAST_ROUND.addresses} whole addresses right. In the two
+            rounds before, 12 of 15 and 3 of 9 addresses were right. Earlier rounds compared only a
+            part of each address, such as its PIN code, and one of them left out names and
+            addresses. Read both yourself.
           </li>
           <li>
             In those photos,{' '}
@@ -195,9 +215,10 @@ export default function Page() {
             company that made the plastic case given as the maker, twice one of two factories
             without asking which, a price of Rs 2 499 read as Rs 2, a product name where the pack
             also gives a generic name, a date read as the price, a phone number stuck to an email
-            address, two addresses with a part missing, “P” for “Made in P.R.C.”, and a whole
-            address with two other lines in front of it. We changed the reader for all but the last.
-            The rest were empty or marked as not sure, so check every detail.
+            address, two addresses with a part missing, “P” for “Made in P.R.C.”, a whole address
+            with two other lines in front of it, and “India For EXPORT ONLY” as the country. We
+            changed the reader for all but the address with two lines too many. The rest were empty
+            or marked as not sure, so check every detail.
           </li>
         </ul>
       </section>

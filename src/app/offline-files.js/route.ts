@@ -37,6 +37,7 @@ export function GET() {
     ...filesIn('public/report-fonts', '/report-fonts'),
     '/panel-font.woff',
     '/sample-label.pdf',
+    '/gauge-card.pdf',
   ];
   const pages = [...sitemap().map(({ url }) => new URL(url).pathname), '/offline'];
   const list = {

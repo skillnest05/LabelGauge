@@ -3,7 +3,9 @@ import { memoryAdapter } from 'better-auth/adapters/memory';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { betterAuth, type BetterAuthOptions } from 'better-auth/minimal';
 import type { Db, MongoClient } from 'mongodb';
+import { PASSWORD_LENGTH } from '../account/types';
 import { ApiError } from './http';
+import { checkMail, resetMail, type Mail, type SendMail } from './mail';
 
 type Adapter = NonNullable<BetterAuthOptions['database']>;
 export interface AuthDatabase {
@@ -19,16 +21,26 @@ export function mongoAuthDatabase(db: Db, client: MongoClient, transaction = tru
   return { adapter: mongodbAdapter(db, { client, transaction }) };
 }
 
-export const PASSWORD_LENGTH = { least: 10, most: 128 };
-
 export function createAuth(options: {
   database: AuthDatabase;
   secret: string;
   siteUrl: string;
   limitRequests: boolean;
   onDeleteUser: (userId: string) => Promise<void>;
+  /** Without it, no emails are sent, and people get back in with their recovery code. */
+  sendMail?: SendMail | undefined;
+  /** Finishes work after the answer was sent, so the time says nothing about an account. */
+  inBackground?: (work: Promise<unknown>) => void;
 }) {
-  const { database, secret, siteUrl, limitRequests, onDeleteUser } = options;
+  const { database, secret, siteUrl, limitRequests, onDeleteUser, sendMail, inBackground } =
+    options;
+  const send = async (mail: Mail) => {
+    try {
+      await sendMail?.(mail);
+    } catch (error) {
+      console.error('LabelGauge mail', error);
+    }
+  };
   return betterAuth({
     appName: 'LabelGauge',
     baseURL: siteUrl,
@@ -39,7 +51,20 @@ export function createAuth(options: {
       enabled: true,
       minPasswordLength: PASSWORD_LENGTH.least,
       maxPasswordLength: PASSWORD_LENGTH.most,
+      revokeSessionsOnPasswordReset: true,
+      ...(sendMail && {
+        sendResetPassword: ({ user, url }: { user: { email: string }; url: string }) =>
+          send(resetMail(user.email, url)),
+      }),
     },
+    ...(sendMail && {
+      emailVerification: {
+        sendOnSignUp: true,
+        sendVerificationEmail: ({ user, url }: { user: { email: string }; url: string }) =>
+          send(checkMail(user.email, url)),
+      },
+    }),
+    ...(inBackground && { advanced: { backgroundTasks: { handler: inBackground } } }),
     user: {
       deleteUser: {
         enabled: true,

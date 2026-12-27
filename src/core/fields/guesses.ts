@@ -7,6 +7,7 @@ import type {
   UnitPrice,
 } from '../rules/types';
 import type { Suggestion } from './find';
+import { readReference } from './contact';
 import { readParty } from './party';
 import {
   below,
@@ -84,18 +85,28 @@ function isInTable(row: Row, rows: Row[]): boolean {
   return inColumn.length >= 5;
 }
 
+/** "12M" in the sign of an open jar: how many months it keeps once opened. */
+const OPEN_JAR = /^\W*(?:[369]|12|18|24|30|36)\s?M\W*$/;
+
 /** A line that says only "500 g", or "625 ml (385 g)". */
 export function guessQuantity(rows: Row[]): Guess<'netQuantity'>[] {
   return rows.flatMap((row) => {
     const amount = readAmount(row.plain.text);
+    if (OPEN_JAR.test(row.plain.text)) return [];
     // A colon is left over from a caption that could not be read.
     const isWholeLine =
       amount &&
       /^\s*:?\s*$/.test(row.plain.text.slice(0, amount.start)) &&
-      /^\s*(?:\(.*|\+.*(?:extra|free)\W*|net(?!\p{L}).*)?$/iu.test(
+      /^\s*(?:[e℮]|\(.*|\+.*(?:extra|free)\W*|net(?!\p{L}).*)?$/iu.test(
         row.plain.text.slice(amount.end),
       );
-    if (!isWholeLine || amount.value.kind === 'count' || isInTable(row, rows)) return [];
+    if (
+      !isWholeLine ||
+      amount.value.kind === 'count' ||
+      amount.value.amountMilli < 500 ||
+      isInTable(row, rows)
+    )
+      return [];
     const flow = flowOf(row, 0);
     const text = printed(flow, 0, flow.text.length);
     return [guess(flow, { ...amount, value: { ...amount.value, text } })];
@@ -237,10 +248,10 @@ export function guessPrice(
     .sort((a, b) => +fits(b.value.paise, expected) - +fits(a.value.paise, expected));
 }
 
-/** "350" alone can be anything, unless it is what 200 ml at ₹1.75 per ml costs. */
+/** "350" or "350.00" alone can be anything, unless it is what 200 ml at ₹1.75 per ml costs. */
 function loneNumber(text: string, expected: number[]): Read<{ paise: number }> | undefined {
-  const number = /^\s*(\d{2,5})\s*$/.exec(text)?.[1];
-  const paise = Number(number) * 100;
+  const number = /^\s*(\d{2,5}(?:\.\d{2})?)\s*$/.exec(text)?.[1];
+  const paise = Math.round(Number(number) * 100);
   return number !== undefined && fits(paise, expected)
     ? { value: { paise }, start: 0, end: text.length }
     : undefined;
@@ -348,6 +359,26 @@ export function completeContact(
     parts: [...contact.parts, ...flows.flatMap((flow) => partsOf(flow, 0, flow.text.length))],
     isGuess: true,
   };
+}
+
+/** Fills in a missing address with the words that point to it, as in "at the above address". */
+export function withReference(
+  contact: Suggestion<ConsumerCare>,
+  rows: Row[],
+): Suggestion<ConsumerCare> {
+  if (contact.value.address !== '') return contact;
+  for (const row of rows) {
+    const flow = flowOf(row, 0);
+    const reference = readReference(flow.text);
+    if (reference) {
+      return {
+        value: { ...contact.value, address: reference.value },
+        parts: [...contact.parts, ...partsOf(flow, reference.start, reference.end)],
+        isGuess: true,
+      };
+    }
+  }
+  return contact;
 }
 
 /** An email address or phone number, with the other one if it is close by. */

@@ -14,11 +14,13 @@ import type {
   Source,
   Stickers,
 } from '../core/rules/types';
+import { kindFrom, PRODUCT_KINDS, type ProductKind } from './product-kinds';
 import type { LabelReading, Measured, MeasuredSuggestions } from '../pdf/read-label';
 
 /** What the user says about the pack. Numbers stay as typed until the check. */
 export interface PackAnswers extends Product {
   source: Source;
+  kind: ProductKind;
   placement: Placement | null;
   stickers: Stickers | null;
   shape: Panel['shape'];
@@ -50,14 +52,10 @@ export function emptyPack(today: string): PackAnswers {
     source: 'artwork',
     placement: null,
     stickers: null,
-    category: 'general',
-    special: 'none',
+    ...answersOfKind('other'),
     imported: false,
     packedByAnotherCompany: false,
-    mayUseWhenPacked: false,
     hasQrForDetails: false,
-    sizeMatters: null,
-    goesOff: null,
     shape: 'box',
     marking: 'printed',
     heightMm: '',
@@ -66,6 +64,23 @@ export function emptyPack(today: string): PackAnswers {
     surfaceCm2: '',
     packedOn: today,
     inEnglishOrHindi: true,
+  };
+}
+
+/** Everything that choosing a kind of product answers. */
+export const answersOfKind = (kind: ProductKind) => ({ kind, ...PRODUCT_KINDS[kind].answers });
+
+/** What the words on a pack say about the product. They are first answers that the user can change. */
+export function productFrom(details: Details, { lines }: LabelReading): Partial<PackAnswers> {
+  const text = lines.map(({ line }) => line.text).join('\n');
+  const kind = kindFrom(details.commonName.values.text ?? '', text);
+  const { countryOfOrigin: origin, importer } = details;
+  const isFromAbroad = origin.answer === 'present' && !/india/i.test(origin.values.text ?? '');
+  const imported = importer.answer === 'present' || isFromAbroad;
+  return {
+    ...(kind && answersOfKind(kind)),
+    imported,
+    packedByAnotherCompany: !imported && details.packer.answer === 'present',
   };
 }
 
@@ -209,6 +224,16 @@ export interface ScaleDraft {
   widthMm: string;
   heightMm: string;
   lengthMm: string;
+  /** Found by itself, from the printed card in the photo. */
+  isCard?: true;
+}
+
+/** The printed card in a photo, ready to use. Its size can still be corrected. */
+export function scaleOfCard(card: PhotoScale | undefined): ScaleDraft | undefined {
+  if (card?.kind !== 'flat') return undefined;
+  const { corners, widthMm, heightMm } = card;
+  const sizes = { widthMm: String(widthMm), heightMm: String(heightMm), lengthMm: '' };
+  return { kind: 'flat', points: corners, ...sizes, isCard: true };
 }
 
 export function newScale(
@@ -245,11 +270,16 @@ export function scaleFrom(draft: ScaleDraft): PhotoScale | undefined {
   return isUsable(scale) ? scale : undefined;
 }
 
-/** A pack in the hand was packed in the month printed on it. The user can still change it. */
-export function packedOnFrom({ madeOn }: Details): Partial<PackAnswers> {
+/**
+ * A pack in the hand was packed in the month printed on it. Without a clear month, or with one that
+ * has not come yet, today counts.
+ */
+export function withPackingDate(pack: PackAnswers, { madeOn }: Details): PackAnswers {
   const { month = '', year = '' } = madeOn.values;
-  if (madeOn.answer !== 'present') return {};
-  return { packedOn: `${year}-${month.padStart(2, '0')}-01` };
+  const isMonth = /^(?:0?[1-9]|1[0-2])$/.test(month.trim()) && /^20\d\d$/.test(year.trim());
+  if (pack.source !== 'photo' || madeOn.answer !== 'present' || !isMonth) return pack;
+  const printed = `${year.trim()}-${month.trim().padStart(2, '0')}-01`;
+  return printed < pack.packedOn ? { ...pack, packedOn: printed } : pack;
 }
 
 /** The details that matter for this pack, in the order they are asked. */
@@ -289,6 +319,19 @@ function toNumber(text: string | undefined): number | undefined {
 }
 
 const NEEDS_NUMBER = 'Enter a number above zero.';
+
+/**
+ * Everything printed that is not one of the answers. A detail that this pack does not need, such as
+ * "Made in China" on a pack that is not called imported, may still contradict the others.
+ */
+export function otherWords({ lines, otherText, suggestions }: LabelReading, pack: PackAnswers) {
+  const asked = fieldsToAsk(pack);
+  const unasked = (Object.keys(suggestions) as (keyof MeasuredSuggestions)[])
+    .filter((field) => !asked.includes(field))
+    .flatMap((field) => suggestions[field][0]?.parts ?? [])
+    .map(({ line, start, end }) => lines[line]?.line.text.slice(start, end) ?? '');
+  return [otherText, ...unasked].filter(Boolean).join('\n');
+}
 
 /** Builds the facts for the rules, or says which answers need fixing first. */
 export function factsFrom(
@@ -359,7 +402,7 @@ export function factsFrom(
   ) as unknown as LabelFields;
 
   const isListing = pack.source === 'listing';
-  const panel = isListing ? null : panelFrom(pack, number);
+  const panel = isListing || isPanelUnknown(pack) ? null : panelFrom(pack, number);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(pack.packedOn)) problems.packedOn = 'Choose the packing date.';
   if (Object.keys(problems).length > 0) return { problems };
 
@@ -383,6 +426,15 @@ export function factsFrom(
     problems,
   };
 }
+
+/** An inspector often has no ruler. The letters of a photo then need another look. */
+export const isPanelUnknown = ({ source, shape, ...sizes }: PackAnswers) =>
+  source === 'photo' &&
+  {
+    box: [sizes.heightMm, sizes.widthMm],
+    cylinder: [sizes.heightMm, sizes.circumferenceMm],
+    other: [sizes.surfaceCm2],
+  }[shape].every((size) => size.trim() === '');
 
 function panelFrom(
   { shape, marking, heightMm, widthMm, circumferenceMm, surfaceCm2 }: PackAnswers,

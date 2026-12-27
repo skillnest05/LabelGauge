@@ -44,9 +44,7 @@
 .drop {
   display: grid;
   justify-items: start;
-  align-content: end;
-  gap: 1.25rem;
-  min-height: 21rem;
+  gap: 1rem;
   outline: 2px dashed var(--line);
   outline-offset: -0.75rem;
   padding: 2.25rem;
@@ -55,16 +53,22 @@
   outline-color: var(--cyan);
   background: var(--cyan-tint);
 }
-.dropTitle {
-  font-size: clamp(2.25rem, 1.2rem + 4vw, 4rem);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-}
 .photos {
   display: grid;
   justify-items: start;
   gap: 1rem;
+}
+/* Most people come with a pack in their hand. */
+.photos[data-first='true'] {
+  align-content: end;
+  min-height: 17rem;
+  gap: 1.25rem;
+}
+.photos[data-first='true'] h2 {
+  font-size: clamp(2.25rem, 1.2rem + 4vw, 4rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 .thumbs {
   display: flex;
@@ -89,6 +93,16 @@
 @media (pointer: coarse) {
   .cameraButton {
     display: inline-flex;
+  }
+}
+@media not (pointer: coarse) {
+  .filesButton {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .filesButton:hover {
+    background: var(--cyan-deep);
+    color: var(--white);
   }
 }
 .progress {
@@ -374,6 +388,11 @@
   justify-content: space-between;
   gap: 0.25rem 1rem;
 }
+/* What was read, large enough to compare with its picture at a glance. */
+.reading {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
 .size {
   font-weight: 560;
   font-variant-numeric: tabular-nums;
@@ -392,6 +411,9 @@
   min-height: 2rem;
   font-weight: 560;
   cursor: pointer;
+}
+.sizes {
+  padding-block: 0.75rem;
 }
 .picker > div {
   padding-top: 0.75rem;
@@ -575,7 +597,6 @@
     font-size: 0.6875rem;
   }
   .drop {
-    min-height: 15rem;
     padding: 1.9rem;
   }
 }

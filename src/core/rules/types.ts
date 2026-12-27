@@ -167,7 +167,7 @@ export type Stickers = 'none' | 'lowers-mrp' | 'changes-details';
 export interface LabelFacts {
   source: Source;
   product: Product;
-  /** `null` for a listing, which has no panel. */
+  /** `null` for a listing, which has none, and for photos of a pack that nobody measured. */
   panel: Panel | null;
   /** `null` if not confirmed. */
   placement: Placement | null;

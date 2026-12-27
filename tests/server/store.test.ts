@@ -130,6 +130,23 @@ describe.each(stores)('%s store', (_, make) => {
     expect(await store.findShared(otherLink.tokenHash, at(1))).toEqual(other);
   });
 
+  it('keeps one recovery code for each user, which works once', async () => {
+    const store = make();
+    const [mine, other] = [id(), id()];
+    expect(await store.findRecovery(mine)).toBeUndefined();
+    await store.setRecovery(mine, 'old', at(1));
+    await store.setRecovery(mine, 'new', at(2));
+    await store.setRecovery(other, 'theirs', at(3));
+    expect(await store.findRecovery(mine)).toEqual(at(2));
+    expect(await store.takeRecovery(mine, 'old')).toBe(false);
+    expect(await store.takeRecovery(mine, 'theirs')).toBe(false);
+    const together = await Promise.all([1, 2].map(() => store.takeRecovery(mine, 'new')));
+    expect(together.filter(Boolean)).toHaveLength(1);
+    expect(await store.findRecovery(mine)).toBeUndefined();
+    await store.deleteUser(other);
+    expect(await store.findRecovery(other)).toBeUndefined();
+  });
+
   it('counts uses that arrive together without losing any', async () => {
     const store = make();
     const key = `save ${id()}`;

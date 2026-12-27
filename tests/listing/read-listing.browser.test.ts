@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answersFrom } from '../../src/checker/draft';
-import { listingLines, readListing } from '../../src/listing/read-listing';
+import { listingLines } from '../../src/listing/lines';
+import { readListing } from '../../src/listing/read-listing';
 import packUrl from '../photo/pack.jpg?url';
 
 const TABLE = `Dishwash Powder, Lemon
@@ -87,5 +88,30 @@ describe('readListing', () => {
       mark: { evidence: { page: 2 } },
     });
     close();
+  });
+});
+
+describe('the text of a whole product page', () => {
+  const PAGE = `Lemon dish soap by Kaveri
+MRP: ₹125.00 (Inclusive of all taxes)
+Net Quantity: 500 g
+You may also like
+Net Quantity: 1 kg`;
+
+  it('offers the first line as the name, and asks about details that it gives twice', async () => {
+    const { reading } = await readListing(PAGE, [], { isWholePage: true });
+    const { commonName, netQuantity, mrp } = reading.suggestions;
+    expect(commonName[0]).toMatchObject({
+      value: { text: 'Lemon dish soap by Kaveri' },
+      isGuess: true,
+    });
+    expect(netQuantity).toHaveLength(2);
+    expect(netQuantity.every(({ isGuess }) => isGuess)).toBe(true);
+    expect(mrp[0]?.isGuess).toBeFalsy();
+  });
+
+  it('copes with an empty page', async () => {
+    const { reading } = await readListing(' ', [], { isWholePage: true });
+    expect(reading.suggestions.commonName).toEqual([]);
   });
 });

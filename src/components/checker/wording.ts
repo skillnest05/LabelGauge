@@ -39,6 +39,24 @@ export const UNIT_OPTIONS: [QuantityUnit, string][] = [
   ['other', 'something else'],
 ];
 
+/** What was read, in one line. */
+export function describeValues(field: FieldName, values: Record<string, string>): string {
+  const { amount, unit = '', text, rupees, inclusive, per = '', month, year } = values;
+  const unitName = (name: string) => (name === 'other' ? '(no clear unit)' : name);
+  switch (field) {
+    case 'netQuantity':
+      return `${amount} ${unitName(unit)}, printed as “${text}”`;
+    case 'mrp':
+      return `₹${rupees}, ${inclusive === 'yes' ? 'inclusive of all taxes' : 'without “inclusive of all taxes”'}`;
+    case 'unitPrice':
+      return `₹${rupees} per ${unitName(per)}`;
+    case 'madeOn':
+      return `${(month ?? '').padStart(2, '0')}/${year}`;
+    default:
+      return Object.values(values).filter(Boolean).join(', ');
+  }
+}
+
 export const ARTWORK_PROBLEMS: Record<ArtworkProblem, string> = {
   'not-a-pdf': 'This file is not a PDF. Export the artwork as a PDF and add it again.',
   password: 'This PDF has a password. Save a copy without one and add it again.',

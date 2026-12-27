@@ -18,6 +18,8 @@ const ON_LISTINGS: Partial<Record<RuleId, string>> = {
   'LG-11': 'Rule 6(10) and 6(2)',
   'LG-20': 'Rule 6(10) and 6(1)(f)',
   'LG-21': 'Rule 6(10) and 6(1)(da)',
+  'LG-22': 'Rule 6(10) and 18(2-A)',
+  'LG-23': 'Rule 6(10), 6(1)(e) and 12(6)',
 };
 
 const NOT_NEEDED: Partial<Record<RuleId, string>> = {

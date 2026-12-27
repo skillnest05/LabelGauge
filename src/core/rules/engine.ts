@@ -1,3 +1,4 @@
+import { contradictionRules } from './contradictions';
 import { detailRules } from './details';
 import { legibilityRules } from './legibility';
 import { forListing } from './listing';
@@ -22,6 +23,7 @@ export const RULES: readonly Rule[] = [
   ...placementRules,
   ...stickerRules,
   ...someProductRules,
+  ...contradictionRules,
 ].sort((a, b) => (a.id < b.id ? -1 : 1));
 
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -94,7 +96,7 @@ export function checkLabel(facts: LabelFacts, packedOn: string): CheckResult {
     return { ...base, status: 'exempt', clause: 'Rule 26(a)', reason };
   }
 
-  if (!facts.panel && facts.source !== 'listing') throw new RangeError('A pack needs a panel');
+  if (!facts.panel && facts.source === 'artwork') throw new RangeError('Artwork needs a panel');
   const inForce = RULES.filter(
     (rule) => rule.effectiveFrom <= packedOn && packedOn <= (rule.effectiveTo ?? packedOn),
   );

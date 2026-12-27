@@ -156,3 +156,17 @@ describe('toSidewaysLines', () => {
     expect(found?.words[0]?.box).toEqual([200, 100, 20, 60]);
   });
 });
+
+describe('a stamped slash that was read as 1', () => {
+  it.each([
+    ['2991-', '299/-'],
+    ['1.471ml', '1.47/ml'],
+    ['0.7519', '0.7519'],
+    ['110', '110'],
+    ['11-', '11-'],
+  ])('turns "%s" into "%s"', (read, text) => {
+    const [found] = toPhotoLines([line(`Rs ${read}`)]);
+    expect(found?.text).toBe(`Rs ${text}`);
+    expect((found?.words.at(-1)?.confidence ?? 0) < 80).toBe(read !== text);
+  });
+});

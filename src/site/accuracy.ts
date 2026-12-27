@@ -77,27 +77,47 @@ export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithou
 export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWithoutWarning: 2 };
 
 /**
- * The latest five rounds, with 16, 16, 16, 22 and 18 packs. First runs only: 53 of 96 details, one of them
- * wrong without a warning (the first of two factories, where the batch number tells which), then 67 of
- * 98 and none, then 74 of 108 and three (a price with a space in it, the first of two factories again
- * in other words, and a product name where the pack also gives a generic one), then 100 of 150 and
+ * The latest six rounds, with 16, 16, 16, 22, 18 and 16 packs. First runs only: 53 of 96 details, one of
+ * them wrong without a warning (the first of two factories, where the batch number tells which), then
+ * 67 of 98 and none, then 74 of 108 and three (a price with a space in it, the first of two factories
+ * again in other words, and a product name where the pack also gives a generic one), then 100 of 150 and
  * four (a date taken for the price, an email address with a phone number stuck to it, and two addresses
- * with a part missing), and then 103 of 137 and two ("P" for "Made in P.R.C.", and a whole address with
- * two other lines in front of it).
+ * with a part missing), then 103 of 137 and two ("P" for "Made in P.R.C.", and a whole address with two
+ * other lines in front of it), and then 42 of 66 and one ("India For EXPORT ONLY" as the country).
  *
  * Most rounds counted product names, and one known part of each address, such as its PIN code. The
- * second of these five counted neither, and only the last three compared whole addresses.
+ * second of these six counted neither, and only the last four compared whole addresses.
  */
-export const LATEST_PHOTOS = { photos: 88, details: 589, firstRight: 397, wrongWithoutWarning: 10 };
+export const LATEST_PHOTOS = {
+  photos: 104,
+  details: 655,
+  firstRight: 439,
+  wrongWithoutWarning: 11,
+};
 /** Product names and whole addresses in the last round, which are part of the figures above. */
-export const LAST_ROUND = { names: 13, namesRight: 8, addresses: 15, addressesRight: 12 };
+export const LAST_ROUND = { names: 7, namesRight: 4, addresses: 14, addressesRight: 6 };
+
+/**
+ * Results for the 16 packs of the last round. What the rules should say was written down before the
+ * first run. Nobody touched the answers, and none of the photos shows a whole pack.
+ */
+export const VERDICTS = { packs: 16, asExpected: 15, wrongFails: 0, wrongPasses: 0 };
+/**
+ * Three of them show almost every detail. With their details confirmed, as a careful user would, one
+ * was refused as older than the rules covered here, and the other two got a Fail that they did not
+ * deserve on the first run: they point to an address given elsewhere on the pack. Now none does.
+ */
+export const CONFIRMED_VERDICTS = { packs: 3, wrongFailsFirst: 2, wrongFails: 0 };
 
 /** Heights of digits and capitals on photos with exactly marked corners, compared with the artwork. */
 export const PHOTO_SIZES = {
   photos: 20,
   details: 130,
-  measured: 126,
+  measured: 125,
   largestErrorPercent: 8,
   /** Details whose error was larger than the margin that the check allows for. */
   outsideMargin: 0,
 };
+
+/** The same labels with the printed card beside them, and no marks by hand. */
+export const CARD_SIZES = { ...PHOTO_SIZES, details: 127, measured: 102, largestErrorPercent: 17 };

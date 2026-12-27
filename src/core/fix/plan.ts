@@ -54,6 +54,11 @@ const PRINTABLE = /^[\x20-\x7e\u00a1-\u00ac\u00ae-\u00ff]*$/;
  */
 export function planPanel(facts: LabelFacts, packedOn: string, date: DateKind = 'made'): PanelPlan {
   const minimumLetterMm = requiredLetterMm(facts);
+  if (!facts.panel) {
+    const message =
+      'Go back to “Pack” and enter the size of the main panel. It sets the letter size.';
+    return { entries: [], needs: [{ message }], facts, minimumLetterMm };
+  }
   const corrected = correct(facts, minimumLetterMm);
   const result = checkLabel(corrected, packedOn);
   if (result.status !== 'checked') {

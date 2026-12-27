@@ -337,3 +337,32 @@ describe('sizes from a photo', () => {
     );
   });
 });
+
+describe('letter height on a photo when nobody measured the panel', () => {
+  const onPhoto = (letters: Letters) =>
+    findingsFor(
+      goodLabel({ mrp: present(mrp, letters) }, {}, { source: 'photo', panel: null }),
+      'LG-12',
+    ).find(({ field }) => field === 'mrp');
+
+  it.each([
+    [0.6, 'fail'],
+    [1, 'review'],
+    [3, 'review'],
+    [6, 'review'],
+    [8, 'pass'],
+  ] as const)('gives letters of %d mm a %s', (digitsMm, verdict) => {
+    expect(onPhoto(measured({ digitsMm, errorMm: 0.1 }))?.verdict).toBe(verdict);
+  });
+
+  it('says what would settle it', () => {
+    expect(onPhoto(measured({ digitsMm: 3, errorMm: 0.1 }))).toMatchObject({
+      message: 'Enter the size of the main panel to check the letters in the MRP.',
+      expected: '1 mm to 6 mm, by the size of the panel',
+    });
+  });
+
+  it('never fails or passes letters without a size', () => {
+    expect(onPhoto(measured({}))?.verdict).toBe('review');
+  });
+});

@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   fieldsToAsk,
   isHandTyped,
@@ -18,7 +18,7 @@ import type { LoadedLabel } from '../../pdf/load';
 import { PhotoStrip, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { Choices, SelectField, TextField } from './form-parts';
-import { FIELD_HINTS, FIELD_LABELS, UNIT_OPTIONS } from './wording';
+import { describeValues, FIELD_HINTS, FIELD_LABELS, UNIT_OPTIONS } from './wording';
 
 interface MarkedArea {
   page: number;
@@ -63,8 +63,8 @@ export function DetailsStep({
       {source !== 'artwork' ? (
         <p>
           We filled these in from {source === 'photo' ? 'your photos' : 'the listing'}. Compare each
-          one with {source === 'photo' ? 'its picture' : 'what the page says'}. We are not sure
-          about the yellow boxes, so check them carefully.
+          one with {source === 'photo' ? 'its picture' : 'what the page says'} and correct what is
+          wrong. We are not sure about the yellow boxes, so answer those.
         </p>
       ) : hasText ? (
         <p>
@@ -124,6 +124,9 @@ function DetailCard({
   onShow: (highlight: Highlight | undefined) => void;
 }) {
   const { answer, values, mark } = detail;
+  const section = useRef<HTMLElement>(null);
+  // What was clearly read only has to be compared with its picture.
+  const [isShort, setIsShort] = useState(label.source !== 'artwork' && answer === 'present');
   const name = FIELD_LABELS[field];
   const suggestions = isHandTyped(field) ? [] : label.reading.suggestions[field];
   const markedPage = mark && label.pages[mark.evidence.page - 1];
@@ -142,6 +145,7 @@ function DetailCard({
   );
   return (
     <section
+      ref={section}
       className={`glass stack ${styles.card}`}
       data-open={answer === 'unknown'}
       aria-labelledby={`detail-${field}`}
@@ -153,158 +157,181 @@ function DetailCard({
           <p className={styles.size}>{describeLetters(mark.letters)}</p>
         )}
       </div>
-      {FIELD_HINTS[field] && <p className="hint">{FIELD_HINTS[field]}</p>}
+      {!isShort && FIELD_HINTS[field] && <p className="hint">{FIELD_HINTS[field]}</p>}
       {isPhoto && mark && markedPage && !markedPage.isText && (
         <PhotoStrip page={markedPage} box={mark.evidence.box} name={name} />
       )}
 
-      <Choices
-        legend={
-          answer !== 'unknown'
-            ? `Is it on the ${thing}?`
-            : mark
-              ? 'We are not sure about this one. Is it right?'
-              : field === 'originDot'
-                ? 'Is there a coloured dot on the pack?'
-                : `We did not find this. Is it on the ${thing}?`
-        }
-        value={answer}
-        options={[
-          ['present', 'Yes'],
-          ['missing', `Not on the ${thing}`],
-          ['unknown', 'Not sure'],
-        ]}
-        onChange={(value) => onChange({ answer: value as Answer })}
-      />
-
-      {answer !== 'missing' && (
+      {isShort && !problem ? (
         <>
-          <div className="grid-2">
-            {(field === 'maker' || field === 'packer' || field === 'importer') && (
-              <>
-                {text('name', 'Name')}
-                {text('address', 'Full address with PIN code', { multiline: true })}
-              </>
-            )}
-            {field === 'commonName' && text('text', `Name on the ${thing}`)}
-            {field === 'countryOfOrigin' && text('text', 'Country')}
-            {(field === 'dimensions' || field === 'bestBefore') &&
-              text('text', `Exact words on the ${thing}`)}
-            {field === 'netQuantity' && (
-              <>
-                {text('amount', 'Amount', { numeric: true, problem })}
-                <SelectField
-                  label="Unit"
-                  value={values.unit ?? 'g'}
-                  options={UNIT_OPTIONS}
-                  onChange={set('unit')}
-                />
-                {text('text', `Exact words on the ${thing}`)}
-              </>
-            )}
-            {field === 'mrp' && (
-              <>
-                {text('rupees', 'Price in rupees', { numeric: true, problem })}
-                <Choices
-                  legend="Does it say it includes all taxes?"
-                  value={values.inclusive ?? 'no'}
-                  options={[
-                    ['yes', 'Yes'],
-                    ['no', 'No'],
-                  ]}
-                  onChange={set('inclusive')}
-                />
-              </>
-            )}
-            {field === 'unitPrice' && (
-              <>
-                {text('rupees', 'Price in rupees', { numeric: true, problem })}
-                <SelectField
-                  label="Per"
-                  value={values.per ?? 'g'}
-                  options={UNIT_OPTIONS}
-                  onChange={set('per')}
-                />
-              </>
-            )}
-            {field === 'madeOn' && (
-              <>
-                {text('month', 'Month (1 to 12)', { numeric: true, problem })}
-                {text('year', 'Year', { numeric: true })}
-              </>
-            )}
-            {field === 'consumerCare' && (
-              <>
-                {text('name', 'Person or office')}
-                {text('address', 'Address', { multiline: true })}
-                {text('phone', 'Phone', { type: 'tel' })}
-                {text('email', 'Email', { type: 'email' })}
-              </>
-            )}
-            {field === 'originDot' && (
-              <>
-                <SelectField
-                  label="Colour"
-                  value={values.colour ?? 'green'}
-                  options={[
-                    ['green', 'Green'],
-                    ['red', 'Red'],
-                    ['brown', 'Brown'],
-                    ['other', 'Another colour'],
-                  ]}
-                  onChange={set('colour')}
-                />
-                <Choices
-                  legend="Is it at the top of the main panel?"
-                  value={values.atTop ?? 'unsure'}
-                  options={[
-                    ['yes', 'Yes'],
-                    ['no', 'No'],
-                    ['unsure', 'Not sure'],
-                  ]}
-                  onChange={set('atTop')}
-                />
-              </>
-            )}
-          </div>
+          <p className={styles.reading}>{describeValues(field, values)}</p>
+          <button
+            type="button"
+            className="button small"
+            onClick={() => {
+              setIsShort(false);
+              // The button is gone now, so the keyboard goes on at the first answer.
+              requestAnimationFrame(() => section.current?.querySelector('input')?.focus());
+            }}
+          >
+            Correct it
+            <span className="visually-hidden">: {name}</span>
+          </button>
+        </>
+      ) : (
+        <>
+          <Choices
+            legend={
+              answer !== 'unknown'
+                ? `Is it on the ${thing}?`
+                : mark
+                  ? 'We are not sure about this one. Is it right?'
+                  : field === 'originDot'
+                    ? 'Is there a coloured dot on the pack?'
+                    : `We did not find this. Is it on the ${thing}?`
+            }
+            value={answer}
+            options={[
+              ['present', 'Yes'],
+              ['missing', `Not on the ${thing}`],
+              ['unknown', 'Not sure'],
+            ]}
+            onChange={(value) => onChange({ answer: value as Answer })}
+          />
 
-          {others.length > 0 && (
-            <div className={styles.others}>
-              <p className="label">Other matches</p>
-              {others.map((item, i) => {
-                const other = isHandTyped(field) ? {} : valuesFrom(field, item.value);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    className="button small"
-                    onClick={() => {
-                      const next = markFrom(item);
-                      onChange({ answer: 'present', values: other, mark: next });
-                      show(next);
-                    }}
-                  >
-                    {item.parts
-                      .map(({ line, start, end }) =>
-                        label.reading.lines[line]?.line.text.slice(start, end),
-                      )
-                      .join(' ')}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {field !== 'originDot' && !isPhoto && (
-            <PlacePicker
-              field={field}
-              hasMark={mark !== undefined}
-              label={label}
-              marked={marked}
-              onPick={(next) => {
-                onChange({ answer: 'present', mark: next });
-                show(next);
-              }}
-            />
+          {answer !== 'missing' && (
+            <>
+              <div className="grid-2">
+                {(field === 'maker' || field === 'packer' || field === 'importer') && (
+                  <>
+                    {text('name', 'Name')}
+                    {text('address', 'Full address with PIN code', { multiline: true })}
+                  </>
+                )}
+                {field === 'commonName' && text('text', `Name on the ${thing}`)}
+                {field === 'countryOfOrigin' && text('text', 'Country')}
+                {(field === 'dimensions' || field === 'bestBefore') &&
+                  text('text', `Exact words on the ${thing}`)}
+                {field === 'netQuantity' && (
+                  <>
+                    {text('amount', 'Amount', { numeric: true, problem })}
+                    <SelectField
+                      label="Unit"
+                      value={values.unit ?? 'g'}
+                      options={UNIT_OPTIONS}
+                      onChange={set('unit')}
+                    />
+                    {text('text', `Exact words on the ${thing}`)}
+                  </>
+                )}
+                {field === 'mrp' && (
+                  <>
+                    {text('rupees', 'Price in rupees', { numeric: true, problem })}
+                    <Choices
+                      legend="Does it say it includes all taxes?"
+                      value={values.inclusive ?? 'no'}
+                      options={[
+                        ['yes', 'Yes'],
+                        ['no', 'No'],
+                      ]}
+                      onChange={set('inclusive')}
+                    />
+                  </>
+                )}
+                {field === 'unitPrice' && (
+                  <>
+                    {text('rupees', 'Price in rupees', { numeric: true, problem })}
+                    <SelectField
+                      label="Per"
+                      value={values.per ?? 'g'}
+                      options={UNIT_OPTIONS}
+                      onChange={set('per')}
+                    />
+                  </>
+                )}
+                {field === 'madeOn' && (
+                  <>
+                    {text('month', 'Month (1 to 12)', { numeric: true, problem })}
+                    {text('year', 'Year', { numeric: true })}
+                  </>
+                )}
+                {field === 'consumerCare' && (
+                  <>
+                    {text('name', 'Person or office')}
+                    {text('address', 'Address', {
+                      multiline: true,
+                      hint: 'If the pack points to an address, such as “at the above address”, type those words.',
+                    })}
+                    {text('phone', 'Phone', { type: 'tel' })}
+                    {text('email', 'Email', { type: 'email' })}
+                  </>
+                )}
+                {field === 'originDot' && (
+                  <>
+                    <SelectField
+                      label="Colour"
+                      value={values.colour ?? 'green'}
+                      options={[
+                        ['green', 'Green'],
+                        ['red', 'Red'],
+                        ['brown', 'Brown'],
+                        ['other', 'Another colour'],
+                      ]}
+                      onChange={set('colour')}
+                    />
+                    <Choices
+                      legend="Is it at the top of the main panel?"
+                      value={values.atTop ?? 'unsure'}
+                      options={[
+                        ['yes', 'Yes'],
+                        ['no', 'No'],
+                        ['unsure', 'Not sure'],
+                      ]}
+                      onChange={set('atTop')}
+                    />
+                  </>
+                )}
+              </div>
+
+              {others.length > 0 && (
+                <div className={styles.others}>
+                  <p className="label">Other matches</p>
+                  {others.map((item, i) => {
+                    const other = isHandTyped(field) ? {} : valuesFrom(field, item.value);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        className="button small"
+                        onClick={() => {
+                          const next = markFrom(item);
+                          onChange({ answer: 'present', values: other, mark: next });
+                          show(next);
+                        }}
+                      >
+                        {item.parts
+                          .map(({ line, start, end }) =>
+                            label.reading.lines[line]?.line.text.slice(start, end),
+                          )
+                          .join(' ')}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {field !== 'originDot' && !isPhoto && (
+                <PlacePicker
+                  field={field}
+                  hasMark={mark !== undefined}
+                  label={label}
+                  marked={marked}
+                  onPick={(next) => {
+                    onChange({ answer: 'present', mark: next });
+                    show(next);
+                  }}
+                />
+              )}
+            </>
           )}
         </>
       )}

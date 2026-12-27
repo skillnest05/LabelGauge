@@ -5,15 +5,18 @@ import {
   factsFrom,
   fieldsToAsk,
   newScale,
-  packedOnFrom,
+  otherWords,
   placementOf,
   placementSeen,
+  productFrom,
   remeasured,
   scaleFrom,
+  scaleOfCard,
+  withPackingDate,
   type Details,
   type PackAnswers,
 } from '../../src/checker/draft';
-import type { MeasuredSuggestions } from '../../src/pdf/read-label';
+import type { LabelReading, MeasuredSuggestions } from '../../src/pdf/read-label';
 
 const letters = { state: 'measured', digitsMm: 2 } as const;
 const evidence = { page: 1, box: [1, 2, 3, 4] as [number, number, number, number] };
@@ -263,11 +266,78 @@ describe('fieldsToAsk', () => {
   });
 });
 
-it('takes the packing date from the month printed on a pack, if it is clear', () => {
-  const from = (isGuess: boolean) =>
-    packedOnFrom(answersFrom({ ...nothing, madeOn: found({ month: 9, year: 2026 }, isGuess) }));
-  expect(from(false)).toEqual({ packedOn: '2026-09-01' });
-  expect(from(true)).toEqual({});
+describe('withPackingDate', () => {
+  const photo: PackAnswers = { ...pack, source: 'photo' };
+  const dated = (month: string, year: string, answer: 'present' | 'unknown' = 'present') => {
+    const details = answersFrom(nothing);
+    details.madeOn = { answer, values: { month, year }, mark: undefined };
+    return details;
+  };
+
+  it('takes the month printed on a pack in the hand', () => {
+    expect(withPackingDate(photo, dated('9', '2026')).packedOn).toBe('2026-09-01');
+    expect(withPackingDate(photo, dated(' 09 ', '2026 ')).packedOn).toBe('2026-09-01');
+  });
+
+  it('stays at today without a clear month, or with one that has not come yet', () => {
+    for (const details of [
+      dated('9', '2026', 'unknown'),
+      dated('13', '2026'),
+      dated('9', '26'),
+      dated('2', '2027'),
+    ]) {
+      expect(withPackingDate(photo, details).packedOn).toBe('2026-12-01');
+    }
+    expect(withPackingDate(pack, dated('9', '2026')).packedOn).toBe('2026-12-01');
+  });
+});
+
+describe('what the words say about the product', () => {
+  const reading = (found: MeasuredSuggestions, ...lines: string[]) => ({
+    pages: [],
+    lines: lines.map((text) => ({ page: 1, line: { text } })) as unknown as LabelReading['lines'],
+    otherText: 'Keep dry',
+    suggestions: found,
+  });
+  const partsIn = (line: number, end: number) => [{ line, start: 0, end }];
+
+  it('fills in the kind, and whether it is imported', () => {
+    expect(productFrom(answersFrom(suggestions), reading(suggestions))).toMatchObject({
+      kind: 'soap',
+      category: 'cosmetic',
+      mayUseWhenPacked: true,
+      imported: false,
+    });
+    const from = (text: string) => ({ ...nothing, countryOfOrigin: found({ text }) });
+    expect(productFrom(answersFrom(from('China')), reading(nothing)).imported).toBe(true);
+    expect(productFrom(answersFrom(from('India')), reading(nothing)).imported).toBe(false);
+    const packer = found({ name: 'B', address: '' });
+    expect(productFrom(answersFrom({ ...nothing, packer }), reading(nothing))).toEqual({
+      imported: false,
+      packedByAnotherCompany: true,
+    });
+  });
+
+  it('keeps the words of a detail that was found but does not belong on this pack', () => {
+    const [origin] = found({ text: 'China' });
+    const [name] = found({ text: 'Clock' });
+    const all = {
+      ...nothing,
+      countryOfOrigin: [{ ...origin, parts: partsIn(0, 13) }],
+      commonName: [{ ...name, parts: partsIn(1, 5) }],
+    } as MeasuredSuggestions;
+    const read = reading(all, 'Made in China 88', 'Clock');
+    expect(otherWords(read, pack)).toBe('Keep dry\nMade in China');
+    expect(otherWords(read, { ...pack, imported: true })).toBe('Keep dry');
+  });
+});
+
+it('lets a photo go without the size of its panel, but not artwork', () => {
+  const details = answersFrom(suggestions);
+  const none = { heightMm: '', widthMm: ' ' };
+  expect(facts(details, { ...none, source: 'photo' }).panel).toBeNull();
+  expect(problems(details, none)).toHaveProperty('heightMm');
+  expect(problems(details, { ...none, source: 'photo', widthMm: '9' })).toHaveProperty('heightMm');
 });
 
 describe('an online listing', () => {
@@ -368,6 +438,12 @@ describe('a real size marked on a photo', () => {
       to: [150, 191.25],
       lengthMm: 90,
     });
+  });
+
+  it('can come from the printed card, and only from that', () => {
+    const card = scaleFrom(newScale('flat', photo, pack));
+    expect(scaleOfCard(card)).toMatchObject({ isCard: true, widthMm: '120', heightMm: '90' });
+    expect(scaleOfCard(undefined)).toBeUndefined();
   });
 
   it('is not used while something is missing or crossed', () => {

@@ -36,3 +36,9 @@ for (const file of [
 ]) {
   cpSync(`${root}/node_modules/onnxruntime-web/dist/${file}`, `${root}/public/reader/${file}`);
 }
+// The scanner for barcodes and for the card that shows real sizes.
+cpSync(
+  `${root}/node_modules/zxing-wasm/dist/reader/zxing_reader.wasm`,
+  `${root}/public/reader/zxing_reader.wasm`,
+);
+cpSync(`${root}/node_modules/zxing-wasm/LICENSE`, `${root}/public/reader/LICENSE-zxing-wasm`);

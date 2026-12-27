@@ -1,11 +1,14 @@
 import { expectedPrices, fits } from '../core/fields';
+import { gaugeSizeOf, isOnCard, scaleFromCard } from '../core/photo/gauge-card';
 import { SURE, toPhotoLines, toSidewaysLines, type PhotoLine } from '../core/photo/lines';
 import type { PhotoScale, Point } from '../core/photo/scale';
 import type { Letters } from '../core/rules/types';
 import type { ArtworkPage, Box, TextLine, TextPart } from '../pdf/artwork';
 import type { LoadedLabel } from '../pdf/load';
+import { readBarcode } from '../inspections/barcode';
 import { readPages, type LabelReading, type MeasuredSuggestions } from '../pdf/read-label';
 import { clearFirst } from './clear-first';
+import type { PhotoCode } from './codes';
 import { lettersOf, photoMeasurer } from './measure-photo';
 import { drawPhoto, type PhotoText } from './reader';
 import type { Reply, Request } from './reader.worker';
@@ -45,7 +48,7 @@ export async function readPhotos(
   if (files.some((file) => file.size > MAX_BYTES)) throw new PhotoError('too-large');
 
   const reader = await startReader(assetsUrl);
-  const photos: { canvas: OffscreenCanvas; lines: PhotoLine[] }[] = [];
+  const photos: Awaited<ReturnType<typeof readPhoto>>[] = [];
   const close = () => {
     // Safari keeps the memory of a canvas until its size is zero.
     for (const { canvas } of photos) canvas.width = canvas.height = 0;
@@ -71,14 +74,18 @@ export async function readPhotos(
   const reading = await readPages(pages);
   const words = new Map(drawn.flatMap(({ sources }) => [...sources]));
   const suggestions = markUnsure(reading.suggestions, reading, words);
+  const barcode = photos.map((photo) => photo.barcode).find(Boolean);
   const measureWith = (scales: readonly (PhotoScale | undefined)[]): LoadedLabel => ({
     source: 'photo',
     pages,
     reading: { ...reading, suggestions: measureAll(suggestions, reading, words, photos, scales) },
     close,
     measureWith,
+    cards,
+    ...(barcode && { barcode }),
   });
-  return measureWith([]);
+  const cards = photos.map(({ card }) => card);
+  return measureWith(cards);
 }
 
 /** Measures every detail on its photo. Real sizes need a scale, but contrast does not. */
@@ -141,7 +148,7 @@ function measureAll(
 }
 
 interface Reader {
-  read(photo: ImageBitmap): Promise<PhotoText>;
+  read(photo: ImageBitmap): Promise<{ text: PhotoText; codes: PhotoCode[] }>;
   stop(): void;
 }
 
@@ -162,7 +169,7 @@ async function startReader(assetsUrl: string): Promise<Reader> {
   return {
     async read(photo) {
       const reply = await ask({ photo });
-      if ('text' in reply) return reply.text;
+      if ('text' in reply) return reply;
       throw new PhotoError('not-read', { cause: reply });
     },
     stop: () => worker.terminate(),
@@ -177,17 +184,43 @@ async function readPhoto(file: Blob, reader: Reader) {
     throw new PhotoError('not-a-photo', { cause: error });
   }
   try {
-    const { lines, sideways, ...position } = await reader.read(photo);
+    const { text, codes } = await reader.read(photo);
+    const { lines, sideways, ...position } = text;
     const canvas = drawPhoto(photo, position);
     const found = [
       ...toPhotoLines(lines),
       ...toSidewaysLines(sideways.up, 'up', canvas),
       ...toSidewaysLines(sideways.down, 'down', canvas),
     ];
-    return { canvas, lines: found };
+    const [onCard] = codes.flatMap(({ text, corners }) => {
+      const mm = gaugeSizeOf(text);
+      return mm ? [{ corners, mm }] : [];
+    });
+    const barcode = codes
+      .map((code) => (code.isQr ? undefined : readBarcode(code.text)))
+      .find(Boolean);
+    if (!onCard) return { canvas, lines: found, barcode, card: undefined };
+    const isCard = isOnCard(onCard.corners, onCard.mm);
+    const middle = ({ words: [word] }: PhotoLine): Point => {
+      const [x, y, width, height] = word?.box ?? [0, 0, 0, 0];
+      return [x + width / 2, y + height / 2];
+    };
+    return {
+      canvas,
+      lines: found.filter((line) => !isCard(middle(line))),
+      barcode,
+      card: inUnits(scaleFromCard(onCard.corners, onCard.mm)),
+    };
   } finally {
     photo.close();
   }
+}
+
+/** From dots on the photo to the units of its page. */
+function inUnits(scale: PhotoScale): PhotoScale {
+  const unit = ([x, y]: Point): Point => [x / DOTS_PER_UNIT, y / DOTS_PER_UNIT];
+  if (scale.kind === 'line') return { ...scale, from: unit(scale.from), to: unit(scale.to) };
+  return { ...scale, corners: scale.corners.map(unit) as typeof scale.corners };
 }
 
 /** Nobody can tell the real size of a letter from a photo, unless something in it has a known size. */

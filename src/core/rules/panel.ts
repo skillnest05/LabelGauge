@@ -1,6 +1,6 @@
 import type { LabelFacts, Panel } from './types';
 
-/** The height the letters need, or 0 when there is no panel, as on a listing. */
+/** The height the letters need, or 0 when the size of the panel is not known. */
 export function requiredLetterMm({ panel }: Pick<LabelFacts, 'panel'>): number {
   return panel ? minimumLetterHeightMm(panelAreaMm2(panel), panel.marking) : 0;
 }
@@ -25,6 +25,9 @@ const TABLE_I = [
   { upToMm2: 250_000, printed: 4, moulded: 6 },
 ] as const;
 const LARGEST_PANELS_MM = 6;
+
+/** What any panel needs at least, and what is enough for every panel. For when its size is not known. */
+export const ANY_PANEL_MM = { least: TABLE_I[0].printed, most: LARGEST_PANELS_MM };
 
 export function minimumLetterHeightMm(areaMm2: number, marking: Panel['marking']): number {
   return TABLE_I.find((row) => areaMm2 <= row.upToMm2)?.[marking] ?? LARGEST_PANELS_MM;

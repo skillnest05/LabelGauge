@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import type { z } from 'zod';
 import type { CheckResult } from '../core/rules';
 import type { Auth } from './auth';
@@ -7,6 +7,21 @@ export const HOUR = 3_600_000;
 
 const ERRORS = {
   invalid: [400, 'Some of this could not be read. Check the details and try again.'],
+  'bad-link': [
+    400,
+    'Copy the full address of the product page, such as https://shop.example/soap.',
+  ],
+  'page-not-found': [422, 'This page did not open. Check the link and try again.'],
+  'page-refused': [
+    422,
+    'This shop does not let other sites read its pages. Copy the text of the page or add screenshots instead.',
+  ],
+  'page-empty': [
+    422,
+    'The page opened, but it shows no label details as text. Add screenshots of the details instead.',
+  ],
+  'wrong-password': [400, 'This password is not right.'],
+  'wrong-code': [400, 'This email address and code do not belong together, or the code was used.'],
   'signed-out': [401, 'Sign in first.'],
   'other-site': [403, 'This request came from another website.'],
   'not-allowed': [403, 'Only a supervisor of the team can do this.'],
@@ -52,7 +67,7 @@ export function errorResponse(error: unknown): Response {
 export const unavailable = () => errorResponse(new ApiError('unavailable'));
 
 /** Browsers say where a request comes from, and a website cannot change that. */
-function isSameSite({ headers }: Request): boolean {
+export function isSameSite({ headers }: Request): boolean {
   const from = headers.get('sec-fetch-site');
   if (from) return from === 'same-origin';
   const origin = headers.get('origin');
@@ -81,6 +96,12 @@ export const guardWith =
       return errorResponse(error);
     }
   };
+
+/** Tells visitors without an account apart. Their network address itself is not kept. */
+export function visitorOf({ headers }: Request, secret: string): string {
+  const from = headers.get('x-vercel-forwarded-for') ?? headers.get('x-forwarded-for') ?? '';
+  return createHmac('sha256', secret).update(from).digest('hex').slice(0, 32);
+}
 
 /** Allows each action a number of times for each account and hour. */
 export const limiterWith =

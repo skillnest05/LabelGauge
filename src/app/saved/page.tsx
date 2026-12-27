@@ -6,7 +6,7 @@ import { VerdictIcon } from '../../components/checker/report';
 import { VERDICT_WORDS } from '../../components/checker/wording';
 import { formatDay } from '../../components/dates';
 import type { CheckResult } from '../../core/rules';
-import { requireUser } from '../../server/session';
+import { requireUser, sendsEmail } from '../../server/session';
 
 export const metadata: Metadata = {
   title: 'Saved checks',
@@ -23,9 +23,12 @@ export default async function Page({
 }) {
   const { cursor, q } = await searchParams;
   const search = typeof q === 'string' ? q.slice(0, 200) : '';
-  const { api, userId } = await requireUser();
+  const { api, accountApi, userId } = await requireUser();
   const isCursor = typeof cursor === 'string' && /^\d{1,15}-[0-9a-f]{24}$/.test(cursor);
-  const { checks, next } = await api.listFor(userId, isCursor ? cursor : undefined, search);
+  const [{ checks, next }, account] = await Promise.all([
+    api.listFor(userId, isCursor ? cursor : undefined, search),
+    accountApi.accountFor(userId),
+  ]);
   const pageAt = (from?: string) => {
     const query = new URLSearchParams({
       ...(search && { q: search }),
@@ -88,7 +91,7 @@ export default async function Page({
           </PageLink>
         )}
       </div>
-      <AccountSection />
+      {account && <AccountSection account={account} sendsEmail={sendsEmail()} />}
     </div>
   );
 }

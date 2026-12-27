@@ -43,11 +43,13 @@ flowchart TB
 | Letter measurer | Real height and width in mm | Letter outlines from the PDF; canvas for contrast and shapes |
 | Field finder | Suggest MRP, quantity, dates, addresses and more; measure the space around the quantity | Patterns plus position; no AI |
 | Rules engine | Facts in, findings out | Pure TypeScript, no I/O |
-| Listing reader | Copied text of a product page, as if it were a page | Our own code |
+| Code reader | Barcodes, and the QR code on the printed card | zxing-wasm in the browser |
+| Listing reader | Text of a product page, pasted or from a link, as if it were a page | Our own code |
 | Panel builder | Corrected SVG/PDF | SVG, pdf-lib behind an adapter |
 | Report builder | PDF, Word and Excel files | One list of blocks for PDF and Word. pdf-lib and fontkit for PDF, in the browser. Our own small writers for XML and ZIP, in the browser and on the server |
 | API | Save, list, share; teams, inspections, photos | Next.js route handlers, zod |
 | Sign-in | Accounts and sessions | Better Auth |
+| Emails (optional) | Confirm an address, choose a new password | Brevo's web API |
 | Database | Accounts, checks, links, teams, inspections, photos | MongoDB Atlas |
 
 ## 3. How letters are measured
@@ -107,18 +109,27 @@ The panel is set in Lato, whose letters are wide enough for rule 7(3). It covers
 
 The user sees each detail next to its part of the photo. Letter sizes and spacing are Needs review until the user marks a real size. Contrast needs no size, so it is measured on the photo itself.
 
+A line that was not read clearly is read once more with the contrast of each part stretched (`local-contrast.ts`), and the clearer reading is kept. The finder also looks once at the whole photo that way, for faint stamps. On 11 practice photos this and three better rules raised the prices found from 3 to 6. The price is a few seconds more for each photo, and one letter size of 130 that can no longer be measured in the test photos.
+
 Both models are PaddleOCR's PP-OCRv6 small. They run in a Web Worker with ONNX Runtime, on up to four processor cores. Browsers allow several cores only to a site that is cut off from other sites, so every page sends the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers.
 
 The reader is about 30 MB, comes from our own site and loads only when photos are used. The browser keeps it for next time. Reading a photo does not send it anywhere. Code: `src/core/photo` has the maths, and `src/photo` runs the models. The models are in `models/`, under the Apache 2.0 licence.
 
 ## 3b. Letter sizes from photos
-1. The user marks either a line of known length, or the four corners of a flat panel with its size. Corners also correct a photo taken at an angle.
+0. If our printed card is in the photo, nothing has to be marked. `gauge-card.ts` finds it by its QR code and takes the scale from the corners.
+1. Otherwise the user marks either a line of known length, or the four corners of a flat panel with its size. Corners also correct a photo taken at an angle.
 2. `scale.ts` turns the marks into millimetres for each place in the photo.
 3. `measure-photo.ts` cuts out each line, and `letter-sizes.ts` finds the height of its digits and capitals.
 4. The result carries a margin of 10%, and never less than 0.1 mm. The rules give a Fail or a Pass only when the whole margin is on one side of the limit.
 
 ## 3c. Online listings
-Copied text goes through the same finder as a label. A screenshot goes through the photo reader. `rules/listing.ts` then changes the rules: only what rule 6(10) asks for can fail (see [RULES.md](RULES.md)). LabelGauge never opens the shopping site.
+The user gives a link, copied text, screenshots, or several of these. Text goes through the same finder as a label. A screenshot goes through the photo reader. `rules/listing.ts` then changes the rules: only what rule 6(10) asks for can fail (see [RULES.md](RULES.md)). 
+
+**A link** is opened by our server, because a browser may not read another site. `POST /api/listing` gives back the text and stores nothing.
+1. `open-page.ts` accepts only https addresses on the normal port. It looks the name up, refuses it if any address is private or reserved, and connects to exactly the address it checked. Every redirect goes through the same steps, at most four.
+2. `robots.ts` reads the site's robots.txt and stops if it does not allow the page. The request says who we are and does not pretend to be a person.
+3. A page may have 4 MB and take 12 seconds. `page-text.ts` turns it into text in one pass, so that no page can make it slow.
+4. Details that a page gives more than one way, for example because it shows other products too, always have to be confirmed.
 
 ## 4. Rules engine contract
 ```ts
@@ -164,6 +175,7 @@ erDiagram
 - Photos are kept in the database, so the free plan is enough: at most 700 KB each, 6 for an inspection and 300 for a team.
 - Turning a link off deletes it. Expired links are removed automatically.
 - Indexes: `checks {userId, createdAt, _id}`, unique `shareLinks {tokenHash}`, unique `user {email}`. They are made on the first connection.
+- `recovery` holds one hash for each account. Using the code deletes it.
 - Deleting an account removes its checks and links first, then the account.
 - `Store` and `TeamStore` each have two versions with one set of tests: MongoDB, and one in memory for tests and for trying the app.
 
@@ -188,6 +200,9 @@ erDiagram
 | `GET /api/inspections/:id/report` | Word report with photos | Recorder or supervisor |
 | `GET /api/inspections/export` | Excel list for the same filters as the page | Own cases, or all for a supervisor |
 | `GET /api/photos/:id` | One photo | Recorder or supervisor |
+| `POST /api/listing` | Text of one product page | Anyone; 30 an hour for each visitor, 600 in all |
+| `POST /api/account/recovery-code` | Make a new recovery code; needs the password | Signed in |
+| `POST /api/account/reset` | Choose a new password with the code; 20 tries an hour | Anyone with the code |
 | `/api/auth/*` | Sign up, sign in, sign out, delete account | Better Auth |
 | `GET /r/:token` | Read-only shared report | Anyone with the link |
 
@@ -207,10 +222,12 @@ Errors share one shape: `{ error: { code, message, fields? } }`. Another user's 
 | Guessing share or invitation links | 128-bit random token, only its hash stored, expiry and off switch |
 | Another website using the visitor's cookie | `SameSite` cookies, and changes are refused unless they come from our own pages |
 | Abuse | 100 KB body limit (photos 700 KB); hourly limits for each kind of change; sign-in attempts limited per address |
+| Our server used to reach private machines through a link | Private and reserved addresses refused, the checked address is the one connected to, https only, checked again on each redirect |
+| Someone else resetting a password | 100-bit recovery code, only its hash stored, works once, limited tries, and signs out every device |
 | Weak passwords | At least 10 characters, stored only as a hash |
 | Leaked secrets | Environment variables only; secret scan in CI |
 
-**Known limits:** email addresses are not verified and forgotten passwords cannot be reset, because both need an email service. Shared reports show the result, never the contact details.
+**Known limits:** without the optional email service, addresses are not verified, and an account whose password and recovery code are both lost cannot be opened again. Shared reports show the result, never the contact details.
 
 ## 7a. The installed app
 The site can be installed from the browser (`src/app/manifest.ts`). The app opens at `/check`.
@@ -261,7 +278,7 @@ flowchart LR
   V --> F[Server functions: accounts, inspections, reports]
   F --> A[(MongoDB Atlas, free cluster)]
 ```
-1. Set `MONGODB_URI`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in Vercel. They are described in `.env.example`.
+1. Set `MONGODB_URI`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in Vercel. They are described in `.env.example`. `BREVO_API_KEY` and `MAIL_FROM` are optional and switch on emails.
 2. Push to `main`. Vercel publishes it. A push to another branch gets its own test address and leaves the live site alone.
 3. The collections and their indexes are made on the first connection. There is no migration step, because new parts use new collections.
 4. To go back, choose the earlier deployment in Vercel. Older code ignores the newer collections.

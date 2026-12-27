@@ -1,34 +1,14 @@
 import type { Letters } from '../core/rules/types';
 import type { ArtworkPage, TextLine } from '../pdf/artwork';
 import type { LoadedLabel } from '../pdf/load';
-import { readPages } from '../pdf/read-label';
+import { readPages, type LabelReading, type MeasuredSuggestions } from '../pdf/read-label';
+import { listingLines } from './lines';
 
-export const MAX_LISTING_TEXT = 20_000;
-
-/** Shopping sites put invisible direction marks around the colon in "Manufacturer : Name". */
-const INVISIBLE = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
 const NOT_MEASURED: Letters = { state: 'unmeasurable' };
 
 /** A line takes this much room on the page that stands for the text. */
 const LINE_HEIGHT = 4;
 const LETTER_WIDTH = 2;
-
-/** The lines of a pasted listing. Copied table cells come apart with tabs, which become a colon. */
-export function listingLines(text: string): string[] {
-  return text
-    .slice(0, MAX_LISTING_TEXT)
-    .replace(INVISIBLE, '')
-    .split(/\r\n|\r|\n/)
-    .map((line) =>
-      line
-        .replace(/^\s*[•●▪‣·*]\s*/, '')
-        .replace(/\s*:?\s*\t+\s*:?\s*/, ': ')
-        .replace(/\s+/g, ' ')
-        .replace(/ : /, ': ')
-        .replace(/^: |: $/g, '')
-        .trim(),
-    );
-}
 
 /** Presents pasted text as a page with one line under another, so the same finder can read it. */
 function textPage(text: string): ArtworkPage {
@@ -61,15 +41,50 @@ function textPage(text: string): ArtworkPage {
   };
 }
 
+/**
+ * A detail that a page gives in two ways may belong to another product, so the user has to choose.
+ * The first line of the page is its name for the product.
+ */
+function doubted(reading: LabelReading): LabelReading {
+  const suggestions = Object.fromEntries(
+    Object.entries(reading.suggestions).map(([field, found]) => [
+      field,
+      found.length > 1 ? found.map((one) => ({ ...one, isGuess: true })) : found,
+    ]),
+  ) as unknown as MeasuredSuggestions;
+  const [first] = reading.lines;
+  if (first) {
+    const { page, line } = first;
+    const title: MeasuredSuggestions['commonName'][number] = {
+      value: { text: line.text },
+      parts: [{ line: 0, start: 0, end: line.text.length }],
+      isGuess: true,
+      evidence: { page, box: line.box },
+      letters: NOT_MEASURED,
+    };
+    suggestions.commonName = [title, ...suggestions.commonName];
+  }
+  return { ...reading, suggestions };
+}
+
 /** Reads an online listing from its text, from screenshots, or from both. Nothing leaves the device. */
 export async function readListing(
   text: string,
   screenshots: Blob[],
-  options: { assetsUrl?: string; onPhoto?: (number: number) => void } = {},
+  {
+    isWholePage = false,
+    ...options
+  }: {
+    assetsUrl?: string;
+    onPhoto?: (number: number) => void;
+    /** The text is a page as a shop shows it, with its name first and other products around it. */
+    isWholePage?: boolean;
+  } = {},
 ): Promise<LoadedLabel> {
   const textPages = text.trim() === '' ? [] : [textPage(text)];
   if (screenshots.length === 0) {
-    const reading = await readPages(textPages);
+    const found = await readPages(textPages);
+    const reading = isWholePage ? doubted(found) : found;
     return { source: 'listing', pages: textPages, reading, close: () => undefined };
   }
   const { readPhotos } = await import('../photo/read-photos');
@@ -77,5 +92,5 @@ export async function readListing(
     ...options,
     otherPages: textPages,
   });
-  return { source: 'listing', pages, reading, close };
+  return { source: 'listing', pages, reading: isWholePage ? doubted(reading) : reading, close };
 }

@@ -117,6 +117,8 @@ Source: Legal Metrology (Packaged Commodities) Rules, 2011, with amendments up t
 | LG-19 | No detail or price covered or changed after printing; a sticker may only lower the MRP (added in the final round) | 6(3), 18(5), 18(6) | Until the user has looked |
 | LG-20 | Dimensions, when buyers need the size (added in the final round) | 6(1)(f), 14 to 17 | Until the user says whether size matters; sizes without a metric unit |
 | LG-21 | Best before date on general goods that can become unfit for people (added in the final round) | 6(1)(da) | Until the user says whether it can; anything less than day, month and year |
+| LG-22 | Details that contradict each other (added after the last review) | 6(1), 18(2-A) | A second price, quantity or country that may belong to something else |
+| LG-23 | Misleading claims about taxes or free goods (added after the last review) | 6(1)(e), 12(6) | "25% extra" and the like; tax claims read from a photo |
 
 **Minimum letter height, printed text**
 
@@ -224,10 +226,10 @@ Version 1 helps a brand before printing. Version 2 also helps the people who che
 **Left out on purpose**
 | Idea | Why |
 |---|---|
-| Visiting shopping sites automatically | Their terms often forbid it, and pages change often |
+| Searching shopping sites for products to check | Their terms often forbid it. One page is opened when a user gives its link |
 | Deciding penalties or writing legal notices | That is the work of an officer, not of a checking aid |
 | Working without internet for inspections | Photos and roles need the server |
-| Email messages, password reset | Need an email service |
+| Messages about cases by email | Need an email service |
 
 **Final round, December 2026**
 | Part | What it does |
@@ -236,5 +238,18 @@ Version 1 helps a brand before printing. Version 2 also helps the people who che
 | Product history | The barcode links inspections of the same product, within what each person may see, and names the checks that failed again |
 | Home page | Speaks to brands and inspectors equally |
 | Accuracy page | Says which photo details were counted, and that product names are the weakest |
+
+**After the last review, December 2026.** Everything that was only partly there was finished.
+
+| Gap | Now |
+|---|---|
+| Letter sizes from a photo needed marks by hand | A printed card in the photo gives the scale |
+| Barcodes only in Chrome | Read in every browser |
+| Listings only as pasted text | A link is enough, where the shop allows it |
+| Misleading labels only partly | LG-22 and LG-23 |
+| No way back into an account | Recovery code, and optional emails |
+| Many questions before a check | The kind of product and packing date come from the pack. Sizes are asked only when wanted |
+| Final answers never tested on real packs | 16 new packs, with the results on the accuracy page |
+| Faint stamps | One round of work on the photo reader. It is closed now |
 
 This is the finish line. After it, only serious faults are fixed.

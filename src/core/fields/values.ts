@@ -65,6 +65,8 @@ function read<T>(match: RegExpExecArray | null, value: T): Read<T> | undefined {
 
 type Amount = Pick<NetQuantity, 'kind' | 'amountMilli' | 'unitShown'>;
 
+/** The European sign ℮ after a quantity, as in "250 ml ℮", reads as an e: "250 mle". */
+const WITH_E_SIGN = /(?<=\d\s?(?:ml|kg|g|l))\s?[e℮](?![\p{L}\p{N}])/iu;
 const ONE_AMOUNT = pattern(`(?<![\\d.,/\\p{L}])(${NUMBER})\\s*(${UNIT})`);
 const TOTAL = pattern(`=\\s*(${NUMBER})\\s*(${UNIT})`);
 const PACKS_OF = pattern(
@@ -93,6 +95,8 @@ export function readAmount(text: string, mayCountAnything = false): Read<Amount>
     return value && read(match, value);
   };
 
+  // A space keeps every place in the text the same.
+  text = text.replace(WITH_E_SIGN, (sign) => ' '.repeat(sign.length));
   const total = TOTAL.exec(text);
   const packs = PACKS_OF.exec(text);
   const times = OF_PACKS.exec(text);

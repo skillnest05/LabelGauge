@@ -44,7 +44,8 @@ export function UploadStep({
   return (
     <div className={styles.upload}>
       <div className="stack">
-        <h1 tabIndex={-1}>Add your label</h1>
+        <h1 tabIndex={-1}>What do you want to check?</h1>
+        <PackPhotos {...pickers} />
         <div
           className={`glass ${styles.drop}`}
           data-over={isOver}
@@ -55,9 +56,9 @@ export function UploadStep({
           onDragLeave={() => setIsOver(false)}
           onDrop={drop}
         >
-          <p className={styles.dropTitle}>
-            {status === 'reading' ? 'Reading and measuring…' : 'Drop a PDF here'}
-          </p>
+          <h2>
+            {status === 'reading' ? 'Reading and measuring…' : 'Not printed yet? Drop the PDF here'}
+          </h2>
           <input
             ref={input}
             id="artwork-file"
@@ -74,7 +75,7 @@ export function UploadStep({
           <div className="actions">
             <button
               type="button"
-              className="button primary"
+              className="button"
               disabled={isBusy}
               onClick={() => input.current?.click()}
             >
@@ -104,11 +105,10 @@ export function UploadStep({
             {problem}
           </p>
         )}
-        <PackPhotos {...pickers} />
         <ListingPicker {...pickers} />
         <p className="label">
-          Everything is read in this browser. Artwork is never uploaded, and photos only when you
-          choose to keep them with an inspection.
+          Files and photos are read in this browser. Artwork is never uploaded, and photos only when
+          you choose to keep them with an inspection.
         </p>
       </div>
       <aside className={`stack ${styles.scope}`}>

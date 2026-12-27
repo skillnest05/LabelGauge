@@ -9,6 +9,7 @@ import {
   type TextBox,
 } from '../core/photo/boxes';
 import type { ReadLine } from '../core/photo/lines';
+import { stretchContrast } from '../core/photo/local-contrast';
 import {
   averageChance,
   lettersIn,
@@ -51,6 +52,8 @@ const LONGEST_LINE = 3200;
 const LEAST_CHANCE = 0.3;
 /** Text on its side, and text that only the second look found, has to be clearer than that. */
 const CLEAR_CHANCE = 0.8;
+/** A line that is read less clearly than this gets a second look with more contrast. */
+const SURE_CHANCE = 0.97;
 
 /** The colours that the models were trained with, in the order blue, green and red. */
 const FIND_COLOURS = { mean: [0.485, 0.456, 0.406], spread: [0.229, 0.224, 0.225] };
@@ -77,10 +80,19 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
       let turns = 0;
       let canvas = drawPhoto(photo, { turns, tilt: 0 });
       const find = (side = FIND_SIDE) => findLines(canvas, side, finder, engine);
-      const read = async (box: TextBox) => {
-        const input = toTensor(cutLine(canvas, box), READ_COLOURS, engine);
-        const { data, dims } = await run(reader, input);
+      const readCut = async (line: OffscreenCanvas) => {
+        const { data, dims } = await run(reader, toTensor(line, READ_COLOURS, engine));
         return lettersIn(data as Float32Array, dims[1] as number, letters);
+      };
+      const read = (box: TextBox) => readCut(cutLine(canvas, box));
+      /** Reads a doubtful line once more, and keeps what is clearer. */
+      const readTwice = async (box: TextBox) => {
+        const first = await read(box);
+        if (averageChance(first) >= SURE_CHANCE) return first;
+        const line = cutLine(canvas, box);
+        strengthen(line, LINE_HEIGHT * 2);
+        const second = await readCut(line);
+        return averageChance(second) > averageChance(first) ? second : first;
       };
       const turn = (quarters: number) => {
         turns += quarters;
@@ -111,7 +123,7 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
         if (line.words.length > 0) to.push(line);
       };
       for (const box of boxes) {
-        const found = await read(box);
+        const found = await readTwice(box);
         const chance = averageChance(found);
         const way = mayBeSideways(box) && (await readSideways(box, read));
         if (way && way.chance > Math.max(chance, CLEAR_CHANCE)) {
@@ -124,6 +136,15 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
       for (const box of await find(SECOND_FIND_SIDE)) {
         if (isCovered(box, boxes)) continue;
         const found = await read(box);
+        if (averageChance(found) >= CLEAR_CHANCE) keep(lines, found, turned(box, -tilt, middle));
+      }
+      // A faint stamp may not have been seen as text at all.
+      const seen = [...boxes];
+      for (const box of await findLines(canvas, FIND_SIDE, finder, engine, true)) {
+        if (isCovered(box, seen)) continue;
+        const line = cutLine(canvas, box);
+        strengthen(line, LINE_HEIGHT * 2);
+        const found = await readCut(line);
         if (averageChance(found) >= CLEAR_CHANCE) keep(lines, found, turned(box, -tilt, middle));
       }
       canvas.width = canvas.height = 0;
@@ -171,6 +192,7 @@ async function findLines(
   longestSide: number,
   finder: InferenceSession,
   engine: Engine,
+  withMoreContrast = false,
 ) {
   const zoom = longestSide / Math.max(photo.width, photo.height);
   // The model only takes sizes that 32 divides.
@@ -179,6 +201,7 @@ async function findLines(
   ) as [number, number];
   const { canvas, context } = newCanvas(width, height);
   context.drawImage(photo, 0, 0, width, height);
+  if (withMoreContrast) strengthen(canvas, 96);
   const { data } = await run(finder, toTensor(canvas, FIND_COLOURS, engine));
   const [across, down] = [photo.width / width, photo.height / height];
   return findBoxes(data as Float32Array, width, height).map((box): TextBox => ({
@@ -237,6 +260,13 @@ function cutLine(photo: OffscreenCanvas, box: TextBox): OffscreenCanvas {
     level.context.drawImage(canvas, left, top, strip, LINE_HEIGHT, left, 0, strip, LINE_HEIGHT);
   }
   return level.canvas;
+}
+
+function strengthen(canvas: OffscreenCanvas, cell: number) {
+  const context = contextOf(canvas);
+  const picture = context.getImageData(0, 0, canvas.width, canvas.height);
+  stretchContrast(picture.data, canvas.width, canvas.height, cell);
+  context.putImageData(picture, 0, 0);
 }
 
 /** Colours as the models want them: all blue values first, then green, then red. */

@@ -15,6 +15,7 @@ const named = (word: string) => ({ name: { $regex: plain(word), $options: 'i' } 
 export function mongoStore(db: Db): Store {
   const checks = db.collection('checks') as unknown as Collection<Stored<SavedCheck>>;
   const links = db.collection('shareLinks') as unknown as Collection<Stored<ShareLink>>;
+  const recovery = db.collection<{ _id: string; codeHash: string; createdAt: Date }>('recovery');
   const counts = db.collection<{ _id: string; total: number; expiresAt: Date }>('counts');
 
   return {
@@ -67,7 +68,17 @@ export function mongoStore(db: Db): Store {
       const { checkId, userId } = link as Stored<ShareLink>;
       return this.findCheck(userId, checkId);
     },
+    async setRecovery(userId, codeHash, createdAt) {
+      await recovery.replaceOne({ _id: userId }, { codeHash, createdAt }, { upsert: true });
+    },
+    async findRecovery(userId) {
+      return (await recovery.findOne({ _id: userId }))?.createdAt;
+    },
+    async takeRecovery(userId, codeHash) {
+      return (await recovery.deleteOne({ _id: userId, codeHash })).deletedCount > 0;
+    },
     async deleteUser(userId) {
+      await recovery.deleteOne({ _id: userId });
       await checks.deleteMany({ userId } as never);
       await links.deleteMany({ userId } as never);
     },

@@ -27,6 +27,11 @@ const ABOVE_AND_BELOW = 0.42;
  */
 const SHARE_OF_ERROR = 0.1;
 const LEAST_ERROR_MM = 0.1;
+/**
+ * More error for print beside what was marked, for each time its own size away. The marks are a dot
+ * or two off, and that grows with the distance. The printed card is small, so it matters there.
+ */
+const ERROR_WITH_DISTANCE = 0.015;
 
 export interface PhotoMeasurer {
   /** Letter sizes of some words, in real millimetres. Needs a scale. */
@@ -60,6 +65,12 @@ export function photoMeasurer(
   const mapping: Mapping = scale
     ? mappingOf(scale)
     : { toMm: (point) => point, toPhoto: (point) => point };
+  const distanceTo = ({ box: [x, y, width, height] }: PhotoWord) => {
+    if (scale?.kind !== 'flat') return 0;
+    const [across, down] = mapping.toMm([x + width / 2, y + height / 2]);
+    const beside = (share: number) => Math.max(0, -share, share - 1);
+    return Math.hypot(beside(across / scale.widthMm), beside(down / scale.heightMm));
+  };
   const known = new Map<PhotoLine, MeasuredLine | undefined>();
   const measured = (line: PhotoLine) => {
     if (!known.has(line)) known.set(line, measureLine(canvas, mapping, line));
@@ -75,7 +86,8 @@ export function photoMeasurer(
       const errorMm = Math.max(
         LEAST_ERROR_MM,
         (measured(line)?.photoDotMm ?? 0) * 0.75,
-        Math.max(0, ...heights) * SHARE_OF_ERROR,
+        Math.max(0, ...heights) *
+          (SHARE_OF_ERROR + ERROR_WITH_DISTANCE * Math.max(0, ...words.map(distanceTo))),
       );
       const text = words.map(({ start, end }) => line.text.slice(start, end)).join(' ');
       return { text, glyphs, errorMm };

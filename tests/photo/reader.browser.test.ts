@@ -56,7 +56,29 @@ const textsOf = (lines: ReadLine[]) =>
     .sort((a, b) => a.baseline.y0 - b.baseline.y0)
     .map(({ words }) => words.map(({ text }) => text).join(' '));
 
+/** Clear text on white, and a stamp in the colour given on a dark field below it. */
+async function photoWithStamp(colour: string): Promise<ImageBitmap> {
+  const canvas = new OffscreenCanvas(900, 700);
+  const context = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, 900, 700);
+  context.fillStyle = '#303848';
+  context.fillRect(100, 380, 700, 240);
+  context.font = '36px Arial';
+  context.fillStyle = '#000';
+  LINES.forEach((text, i) => context.fillText(text, 200, 90 + i * 100));
+  context.fillStyle = colour;
+  context.fillText('MRP 125.00 PKD 11/2026', 200, 510);
+  return kept(canvas.transferToImageBitmap());
+}
+
 describe('the photo reader', () => {
+  it('reads a faint stamp on a dark field', { timeout: LONG }, async () => {
+    const { lines } = await reader.read(await photoWithStamp('#3f485a'));
+    expect(textsOf(lines).join(' ')).toContain('125.00');
+    expect(textsOf(lines).join(' ')).toContain(LINES[0]);
+  });
+
   it.each([0, 1, 2, 3])(
     'reads a photo after %i quarter turns',
     { timeout: LONG },

@@ -106,7 +106,7 @@ test('the installed app checks a label without internet', async ({ page, context
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
   await page.getByRole('link', { name: 'Check a label' }).last().click();
-  await expect(heading(page)).toHaveText('Add your label');
+  await expect(heading(page)).toHaveText('What do you want to check?');
 });
 
 test('the installed app reads photos without internet after the first time', async ({

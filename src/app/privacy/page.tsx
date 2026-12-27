@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import styles from '../../components/site/site.module.css';
+import { sendsEmail } from '../../server/session';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -17,13 +18,31 @@ export default function Page() {
         only when you add them to an inspection for your team.
       </p>
       <section className="stack section">
+        <h2>If you give a link to a listing</h2>
+        <p>
+          Our server opens that one page, sends its text to your browser and keeps neither. To stop
+          misuse it counts the links from each network address for an hour, under a scrambled form
+          of the address. Pasted text and screenshots are not sent at all.
+        </p>
+      </section>
+      <section className="stack section">
         <h2>If you save a check</h2>
         <ul className={styles.bullets}>
           <li>Your email address, and your password as a hash that cannot be turned back.</li>
+          <li>
+            Your recovery code, also only as a hash, so we cannot tell it to you again. Without it,
+            nobody can get back into an account whose password is lost.
+          </li>
           <li>The name you give the check, the details you confirmed and the other label text.</li>
           <li>The result, and links you create to share it.</li>
           <li>The network address and browser name of each sign-in, to keep your account safe.</li>
         </ul>
+        {sendsEmail() && (
+          <p>
+            Emails about your password and your address go through Brevo, which sees your email
+            address and the email. We send no others.
+          </p>
+        )}
       </section>
       <section className="stack section">
         <h2>If you share a report</h2>

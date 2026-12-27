@@ -146,7 +146,8 @@ textarea {
 .muted {
   color: var(--soft);
 }
-.visually-hidden {
+.visually-hidden,
+input.visually-hidden[type='file'] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -227,7 +228,7 @@ textarea {
 .label {
   font-weight: 560;
 }
-.field input:not([type='checkbox'], [type='radio']),
+.field input:not([type='checkbox'], [type='radio'], [type='file']),
 .field select,
 .field textarea {
   width: 100%;
@@ -236,6 +237,9 @@ textarea {
   border: 1px solid var(--edge);
   border-radius: var(--round-small);
   background: var(--white);
+}
+.field:has(> textarea) {
+  width: 100%;
 }
 .field textarea {
   min-height: 4.75rem;
@@ -524,4 +528,16 @@ main {
   * {
     print-color-adjust: exact;
   }
+}
+.code {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: all;
 }

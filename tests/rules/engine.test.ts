@@ -34,7 +34,7 @@ describe('checkLabel', () => {
   it('gives every finding a rule number and a message', () => {
     const result = checkLabel(goodLabel(), PACKED_ON);
     if (result.status !== 'checked') throw new Error('not checked');
-    expect(new Set(result.findings.map((f) => f.ruleId)).size).toBe(20);
+    expect(new Set(result.findings.map((f) => f.ruleId)).size).toBe(22);
     for (const finding of result.findings) {
       expect(finding.clause).toMatch(/^Rule \d+/);
       expect(finding.message.length).toBeGreaterThan(10);

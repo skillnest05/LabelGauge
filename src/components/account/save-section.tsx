@@ -26,23 +26,33 @@ export function SaveSection({
   packedOn,
   suggestedName,
   pages,
+  scannedBarcode,
+  link,
 }: {
   facts: LabelFacts;
   packedOn: string;
   suggestedName: string;
   /** What was checked. It is sent only with an inspection, if the user wants that. */
   pages: ArtworkPage[];
+  /** The barcode in the photos that were checked. */
+  scannedBarcode: string | undefined;
+  /** The product page that was opened. */
+  link: string | undefined;
 }) {
   // Artwork is never uploaded, not even as a picture.
   const pictures = pages.filter((page) => page.isPhoto && !page.isText);
   const [kind, setKind] = useState<'check' | 'inspection'>('check');
   const [name, setName] = useState(suggestedName.slice(0, 120));
   const [maker, setMaker] = useState(() => makerOf(facts).slice(0, 200));
-  const [barcode, setBarcode] = useState(() => findBarcode(facts.otherText) ?? '');
+  const [barcode, setBarcode] = useState(
+    () => scannedBarcode ?? findBarcode(facts.otherText) ?? '',
+  );
   const [barcodeProblem, setBarcodeProblem] = useState<string>();
-  const [shop, setShop] = useState('');
+  const [shop, setShop] = useState(() =>
+    link ? new URL(link).hostname.replace(/^www\./, '') : '',
+  );
   const [place, setPlace] = useState('');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(() => (link ? `Page: ${link}` : ''));
   const [withPages, setWithPages] = useState(true);
   const [files, setFiles] = useState<File[]>([]);
   const [state, setState] = useState<State>({ is: 'ready' });
@@ -51,7 +61,7 @@ export function SaveSection({
   const isListing = facts.source === 'listing';
 
   /** Fills in the barcode from photos, but never over what is there. */
-  const scan = async (photos: Photo[]) => {
+  const scan = async (photos: File[]) => {
     const found = await scanBarcode(photos);
     if (found) setBarcode((old) => old || found);
   };
@@ -128,7 +138,7 @@ export function SaveSection({
       ) : state.is === 'signed-out' ? (
         <>
           <p>Sign in or create an account. Your check is still here and will be saved after.</p>
-          <SignInForm onDone={() => void save()} />
+          <SignInForm keepsPage onDone={() => void save()} />
         </>
       ) : state.is === 'no-team' ? (
         <>
@@ -151,7 +161,6 @@ export function SaveSection({
               setKind(value as typeof kind);
               // The name of the product says more than the name of a file.
               const { commonName } = facts.fields;
-              if (value === 'inspection') void scan(pictures);
               if (value === 'inspection' && name === suggestedName.slice(0, 120)) {
                 if (commonName.state === 'present') setName(commonName.value.text.slice(0, 120));
               }

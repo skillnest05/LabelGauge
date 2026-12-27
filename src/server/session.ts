@@ -6,9 +6,13 @@ import type { TeamView } from './team-api';
 /** Without this cookie nobody is signed in, so there is no need to wait for the database. */
 const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/;
 
+/** Whether this copy of the site can send emails. */
+export const sendsEmail = () => Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
+
 export interface Visitor {
   api: Server['api'];
   teamApi: Server['teamApi'];
+  accountApi: Server['accountApi'];
   userId: string;
 }
 
@@ -20,7 +24,8 @@ export async function currentUser(): Promise<Visitor | undefined> {
   const { getServer } = await import('./server');
   const server = await getServer();
   const userId = await server?.api.userIdOf(sent);
-  return server && userId ? { api: server.api, teamApi: server.teamApi, userId } : undefined;
+  if (!server || !userId) return undefined;
+  return { api: server.api, teamApi: server.teamApi, accountApi: server.accountApi, userId };
 }
 
 /** For pages that belong to an account. Sends everyone else to sign in, and then back. */

@@ -47,7 +47,7 @@ export const SURE = 80;
  */
 export function toPhotoLines(found: ReadLine[]): PhotoLine[] {
   const pieces = found.flatMap((line): Piece[] => {
-    const words = withoutEdgeSigns(line.words);
+    const words = withoutEdgeSigns(line.words.map(withSlashes));
     return words.length === 0
       ? []
       : [{ words, size: sizeOf(words), y: heightAt(line.baseline, words) }];
@@ -92,6 +92,18 @@ function withoutUnclearSigns(words: ReadWord[]): ReadWord[] {
     const isBeside = isUnclear(words[i - 1]) || isUnclear(words[i + 1]);
     return [isBeside ? { ...word, confidence: Math.min(word.confidence, SURE - 1) } : word];
   });
+}
+
+/**
+ * A stamped "/" often reads as 1: "2991-" is ₹299/- and "1.471ml" is ₹1.47/ml, because rupees never
+ * have a third place after the point. The user is asked about both.
+ */
+const SLASH_AS_ONE = /(?<=\d{2})1(?=-$)|(?<=\d\.\d{2})1(?=(?:g|gm|ml|kg|l|n|pc)\.?$)/i;
+
+function withSlashes(word: ReadWord): ReadWord {
+  if (!SLASH_AS_ONE.test(word.text)) return word;
+  const text = word.text.replace(SLASH_AS_ONE, '/');
+  return { ...word, text, confidence: Math.min(word.confidence, SURE - 1) };
 }
 
 /** Frames and borders often read as a sign at the start or end of a line. */

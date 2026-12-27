@@ -9,6 +9,14 @@ const password = 'correct horse battery';
 // Two people sign up, and only a few tries are allowed in ten seconds.
 test.describe.configure({ timeout: 120_000 });
 
+/** Makes an account from the form on the page, and puts its recovery code away. */
+async function signUp(page: Page, result: Locator) {
+  const kept = page.getByRole('button', { name: 'I have kept it' });
+  await pressUntilAllowed(page, 'Create account', kept);
+  await kept.click();
+  await expect(result).toBeVisible();
+}
+
 async function pressUntilAllowed(page: Page, button: string, result: Locator) {
   const tooMany = page.getByText('Too many tries.');
   await expect(async () => {
@@ -40,10 +48,41 @@ async function expectFile(page: Page, click: () => Promise<void>, name: RegExp, 
   expect((await readFile(await file.path())).subarray(0, start.length).toString()).toBe(start);
 }
 
+/** A picture of an EAN-13 barcode, drawn by the page. */
+async function barcodePhoto(page: Page, number: string): Promise<Buffer> {
+  const address = await page.evaluate((digits) => {
+    const odd = '3211 2221 2122 1411 1132 1231 1114 1312 1213 3112'.split(' ');
+    const swaps = '000000 001011 001101 001110 010011 011001 011100 010101 010110 011010'.split(
+      ' ',
+    );
+    const [first = '', ...rest] = digits;
+    const reversed = (widths = '') => [...widths].reverse().join('');
+    // Bars and gaps take turns, and each number is a width.
+    const left = rest.slice(0, 6).map((digit, i) => {
+      const widths = odd[Number(digit)];
+      return swaps[Number(first)]?.[i] === '1' ? reversed(widths) : widths;
+    });
+    const right = rest.slice(6).map((digit) => odd[Number(digit)]);
+    const widths = ['111', ...left, '11111', ...right, '111'].join('');
+    const canvas = Object.assign(document.createElement('canvas'), { width: 500, height: 300 });
+    const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, 500, 300);
+    context.fillStyle = 'black';
+    let x = 60;
+    [...widths].forEach((width, i) => {
+      if (i % 2 === 0) context.fillRect(x, 50, Number(width) * 4, 200);
+      x += Number(width) * 4;
+    });
+    return canvas.toDataURL('image/png');
+  }, number);
+  return Buffer.from(address.split(',')[1] ?? '', 'base64');
+}
+
 async function checkListing(page: Page) {
   await page.goto('/check');
   await page
-    .getByLabel('Text of the product page')
+    .getByLabel('Or paste the text of the page')
     .fill(
       'Nirjal Floor Cleaner\nManufacturer: Nirjal Hygiene Products Pvt. Ltd., 22 GIDC Estate, Vatva, Ahmedabad, Gujarat 382445\nNet Quantity: 975 ml',
     );
@@ -70,7 +109,7 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await page.getByLabel('Email').fill(emailOf('boss'));
   await page.getByLabel('Password').fill(password);
   const teamName = page.getByLabel('Name of the team or office');
-  await pressUntilAllowed(page, 'Create account', teamName);
+  await signUp(page, teamName);
   await teamName.fill('Pune district office');
   await page.getByLabel('Your name').fill('Meera Joshi');
   await expectAccessible(page);
@@ -88,7 +127,7 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await press(own, 'I am new here');
   await own.getByLabel('Email').fill(emailOf('asha'));
   await own.getByLabel('Password').fill(password);
-  await pressUntilAllowed(own, 'Create account', own.getByLabel('Your name'));
+  await signUp(own, own.getByLabel('Your name'));
   await expect(heading(own)).toContainText('Pune district office');
   await own.getByLabel('Your name').fill('Asha Kulkarni');
   await expectAccessible(own);
@@ -160,6 +199,13 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await expect(found).toBeVisible();
   await expect(page).toHaveURL(/q=floor\+bazaar/);
   await expectAccessible(page);
+  await page.getByLabel('Photo of a barcode').setInputFiles({
+    name: 'barcode.png',
+    mimeType: 'image/png',
+    buffer: await barcodePhoto(page, '8901234567890'),
+  });
+  await expect(page).toHaveURL(/q=8901234567890/);
+  await expect(found).toBeVisible();
   await expectFile(
     page,
     () => page.getByRole('link', { name: 'Download for Excel' }).click(),

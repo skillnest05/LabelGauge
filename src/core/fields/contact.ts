@@ -2,7 +2,7 @@ import type { ConsumerCare } from '../rules/types';
 import { printed, type Flow } from './layout';
 import { endOfAddress, endOfName, tidy } from './party';
 import { hindi } from './text';
-import { readEmail, readPhone } from './values';
+import { readEmail, readPhone, type Read } from './values';
 
 const ROLE =
   /(?:manager|officer|executive|cell|department|dept\.?|proprietor|desk|team|head|in-?charge)(?!\p{L})(?:\s*[-,]\s*(?:consumer|customer)\s+\p{L}+)?/iu;
@@ -22,6 +22,19 @@ const NOT_COMPANY =
   /^(?:at|to|on|or|and|the|us|our|ph|phone|tel|telephone|call|mob|mobile|toll|e-?mail|plot|shop|no)(?!\p{L})|address/iu;
 const SAME_ADDRESS =
   /(?:above|same|given|manufacturer's|importer's|maker's)[^.;\n]*address|address[^.;\n]*above/i;
+/** The company that sells it, whose address is not one of the details that are looked for. */
+const OF_SELLER = /market|mktd|brand|own(?:er|ed)|sold|re(?:gd|gistered)/i;
+/** "Contact us at the above marketed by address", "write to Customer Care at Regd. Office". */
+const REFERENCE =
+  /(?:(?<!\p{L})(?:at|to)\s+(?:the\s+|our\s+)?|:\s*)(?:["“”']\s*)?(?:above|same|given|manufactured|manufacturer|mfg|importer|imported|marketed|mktd|brand\s*own|regd|registered)[^.;\n]{0,40}?\.?\s*(?:add?ress?|office)(?!\p{L})(?!\s*:)/iu;
+
+/** Where a pack says that the address is one that it already gives, in its own words. */
+export function readReference(text: string): Read<string> | undefined {
+  const match = REFERENCE.exec(text);
+  if (!match) return undefined;
+  const value = tidy(match[0].replace(/["“”]/g, ''));
+  return { value, start: match.index, end: match.index + match[0].length };
+}
 
 /** Reads the name, address, phone and email of a consumer care contact. */
 export function readContact(
@@ -41,7 +54,7 @@ export function readContact(
   let address = '';
   if (hasPin && isAddressFirst) {
     address = tidy(printed(flow, addressStart, end)).replace(/^(?:at|to|no)[\s:]+/i, '');
-  } else if (same) {
+  } else if (same && !OF_SELLER.test(same[0])) {
     address = /importer/i.test(same[0]) ? known.importer : known.maker;
   }
 

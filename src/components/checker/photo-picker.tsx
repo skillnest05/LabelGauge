@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LoadedLabel } from '../../pdf/load';
+import { send } from '../account/request';
 import styles from './checker.module.css';
 import { TextField } from './form-parts';
 import { PHOTO_PROBLEMS } from './wording';
@@ -25,7 +26,7 @@ export function PackPhotos(props: PickerProps) {
     <PhotoPicker
       {...props}
       id="photos"
-      title="Only have the pack? Use photos"
+      title="A pack in your hand"
       thing="photo"
       nameOf={(count) => (count === 1 ? 'Photo of the pack' : `${count} photos`)}
       read={async (files, onPhoto) => {
@@ -34,16 +35,27 @@ export function PackPhotos(props: PickerProps) {
       }}
     >
       <p>
-        We read the text and fill in the details for you. Take one close, sharp photo of each side
-        that has small print, straight from the front. Have a ruler ready: with one real size we can
-        measure the letters too.
+        Take a close, sharp photo of each side that has small print, straight from the front. We
+        read the text and fill in the details for you.
       </p>
     </PhotoPicker>
   );
 }
 
-/** The text of a product page, screenshots of it, or both. */
+/** What the shop or our server said about a link. It is shown as it is. */
+class LinkProblem extends Error {}
+
+async function openLink(link: string): Promise<{ url: string; text: string }> {
+  const { data, message } = await send<{ url: string; text: string }>('POST', '/api/listing', {
+    url: link,
+  });
+  if (!data) throw new LinkProblem(message);
+  return data;
+}
+
+/** A link to a product page, its text, screenshots of it, or all of them. */
 export function ListingPicker(props: PickerProps) {
+  const [link, setLink] = useState('');
   const [text, setText] = useState('');
   return (
     <PhotoPicker
@@ -51,19 +63,27 @@ export function ListingPicker(props: PickerProps) {
       id="listing"
       title="Selling online? Check the listing"
       thing="screenshot"
-      hasText={text.trim() !== ''}
+      hasText={text.trim() !== '' || link.trim() !== ''}
       nameOf={() => 'Online listing'}
       read={async (files, onPhoto) => {
         const { readListing } = await import('../../listing/read-listing');
-        return readListing(text, files, { onPhoto });
+        const opened = link.trim() === '' ? undefined : await openLink(link);
+        // What the user copied comes first, because it is about this product only.
+        const words = [text.trim(), opened?.text].filter(Boolean).join('\n\n');
+        const label = await readListing(words, files, { onPhoto, isWholePage: Boolean(opened) });
+        return opened ? { ...label, link: opened.url } : label;
       }}
     >
-      <p>
-        A product page must show the maker, net quantity, MRP and more before anyone buys. Copy the
-        text of the page, add screenshots, or do both.
-      </p>
+      <p>A product page must show the maker, net quantity, MRP and more before anyone buys.</p>
       <TextField
-        label="Text of the product page"
+        label="Link to the product page"
+        type="url"
+        value={link}
+        hint="Our server opens this one page and keeps nothing. Some shops do not allow it."
+        onChange={(value) => setLink(value.slice(0, 2000))}
+      />
+      <TextField
+        label="Or paste the text of the page"
         multiline
         rows={5}
         value={text}
@@ -125,7 +145,7 @@ function PhotoPicker({
     setProblem('');
     setProgress(
       photos.length === 0
-        ? 'Reading the text…'
+        ? 'Reading the page…'
         : 'Getting the text reader ready. It is about 30 MB the first time…',
     );
     onBusy(true);
@@ -136,6 +156,10 @@ function PhotoPicker({
       );
       onLoaded(label, nameOf(photos.length));
     } catch (error) {
+      if (error instanceof LinkProblem) {
+        setProblem(error.message);
+        return;
+      }
       const code = (error as { code?: keyof typeof PHOTO_PROBLEMS }).code;
       setProblem((code && PHOTO_PROBLEMS[code]) ?? PHOTO_PROBLEMS['not-loaded']);
     } finally {
@@ -149,7 +173,11 @@ function PhotoPicker({
   const isOff = isDisabled || isBusy;
   const isFull = photos.length >= MOST;
   return (
-    <section className={`glass ${styles.photos}`} aria-labelledby={`${id}-title`}>
+    <section
+      className={`glass ${styles.photos}`}
+      data-first={isPack}
+      aria-labelledby={`${id}-title`}
+    >
       <h2 id={`${id}-title`}>{title}</h2>
       {children}
       {photos.length > 0 && (
@@ -220,7 +248,7 @@ function PhotoPicker({
         {isPack && (
           <button
             type="button"
-            className={`button ${styles.cameraButton}`}
+            className={`button ${styles.cameraButton} ${photos.length === 0 ? 'primary' : ''}`}
             disabled={isOff || isFull}
             onClick={() => camera.current?.click()}
           >
@@ -229,7 +257,7 @@ function PhotoPicker({
         )}
         <button
           type="button"
-          className="button"
+          className={`button ${isPack && photos.length === 0 ? styles.filesButton : ''}`}
           disabled={isOff || isFull}
           onClick={() => files.current?.click()}
         >

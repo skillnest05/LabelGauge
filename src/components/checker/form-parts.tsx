@@ -8,7 +8,7 @@ export function TextField(props: {
   onChange: (value: string) => void;
   hint?: string;
   problem?: string | undefined;
-  type?: 'text' | 'date' | 'email' | 'tel';
+  type?: 'text' | 'date' | 'email' | 'tel' | 'url';
   numeric?: boolean;
   multiline?: boolean;
   rows?: number;

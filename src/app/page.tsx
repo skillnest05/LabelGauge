@@ -110,7 +110,7 @@ export default function Home() {
             <h3 id="inspectors">For inspectors and their offices</h3>
             <p>Check a pack on the shelf or a product online, and keep the proof together.</p>
             <ul className={styles.bullets}>
-              <li>Take photos of the pack, or copy the text of an online listing.</li>
+              <li>Take photos of the pack, or give the link of an online listing.</li>
               <li>The barcode links every inspection of a product, and shows what failed again.</li>
               <li>
                 Supervisors see the whole team, decide on cases and take PDF, Word or Excel reports.
@@ -240,8 +240,9 @@ export default function Home() {
           <ul className={styles.bullets}>
             <li>It is a checking aid, not legal advice or government approval.</li>
             <li>
-              A photo does not show real sizes. Letters are measured there only after you mark one
-              length you know, and less exactly than in a PDF.
+              A photo does not show real sizes. Letters are measured there only with{' '}
+              <Link href="/gauge-card">a printed card</Link> or a length you know, and less exactly
+              than in a PDF.
             </li>
             <li>
               Food, cosmetics and medicines also follow other laws. It tells you where another law

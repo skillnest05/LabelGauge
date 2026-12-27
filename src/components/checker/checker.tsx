@@ -7,11 +7,14 @@ import {
   factsFrom,
   fieldsToAsk,
   newScale,
-  packedOnFrom,
+  otherWords,
   placementOf,
   placementSeen,
+  productFrom,
   remeasured,
   scaleFrom,
+  scaleOfCard,
+  withPackingDate,
   type Details,
   type PackAnswers,
   type Problems,
@@ -43,8 +46,12 @@ export function Checker() {
   const [step, setStep] = useState(0);
   const [label, setLabel] = useState<LoadedLabel>();
   const [fileName, setFileName] = useState('');
-  const [pack, setPack] = useState<PackAnswers>(() => emptyPack(''));
+  const [answers, setAnswers] = useState<PackAnswers>(() => emptyPack(''));
   const [details, setDetails] = useState<Details>();
+  const pack = useMemo(
+    () => (details ? withPackingDate(answers, details) : answers),
+    [answers, details],
+  );
   const [problems, setProblems] = useState<Problems>({});
   const [outcome, setOutcome] = useState<{ facts: LabelFacts; result: CheckResult }>();
   const [pageNumber, setPageNumber] = useState(1);
@@ -77,18 +84,24 @@ export function Checker() {
     const found = answersFrom(loaded.reading.suggestions);
     setLabel(loaded);
     setFileName(name);
-    setPack({
+    setAnswers({
       ...emptyPack(today()),
+      ...productFrom(found, loaded.reading),
       source: loaded.source,
       // A photo shows one side, and reading it can go wrong. The user is asked about it.
       placement: loaded.source === 'photo' ? null : placementOf(loaded.reading),
-      ...(loaded.source === 'photo' && packedOnFrom(found)),
+      // The words that were found are in English, but there may be others.
+      ...(loaded.source === 'photo' && {
+        inEnglishOrHindi: placementSeen(loaded.reading) ? true : null,
+      }),
       ...(loaded.source === 'artwork' && {
         widthMm: inMm(size?.widthMm),
         heightMm: inMm(size?.heightMm),
       }),
     });
-    setScales(loaded.source === 'photo' ? loaded.pages.map(() => undefined) : []);
+    setScales(
+      loaded.source === 'photo' ? loaded.pages.map((_, i) => scaleOfCard(loaded.cards?.[i])) : [],
+    );
     setDetails(found);
     setProblems({});
     setOutcome(undefined);
@@ -113,7 +126,7 @@ export function Checker() {
 
   const check = () => {
     if (!details || !label) return;
-    const { facts, problems: found } = factsFrom(pack, details, label.reading.otherText);
+    const { facts, problems: found } = factsFrom(pack, details, otherWords(label.reading, pack));
     setProblems(found);
     if (!facts) {
       requestAnimationFrame(() =>
@@ -202,7 +215,7 @@ export function Checker() {
             {step === 1 && (
               <PackStep
                 pack={pack}
-                onChange={(changes) => setPack((old) => ({ ...old, ...changes }))}
+                onChange={(changes) => setAnswers((old) => ({ ...old, ...changes }))}
                 page={page}
                 pageNumber={pageNumber}
                 marked={markedArea}

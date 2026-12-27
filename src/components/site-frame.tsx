@@ -47,6 +47,7 @@ export function SiteFooter() {
         <nav className="site-nav no-print" aria-label="More">
           <Link href="/tools/unit-price-calculator">Unit price calculator</Link>
           <Link href="/tools/label-text-size">Label text size</Link>
+          <Link href="/gauge-card">Card for letter sizes</Link>
           <Link href="/accuracy">Accuracy</Link>
           <Link className="browser-only" href="/install">
             Install the app
