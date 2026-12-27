@@ -175,13 +175,14 @@ export default function Page() {
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
             {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
-            four rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            five rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
           </li>
           <li>
-            Product names and addresses are the weakest part. In the last round it got{' '}
-            {LAST_ROUND.namesRight} of {LAST_ROUND.names} names and {LAST_ROUND.addressesRight} of{' '}
-            {LAST_ROUND.addresses} whole addresses right. Earlier rounds compared only a part of
+            Product names are the weakest part, and addresses change a lot from round to round. In
+            the last round it got {LAST_ROUND.namesRight} of {LAST_ROUND.names} product names and{' '}
+            {LAST_ROUND.addressesRight} of {LAST_ROUND.addresses} whole addresses right. In the
+            round before, only 3 of 9 addresses were right. Earlier rounds compared only a part of
             each address, such as its PIN code, and one of them left out names and addresses. Read
             both yourself.
           </li>
@@ -194,7 +195,8 @@ export default function Page() {
             company that made the plastic case given as the maker, twice one of two factories
             without asking which, a price of Rs 2 499 read as Rs 2, a product name where the pack
             also gives a generic name, a date read as the price, a phone number stuck to an email
-            address, and two addresses with a part missing. We changed the reader for each of them.
+            address, two addresses with a part missing, “P” for “Made in P.R.C.”, and a whole
+            address with two other lines in front of it. We changed the reader for all but the last.
             The rest were empty or marked as not sure, so check every detail.
           </li>
         </ul>

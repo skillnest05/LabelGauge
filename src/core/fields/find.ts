@@ -425,9 +425,13 @@ function bestContact(
     .map(({ value, flow, end }) => ({ value, parts: partsOf(flow, 0, end), isGuess: false }));
 }
 
+/** Words up to a full stop. The first may be letters with full stops, such as "P.R.C.". */
+const WORDS =
+  /^[\s:./|-]*((?:(?:\p{Lu}\.){2,}|\p{Lu}\.\p{Lu}(?!\p{L})|\p{L})(?:(?!\s{2})[^.;|\n])*)/u;
+
 /** Reads a few plain words, such as a product name or a country. */
 function readWords(text: string): Read<{ text: string }> | undefined {
-  const match = /^[\s:./|-]*(\p{L}(?:(?!\s{2})[^.;|\n])*)/u.exec(text);
+  const match = WORDS.exec(text);
   const words = match?.[1]?.trim();
   if (!match || !words) return undefined;
   return { value: { text: words }, start: 0, end: match[0].trimEnd().length };

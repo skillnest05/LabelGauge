@@ -268,4 +268,14 @@ describe('details that run together on a pack', () => {
     const { netQuantity } = findDetails(label('Net Quantty: 700 ml'));
     expect(netQuantity[0]).toMatchObject({ value: { amountMilli: 700_000 }, isGuess: false });
   });
+
+  it.each([
+    ['MADE IN P.R.C.', 'P.R.C.'],
+    ['Made in U.K. for Tarana Crafts', 'U.K. for Tarana Crafts'],
+    ['Country of origin: U.S.A', 'U.S.A'],
+    ['Made in India. Store in a dry place.', 'India'],
+    ['Product of Thailand.', 'Thailand'],
+  ])('reads the whole country in "%s"', (text, country) => {
+    expect(findDetails(label(text)).countryOfOrigin[0]?.value.text).toBe(country);
+  });
 });
