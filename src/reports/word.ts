@@ -1,20 +1,6 @@
+import { FOOTER, TONE_COLOURS, type Block, type Cell } from './blocks';
 import { contentTypes, OFFICE, relationships, xml, XML_START } from './xml';
 import { zip } from './zip';
-
-export type Tone = 'fail' | 'review' | 'pass' | 'soft';
-
-/** A piece of a report. */
-export type Block =
-  | { is: 'title' | 'heading' | 'text' | 'note'; text: string }
-  | { is: 'table'; head?: string[]; widths: number[]; rows: (string | Cell)[][] }
-  | { is: 'photo'; data: Uint8Array; description: string };
-
-export interface Cell {
-  text: string;
-  tone?: Tone;
-  /** A smaller line below. */
-  note?: string | undefined;
-}
 
 export const WORD_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -24,12 +10,6 @@ const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 /** A4 with margins of 20 mm leaves this much width, in twentieths of a point. */
 const PAGE_WIDTH = 9638;
 const EMU_PER_MM = 36_000;
-const COLOURS: Record<Tone, string> = {
-  fail: 'C80067',
-  review: '6B5D00',
-  pass: '08703F',
-  soft: '43566A',
-};
 
 /** Writes a report that opens in Word, LibreOffice and Google Docs, where it can be edited. */
 export function wordFile(title: string, blocks: readonly Block[]): Uint8Array<ArrayBuffer> {
@@ -85,7 +65,7 @@ export function wordFile(title: string, blocks: readonly Block[]): Uint8Array<Ar
     { path: 'word/styles.xml', data: STYLES },
     {
       path: 'word/footer1.xml',
-      data: `${XML_START}<w:ftr xmlns:w="${MAIN}"><w:p><w:pPr><w:pStyle w:val="Note"/></w:pPr><w:r><w:t xml:space="preserve">Made with LabelGauge. A checking aid, not legal advice. Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`,
+      data: `${XML_START}<w:ftr xmlns:w="${MAIN}"><w:p><w:pPr><w:pStyle w:val="Note"/></w:pPr><w:r><w:t xml:space="preserve">${FOOTER} Page </w:t></w:r><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`,
     },
     {
       path: 'word/document.xml',
@@ -113,7 +93,7 @@ function table({ head, widths, rows }: Extract<Block, { is: 'table' }>): string 
     `<w:tc><w:tcPr><w:tcW w:w="${columns[column]}" w:type="dxa"/></w:tcPr>${content}</w:tc>`;
   const line = (item: string | Cell, column: number) => {
     if (typeof item === 'string') return cell(paragraph(item, 'Cell'), column);
-    const format = item.tone ? `<w:b/><w:color w:val="${COLOURS[item.tone]}"/>` : '';
+    const format = item.tone ? `<w:b/><w:color w:val="${TONE_COLOURS[item.tone]}"/>` : '';
     const note = item.note ? paragraph(item.note, 'Note') : '';
     return cell(paragraph(item.text, 'Cell', format) + note, column);
   };

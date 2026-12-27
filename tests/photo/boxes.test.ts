@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { findBoxes } from '../../src/core/photo/boxes';
+import {
+  alongSideways,
+  findBoxes,
+  isCovered,
+  madeLevel,
+  mayBeSideways,
+  type TextBox,
+} from '../../src/core/photo/boxes';
 
 const [WIDTH, HEIGHT] = [200, 100];
 /** A map with the chance of text in every dot. */
@@ -51,5 +58,29 @@ describe('findBoxes', () => {
   it('describes a line that runs down as a tall box', () => {
     const [box] = find((x, y) => (x >= 40 && x < 50 && y >= 5 && y < 95 ? 0.9 : 0));
     expect(box?.height).toBeGreaterThan((box?.width ?? 0) * 3);
+  });
+});
+
+describe('text that stands on its side', () => {
+  const tall: TextBox = { x: 50, y: 120, width: 20, height: 100, angle: 0, bend: 0.1 };
+  const photo = { width: 300, height: 400 };
+
+  it('is looked for in tall boxes', () => {
+    expect(mayBeSideways(tall)).toBe(true);
+    expect(mayBeSideways({ ...tall, width: 60 })).toBe(false);
+  });
+
+  it.each(['up', 'down'] as const)('is level on a photo that was turned: %s', (way) => {
+    const along = alongSideways(tall, way);
+    expect(along).toMatchObject({ x: 50, y: 120, width: 100, height: 20, bend: 0 });
+    const level = madeLevel(along, way, photo);
+    expect(level.angle).toBeCloseTo(0);
+    expect([level.x, level.y]).toEqual(way === 'up' ? [280, 50] : [120, 250]);
+  });
+
+  it('knows which boxes another box covers', () => {
+    expect(isCovered(tall, [{ ...tall, x: 55, y: 100 }])).toBe(true);
+    expect(isCovered(tall, [{ ...tall, x: 90 }])).toBe(false);
+    expect(isCovered(tall, [])).toBe(false);
   });
 });

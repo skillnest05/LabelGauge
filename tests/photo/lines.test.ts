@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { toPhotoLines, type ReadLine, type ReadWord } from '../../src/core/photo/lines';
+import {
+  toPhotoLines,
+  toSidewaysLines,
+  type ReadLine,
+  type ReadWord,
+} from '../../src/core/photo/lines';
 
 /** A word whose letters are 20 dots tall and 12 wide, which is a font size of about 28. */
 const word = (text: string, x: number, y = 100, confidence = 95): ReadWord => ({
@@ -114,5 +119,40 @@ describe('toPhotoLines', () => {
     expect(toPhotoLines([line('gypsy')])[0]?.size).toBeCloseTo((20 * 0.8) / 0.72);
     const flat = { ...line('Soap'), baseline: { x0: 5, y0: 90, x1: 5, y1: 95 } };
     expect(toPhotoLines([flat])[0]?.start).toEqual([100, 90]);
+  });
+
+  it('does not mix two lines that stand above each other', () => {
+    const [upper, lower] = [line('Net Quantity: 50 ml'), line('MRP Rs. 149.00', { y: 107 })];
+    expect(texts([upper, lower])).toEqual(['Net Quantity: 50 ml', 'MRP Rs. 149.00']);
+  });
+
+  it('splits a line where the lines above and below show a new column', () => {
+    const mixed = line([word('Tarana', 100), word('Ltd.', 180), word('Aroma', 240)]);
+    const right = (y: number) => line('Mfd. by:', { x: 240, y });
+    expect(texts([right(70), mixed, right(130)])).toEqual([
+      'Mfd. by:',
+      'Tarana Ltd.',
+      'Aroma',
+      'Mfd. by:',
+    ]);
+    // A line that starts there on one side only can be chance.
+    expect(texts([right(70), mixed])).toContain('Tarana Ltd. Aroma');
+  });
+});
+
+describe('toSidewaysLines', () => {
+  const photo = { width: 300, height: 400 };
+
+  it('puts text that runs to the top of the photo back in its place', () => {
+    const [found] = toSidewaysLines([line('Batch 28')], 'up', photo);
+    expect(found).toMatchObject({ text: 'Batch 28', way: 'up', start: [100, 300] });
+    // Five letters of 12 dots, from 100 dots above the foot of the photo.
+    expect(found?.words[0]?.box).toEqual([80, 240, 20, 60]);
+  });
+
+  it('puts text that runs to the foot of the photo back in its place', () => {
+    const [found] = toSidewaysLines([line('Batch 28')], 'down', photo);
+    expect(found).toMatchObject({ way: 'down', start: [200, 100] });
+    expect(found?.words[0]?.box).toEqual([200, 100, 20, 60]);
   });
 });

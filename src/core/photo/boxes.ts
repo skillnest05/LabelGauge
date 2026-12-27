@@ -18,6 +18,8 @@ const LEAST_AVERAGE = 0.45;
 /** The model marks the core of a line, so the box has to grow by this share of its height. */
 const GROW = 1.4;
 const LEAST_SIDE = 3;
+/** Text that is this many times as tall as it is wide probably stands on its side. */
+const TALL = 1.8;
 
 type Point = [x: number, y: number];
 
@@ -185,3 +187,38 @@ function grown(box: TextBox): TextBox {
   const extra = (box.width * box.height * GROW) / (box.width + box.height);
   return { ...box, width: box.width + extra, height: box.height + extra };
 }
+
+/** The way that text runs when it is not level: to the top of the photo, or to its foot. */
+export type Sideways = 'up' | 'down';
+
+export const mayBeSideways = ({ width, height }: TextBox) => height > width * TALL;
+
+/** The box of text that stands on its side, turned so that its long side goes along the text. */
+export function alongSideways(box: TextBox, way: Sideways): TextBox {
+  const turn = way === 'up' ? -Math.PI / 2 : Math.PI / 2;
+  return { ...box, width: box.height, height: box.width, angle: box.angle + turn, bend: 0 };
+}
+
+/** The same box on a photo that was turned until this text is level. */
+export function madeLevel(box: TextBox, way: Sideways, photo: PhotoSize): TextBox {
+  const { x, y, angle } = box;
+  return way === 'up'
+    ? { ...box, x: photo.height - y, y: x, angle: angle + Math.PI / 2 }
+    : { ...box, x: y, y: photo.width - x, angle: angle - Math.PI / 2 };
+}
+
+export interface PhotoSize {
+  width: number;
+  height: number;
+}
+
+/** Whether another box already covers a good part of this one. */
+export const isCovered = (box: TextBox, others: readonly TextBox[]) =>
+  others.some((other) => {
+    const shared = (a: number, wide: number, b: number, otherWide: number) =>
+      Math.min(a + wide / 2, b + otherWide / 2) - Math.max(a - wide / 2, b - otherWide / 2);
+    return (
+      shared(box.x, box.width, other.x, other.width) > box.width * 0.25 &&
+      shared(box.y, box.height, other.y, other.height) > box.height * 0.25
+    );
+  });

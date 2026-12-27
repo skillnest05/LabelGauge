@@ -43,6 +43,28 @@ describe('findDetails on layouts from real packs', () => {
     });
   });
 
+  it('asks which address is right when one maker has several numbered ones', () => {
+    const lines = label(
+      'Manufactured & Marketed By:',
+      'Tarana Crafts Private Limited',
+      '01) At Plot No.10-11, Sector-3, Tada - 524 401',
+      '13) At Plot No.111, Sonitpur - 784 105',
+    );
+    expect(findDetails(lines).maker[0]).toMatchObject({
+      value: {
+        name: 'Tarana Crafts Private Limited',
+        address: 'At Plot No.10-11, Sector-3, Tada - 524 401',
+      },
+      isGuess: true,
+    });
+  });
+
+  it('asks about a price with a space in it, which could be two numbers', () => {
+    const { mrp } = findDetails(label('MRP Rs. 2 499 (inclusive of all taxes)'));
+    expect(mrp[0]).toMatchObject({ value: { paise: 249_900 }, isGuess: true });
+    expect(findDetails(label('MRP Rs. 2499')).mrp[0]?.isGuess).toBe(false);
+  });
+
   it('suggests a company with an address when the caption before it was not readable', () => {
     const { maker } = findDetails(
       label('pid. in lndiaby Tarana India Ltd., Balipara,', 'Sonitpur - 784 105, Assam.'),

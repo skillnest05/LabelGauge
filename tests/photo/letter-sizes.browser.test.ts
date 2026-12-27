@@ -199,6 +199,8 @@ async function compare({ pages }: Label, shot: Shot) {
   const scale = isWide(corners) === page.widthMm > page.heightMm ? upright : turned;
   const { reading } = photo.measureWith?.([scale]) ?? photo;
   const found = (Object.keys(exact) as (keyof typeof exact)[]).flatMap((field) => {
+    // The published results are about the required details, which have a least height.
+    if (field === 'dimensions' || field === 'bestBefore') return [];
     const [truth, seen] = [exact[field][0]?.letters, reading.suggestions[field][0]?.letters];
     if (truth?.state !== 'measured' || !seen) return [];
     if (seen.state !== 'measured') return [{ errors: [], isOutside: false }];

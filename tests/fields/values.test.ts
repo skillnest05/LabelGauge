@@ -75,6 +75,14 @@ describe('readPrice', () => {
     ['250/-', 25_000],
     ['(incl. of 5 taxes) ₹ 80', 8_000],
     ['₹0.50/ml ₹50.00', 5_000],
+    ['Rs. 2 499 (inclusive of all taxes)', 249_900],
+    ['₹ 12 499.50', 1_249_950],
+    ['Rs 2 499/-', 249_900],
+    ['Rs 2 499.', 249_900],
+    // The second number is something else.
+    ['Rs. 50 500 g', 5_000],
+    ['Rs. 50 400 001', 5_000],
+    ['Rs. 99.00 250', 9_900],
   ])('reads "%s"', (text, paise) => {
     expect(readPrice(plain(text))?.value).toEqual({ paise });
   });

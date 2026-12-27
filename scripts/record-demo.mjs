@@ -157,7 +157,7 @@ try {
   await press(button('Check the label'));
   await heading(/problems? to fix/);
   await press(offer.getByRole('button', { name: 'Make the panel' }));
-  await offer.getByRole('button', { name: 'Download PDF' }).waitFor();
+  await offer.getByRole('button', { name: 'Download panel as PDF' }).waitFor();
   await say('The new panel is measured again before you get it');
   await show(offer);
   await pause(3400);

@@ -8,11 +8,21 @@ import type {
 } from '../rules/types';
 import type { Suggestion } from './find';
 import { readParty } from './party';
-import { below, flowOf, joinFlows, partsOf, printed, type Flow, type Row } from './layout';
 import {
-  EMAIL,
+  below,
+  centredBelow,
+  flowOf,
+  joinFlows,
+  partsOf,
+  printed,
+  rightOf,
+  type Flow,
+  type Row,
+} from './layout';
+import {
   readAmount,
   readDate,
+  readEmail,
   readMoney,
   readPhone,
   readUnitPrice,
@@ -131,6 +141,80 @@ export function expectedPrices(
 export const fits = (paise: number, expected: number[]) =>
   expected.some((price) => Math.abs(price - paise) <= paise * 0.01);
 
+/** A number with two decimals, as prices are stamped, or a whole number that taxes are named after. */
+const STAMPED_NUMBER =
+  /(?:(?<!\d|\d[.,/-])|(?<=\d\.\d{2}[.,/-]))(\d{1,5}\.\d{2})(?![\d%])(?!\s*(?:mc?g|k?g|ml|cm|mm)(?!\p{L}))/giu;
+const WITH_TAXES = /(?<![\d.,])(\d{1,5}(?:\.\d{2})?)(?:\s*\/-)?\s*\(?\s*incl/giu;
+
+/**
+ * Finds a price and a price per unit that fit the quantity, such as 295.00 and 0.59 on a pack of
+ * 500 ml. Stamps often stand far from their captions or run together with other codes.
+ */
+export function guessPricePair(
+  rows: Row[],
+  quantities: Suggestion<NetQuantity>[],
+  saysInclusiveOfAllTaxes: boolean,
+): { mrp: Guess<'mrp'>[]; unitPrice: Guess<'unitPrice'>[] } {
+  const numbers = rows.flatMap((row) =>
+    isInTable(row, rows)
+      ? []
+      : [STAMPED_NUMBER, WITH_TAXES].flatMap((numbers) =>
+          [...row.plain.text.matchAll(numbers)].flatMap((match) => {
+            const text = match[1] as string;
+            const at = { row, start: match.index, end: match.index + text.length };
+            const paise = Math.round(Number(text) * 100);
+            // The sign for rupees is sometimes read as the digit 2.
+            const isDoubtful = /^2\d+\./.test(text);
+            const whole = { ...at, paise };
+            return isDoubtful
+              ? [
+                  whole,
+                  { ...at, start: at.start + 1, paise: Math.round(Number(text.slice(1)) * 100) },
+                ]
+              : [whole];
+          }),
+        ),
+  );
+  const [quantity] = quantities;
+  const per = quantity && PRICED_PER[quantity.value.kind];
+  const none = { mrp: [], unitPrice: [] };
+  // On a pack of one, both prices are the same, which proves nothing.
+  if (!per || quantity.value.amountMilli <= MILLI[per] * 2) return none;
+  const units = quantity.value.amountMilli / MILLI[per];
+  const pairs = numbers.flatMap((unit) =>
+    numbers
+      // The price per unit is rounded to a paisa.
+      .filter(({ paise }) => paise >= 500 && Math.abs(unit.paise * units - paise) <= units * 0.5)
+      .map((price) => ({ price, unit })),
+  );
+  const [pair] = pairs;
+  const isOneAnswer = pairs.every(
+    ({ price, unit }) => price.paise === pair?.price.paise && unit.paise === pair.unit.paise,
+  );
+  if (!pair || !isOneAnswer) return none;
+  const place = <T>({ row, start, end }: (typeof numbers)[number], value: T) =>
+    guess(flowOf(row, 0), { value, start, end });
+  return {
+    mrp: [place(pair.price, { paise: pair.price.paise, saysInclusiveOfAllTaxes })],
+    unitPrice: [place(pair.unit, { paise: pair.unit.paise, per })],
+  };
+}
+
+/** The unit of the price per unit, for packs up to 1 kg, 1 litre or 1 metre. */
+const PRICED_PER = { mass: 'g', volume: 'ml', length: 'cm', count: 'piece' } as const;
+
+/** "149 (Inclusive of all taxes)" or a stamped "675.00, KT0317". */
+const PRICE_BEFORE_WORDS =
+  /^\W*(\d{1,5}(?:\.\d{2})?)(?:\s*\/-)?\s*\(?\s*incl|^\W*(\d{1,5}\.\d{2})\s*[,;]\s*\p{Lu}{1,3}\d/iu;
+
+function priceBeforeWords(text: string): Read<{ paise: number }> | undefined {
+  const match = PRICE_BEFORE_WORDS.exec(text);
+  const number = match?.[1] ?? match?.[2];
+  return match && number !== undefined
+    ? { value: { paise: Math.round(Number(number) * 100) }, start: 0, end: match[0].length }
+    : undefined;
+}
+
 /** A price on a line without captions, such as "₹520/-" or a stamped "225.00". */
 export function guessPrice(
   rows: Row[],
@@ -145,7 +229,7 @@ export function guessPrice(
       const text = row.plain.text.slice(0, caption?.start);
       const price = caption
         ? HAS_CURRENCY.test(text) && readMoney(text)
-        : (readMoney(text) ?? loneNumber(text, expected));
+        : (readMoney(text) ?? priceBeforeWords(text) ?? loneNumber(text, expected));
       if (!price) return [];
       const value = { ...price.value, saysInclusiveOfAllTaxes };
       return [guess(flowOf(row, 0, caption?.start), { ...price, value })];
@@ -164,7 +248,11 @@ function loneNumber(text: string, expected: number[]): Read<{ paise: number }> |
 
 /** A date that is not part of a licence number or a code. */
 const LONE_DATE =
-  /(?<![^\s:,(#*@$₹¥^+])(?:\d{1,2}[/.-])?\d{1,2}\s?[/-]\s?(?:20)?\d{2}(?![^\s:,)($₹¥])(?!\s*(?:min|sec|h(?:ou)?rs?|days?|weeks?|months?|years?|times|pieces|pcs)(?:s|utes|onds)?(?!\p{L}))/giu;
+  /(?:(?<![^\s:,(#*@$₹¥^+])|(?<=\d\s*\/\s*\p{L}{1,2}))(?:\d{1,2}[/.-])?\d{1,2}\s?[/-]\s?(?:20)?\d{2}(?!(?!B\d{3})[^\s:,)($₹¥])(?!\s*(?:min|sec|h(?:ou)?rs?|days?|weeks?|months?|years?|times|pieces|pcs)(?:s|utes|onds)?(?!\p{L}))/giu;
+
+/** The first of two dates, as in "07/2026-06/2029": made, and use before. */
+const FIRST_OF_TWO =
+  /(?<![^\s:,(#*@])\d{2}\/(?:20)?\d{2}(?=\s?[-.,]\s?\d{2}\/(?:20)?\d{2}(?![\d/]))/g;
 
 /** "the period Oct 2025 in this category" */
 const isInSentence = (before: string, after: string) =>
@@ -180,7 +268,7 @@ export function guessDate(rows: Row[]): Guess<'madeOn'>[] {
       // The middle of "1800-10-22-221" looks like a date.
       .filter(({ captions, plain }) => captions.length === 0 && !readPhone(plain.text))
       .flatMap((row) =>
-        [LONE_DATE, STAMPED_MONTH]
+        [LONE_DATE, FIRST_OF_TWO, STAMPED_MONTH]
           .flatMap((dates) => [...row.plain.text.matchAll(dates)])
           // "15 November 2026 at 15:35" is when the photo was taken.
           .filter(({ 0: text, index }) => {
@@ -217,16 +305,16 @@ interface ContactLine {
 function contactLines(rows: Row[]): ContactLine[] {
   return rows.flatMap((row) => {
     const { text } = row.plain;
-    const email = EMAIL.exec(text) ?? EMAIL_WITH_GAP.exec(text);
+    const email = readEmail(text)?.value ?? EMAIL_WITH_GAP.exec(text)?.[0].replace(' ', '.');
+    // In a table, "Phone" stands to the left of the number.
+    const beside = rows.find((other) => rightOf(other, rows) === row)?.plain.text ?? '';
     const phone =
       /(?:tel|ph|phone|call|toll|mob|care|contact)(?!\p{L})|(?<!\d)1800(?!\d{10})|\+91|(?<!\d)91[\s-]?[6-9]\d{9}(?!\d)/iu.test(
-        text,
+        `${beside} ${text}`,
       )
         ? readPhone(text)
         : undefined;
-    return email || phone
-      ? [{ row, email: email?.[0].replace(' ', '.'), phone: phone?.value }]
-      : [];
+    return email || phone ? [{ row, email, phone: phone?.value }] : [];
   });
 }
 
@@ -280,7 +368,7 @@ export function guessContact(rows: Row[]): Guess<'consumerCare'>[] {
 
 /** What people buy in packs. A line that ends with one of these is likely to be the product. */
 const GOODS =
-  'soaps?|(?:bathing|beauty|cleansing|detergent) bars?|shampoo|conditioner|oils?|creams?|lotion|' +
+  'soaps?|(?:bathing|beauty|cleansing|detergent) bars?|shampoo?|conditioner|oils?|creams?|lotion|' +
   'moisturi[sz]er|(?:face|body|hand|dish) ?wash|toothpaste|talc|powder|balm|serum|gel|sunscreen|' +
   'deodorant|perfume|detergent|cleaner|disinfectant|sanitary (?:pads?|napkins?)|diapers?|tissues|' +
   'napkins|towels?|wipes|candles?|incense sticks|agarbatti|biscuits?|cookies|namkeen|chips|snacks?|' +
@@ -289,33 +377,88 @@ const GOODS =
   'peanuts|almonds|cashews|raisins|dates|dry ?fruits|makhana|lassi|curd|soup|vinegar|syrup|drink|' +
   'butter|juice|masala|spices|chocolates?|candy|bulbs?|batter(?:y|ies)|cable|charger|bottles?|' +
   'books?|notebooks?|mouse|keyboard|adhesive|glue|concealer|eyeliner|kajal|lipstick|foundation|' +
-  '(?:eye|gel) patches|(?:antiseptic|disinfectant|dishwash|cleaning) liquid|pens?|pencils?|toys?|socks|brush(?:es)?|razors?|masks?|gloves|repellent';
-const ENDS_WITH_GOODS = new RegExp(String.raw`(?:^|\s|\p{L}(?=oil))(?:${GOODS})[\s.]*$`, 'iu');
+  '(?:eye|gel) patches|(?:antiseptic|disinfectant|dishwash|cleaning) liquid|pens?|pencils?|toys?|socks|brush(?:es)?|staplers?|staples|flasks?|sponges?|scrub(?: pads?|bers?)?|earphones|headphones|earbuds|speakers?|power ?banks?|adaptors?|erasers?|sharpeners?|markers?|scissors|tapes?|lighters?|matches|(?:zip|garbage|carry|storage) bags?|containers?|bowls?|mugs?|plates?|spoons?|gloss|mascara|primer|toner|scrubs?|razors?|masks?|gloves|repellent';
+const ENDS_WITH_GOODS = new RegExp(String.raw`(?:^|[\s(]|\p{L}(?=oil))(?:${GOODS})[\s.]*$`, 'iu');
 
 /** Words from advice, tables and addresses, which are often set larger than the product name. */
 const NOT_ABOUT_GOODS =
-  /(?<!\p{L})(?:stored?|storage|sunlight|keep|a cool|cool,|hygienic|refrigerat\p{L}*|airtight|recycl\p{L}*|dispose|segregate|waste|litter|contains?|allergens?|ingredients?|nutrition\p{L}*|energy|kcal|serv(?:es?|ings?)|added|total (?:sugars?|fat)|road|street|estate|nagar|marg|plot|crossing|(?:\d+\s?(?:st|nd|rd|th)|ground|first) floor|dist(?:rict)?|taluka?|\p{L}*number|code|batch|please|visit|scan|call|address|warning|caution|directions?|before|after|open(?:ed|ing)?)(?!\p{L})/iu;
+  /(?<!\p{L})(?:stored?|storage|sunlight|keep|a cool|cool,|hygienic|refrigerat\p{L}*|airtight|recycl\p{L}*|dispose|segregate|waste|litter|contains?|allergens?|ingredients?|nutrition\p{L}*|energy|kcal|serv(?:es?|ings?)|added|total (?:sugars?|fat)|road|street|estate|nagar|marg|plot|crossing|for best|use|using|our|your|this|designed|(?:\d+\s?(?:st|nd|rd|th)|ground|first) floor|dist(?:rict)?|taluka?|\p{L}*number|code|batch|please|visit|scan|call|address|warning|caution|directions?|before|after|open(?:ed|ing)?)(?!\p{L})/iu;
 
 /** A short line such as "Almond Hair Oil", or "Bathing bar" before "Made in India". */
 export function guessGoods(rows: Row[]): Guess<'commonName'>[] {
   return rows
     .flatMap((row) => {
       const { text } = row.plain;
-      // "PANEER NUGGETS: a favourite with everyone"
-      const heading = text.split(/:|\snet\s/i)[0] as string;
+      // "PANEER NUGGETS: a favourite with everyone", or "(SHAMPOO - SURFACTANT BASED)"
+      const heading = text.split(/:|\snet\s|\s-\s/i)[0] as string;
       const words = ENDS_WITH_GOODS.test(heading) ? heading : text.slice(0, row.captions[0]?.start);
       const end = words.trimEnd().replace(/\.$/, '').length;
+      const start = /^[\s(]*/.exec(words)?.[0].length ?? 0;
       const isShort = words.trim().split(/\s+/).length <= 6 && !/[,;:%&\d]|\.\s*\S/.test(words);
       if (!isShort || !ENDS_WITH_GOODS.test(words) || NOT_ABOUT_GOODS.test(words)) return [];
-      const flow = flowOf(row, 0);
-      const suggestion = guess(flow, { value: { text: printed(flow, 0, end) }, start: 0, end });
+      // The last word of a sentence can stand on a line of its own.
+      if (/^\p{Ll}+\.?$/u.test(words.trim())) return [];
+      const flow = joinFlows(
+        ...linesOfName(row, rows).map((line) => flowOf(line, 0)),
+        flowOf(row, 0),
+      );
+      const lead = flow.text.length - text.length;
+      const to = lead + end;
+      const from = lead === 0 ? start : 0;
+      const value = { text: printed(flow, from, to) };
+      const suggestion = guess(flow, { value, start: from, end: to });
       // One short word, such as "oil", is more often part of a picture.
-      const isName = end > 5;
-      const isRepeated = isElsewhere(words.slice(0, end), row, rows);
+      const isName = to - from > 5;
+      const isRepeated = isElsewhere(words.slice(start, end), row, rows);
       return [{ suggestion, isRepeated, size: isName ? row.size : 0 }];
     })
     .sort((a, b) => +b.isRepeated - +a.isRepeated || b.size - a.size)
     .map(({ suggestion }) => suggestion);
+}
+
+/** The lines above that belong to the same name, as in "DISINFECTANT / SURFACE / CLEANER". */
+function linesOfName(row: Row, rows: Row[]): Row[] {
+  const isCapitals = (line: Row) => line.plain.text === line.plain.text.toUpperCase();
+  const lines: Row[] = [];
+  for (let last = row; lines.length < 2;) {
+    const above = rows.find(
+      (other) => below(other, rows) === last || centredBelow(other, rows, 2) === last,
+    );
+    const belongs =
+      above &&
+      isCapitals(above) &&
+      isCapitals(row) &&
+      above.captions.length === 0 &&
+      Math.max(above.size, last.size) < Math.min(above.size, last.size) * 1.4 &&
+      /^[\p{L}' -]{4,}$/u.test(above.plain.text) &&
+      !NOT_ABOUT_GOODS.test(above.plain.text) &&
+      [...lines, above, row]
+        .map(({ plain }) => plain.text)
+        .join(' ')
+        .split(/\s+/).length <= 5;
+    if (!belongs) break;
+    lines.unshift(above);
+    last = above;
+  }
+  return lines;
+}
+
+const COUNTED_GOODS = new RegExp(
+  String.raw`\(\s*\d+\s*(?:n|u|nos?|pcs?|units?)?\s+((?:\p{L}+\s+){0,3}(?:${GOODS}))(?!\p{L})`,
+  'iu',
+);
+
+/** What is counted in the quantity, as in "1 N (1000 Staples)". */
+export function guessCountedGoods(rows: Row[]): Guess<'commonName'>[] {
+  return rows.flatMap((row) => {
+    const match = COUNTED_GOODS.exec(row.plain.text);
+    if (!match) return [];
+    const words = match[1] as string;
+    const end = match.index + match[0].length;
+    const flow = flowOf(row, 0);
+    const value = { text: printed(flow, end - words.length, end) };
+    return [guess(flow, { value, start: end - words.length, end })];
+  });
 }
 
 /** Whether another line has the last two words as well, as in "Bathing bar" and "Pearl bathing bar". */

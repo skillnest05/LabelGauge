@@ -49,18 +49,17 @@ const PRINTED_LATER = new Set<FieldName>(['mrp', 'unitPrice', 'madeOn']);
 /** Details closer than this share of the page belong to one place. */
 const CLOSE = 0.1;
 
+interface Placed {
+  field: FieldName;
+  evidence: Evidence;
+}
+type Pages = readonly { widthMm: number; heightMm: number }[];
+
 /**
- * Works out from the artwork where the details are. It never says that they are spread out, because
- * the finder may have picked the wrong copy of a detail. The product name is left out: it is often
+ * Puts the details that stand near each other together. The product name is left out: it is often
  * large on the front and repeated beside the other details.
  */
-export function placementFrom(
-  found: readonly { field: FieldName; evidence: Evidence }[],
-  pages: readonly { widthMm: number; heightMm: number }[],
-): Placement | null {
-  const details = found.filter(({ field }) => field !== 'commonName' && field !== 'originDot');
-  if (details.length < 3) return null;
-
+export function placesOf(found: readonly Placed[], pages: Pages): Placed[][] {
   const isClose = (a: Evidence, b: Evidence) => {
     const page = pages[a.page - 1];
     if (a.page !== b.page || !page) return false;
@@ -70,15 +69,26 @@ export function placementFrom(
       Math.min(a.box[axis] + a.box[axis === 0 ? 2 : 3], b.box[axis] + b.box[axis === 0 ? 2 : 3]);
     return gap(0) < reach && gap(1) < reach;
   };
-  const places: (typeof details)[] = [];
-  for (const detail of details) {
+  const places: Placed[][] = [];
+  for (const detail of found) {
+    if (detail.field === 'commonName' || detail.field === 'originDot') continue;
     const near = places.filter((place) =>
       place.some(({ evidence }) => isClose(evidence, detail.evidence)),
     );
     for (const place of near) places.splice(places.indexOf(place), 1);
     places.push([...near.flat(), detail]);
   }
+  return places;
+}
+
+/**
+ * Works out from the artwork where the details are. It never says that they are spread out, because
+ * the finder may have picked the wrong copy of a detail.
+ */
+export function placementFrom(found: readonly Placed[], pages: Pages): Placement | null {
+  const places = placesOf(found, pages);
+  if (places.flat().length < 3) return null;
   if (places.length === 1) return 'together';
-  const isLater = (place: typeof details) => place.every(({ field }) => PRINTED_LATER.has(field));
+  const isLater = (place: Placed[]) => place.every(({ field }) => PRINTED_LATER.has(field));
   return places.length === 2 && places.some(isLater) ? 'printed-later-apart' : null;
 }

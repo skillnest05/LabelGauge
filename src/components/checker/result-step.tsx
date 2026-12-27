@@ -8,7 +8,7 @@ import type { Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { PanelSection } from './panel-section';
 import { Report } from './report';
-import { PrintButton, WordButton } from './report-buttons';
+import { CheckDownloads, PrintButton } from './report-buttons';
 
 export function ResultStep({
   facts,
@@ -54,8 +54,8 @@ export function ResultStep({
             <a className="button" href="#save-check">
               Save this check
             </a>
+            <CheckDownloads name={name} result={result} facts={facts} />
             <PrintButton />
-            <WordButton name={name} result={result} facts={facts} />
           </div>
         }
       >

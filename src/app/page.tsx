@@ -113,7 +113,7 @@ export default function Home() {
               <li>Take photos of the pack, or copy the text of an online listing.</li>
               <li>The barcode links every inspection of a product, and shows what failed again.</li>
               <li>
-                Supervisors see the whole team, decide on cases and take Word or Excel reports.
+                Supervisors see the whole team, decide on cases and take PDF, Word or Excel reports.
               </li>
             </ul>
             <Link className="button" href="/team">

@@ -95,6 +95,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('USE BEFORE 09/2029'),
       commonName: d.named('Anti-Dandruff Shampoo'),
       netQuantity: d.volume(340),
       mrp: d.mrp(289),
@@ -258,6 +259,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('EXPIRY DATE 01 Oct 2028'),
       commonName: d.named('Organic Fertiliser'),
       netQuantity: d.mass(1500, 'kg'),
       mrp: d.mrp(240),
@@ -421,6 +423,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('USE BY: 30/05/27'),
       commonName: d.named('Butter Biscuits'),
       netQuantity: d.mass(120),
       mrp: d.mrp(30),
@@ -447,6 +450,7 @@ export default [
         t(8, 54, 2.6, 'ISO 9001:2015 Certified'),
     ],
     facts: {
+      dimensions: d.named('50 mm'),
       commonName: d.named('Wire Nails'),
       netQuantity: d.mass(500),
       mrp: d.mrp(95, false),
@@ -565,6 +569,7 @@ export default [
         .join(''),
     ],
     facts: {
+      bestBefore: d.named('Exp. 05/28'),
       commonName: d.named('Toothpaste'),
       netQuantity: d.mass(80),
       mrp: d.mrp(55),
@@ -643,6 +648,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('Best Before 9 months from the date of packing'),
       commonName: d.named('Refined Sunflower Oil'),
       netQuantity: d.volume(1000, 'L'),
       mrp: d.mrp(168),
@@ -676,6 +682,7 @@ export default [
         t(8, 68, 2.6, 'Customer care email: hello@reshmi.example.com'),
     ],
     facts: {
+      dimensions: d.named('274 cm x 274 cm'),
       commonName: d.named('Cotton Bedsheet'),
       netQuantity: d.count(3),
       mrp: d.mrp(1799),

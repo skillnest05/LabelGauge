@@ -31,13 +31,13 @@ async function expectAccessible(page: Page) {
   expect(extra).toBe(0);
 }
 
-/** Word and Excel files are ZIP files, which begin with these letters. */
-async function expectOfficeFile(page: Page, click: () => Promise<void>, name: RegExp) {
+/** Word and Excel files are ZIP files, which begin with "PK". */
+async function expectFile(page: Page, click: () => Promise<void>, name: RegExp, start = 'PK') {
   const waiting = page.waitForEvent('download');
   await click();
   const file = await waiting;
   expect(file.suggestedFilename()).toMatch(name);
-  expect((await readFile(await file.path())).subarray(0, 2).toString()).toBe('PK');
+  expect((await readFile(await file.path())).subarray(0, start.length).toString()).toBe(start);
 }
 
 async function checkListing(page: Page) {
@@ -160,7 +160,7 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await expect(found).toBeVisible();
   await expect(page).toHaveURL(/q=floor\+bazaar/);
   await expectAccessible(page);
-  await expectOfficeFile(
+  await expectFile(
     page,
     () => page.getByRole('link', { name: 'Download for Excel' }).click(),
     /\.xlsx$/,
@@ -170,11 +170,12 @@ test('a team records an inspection with a photo, decides on it and takes the rep
   await page.getByLabel(/number of the notice/).fill('Notice 12');
   await press(page, 'Change the status');
   await expect(page.getByText('Notice 12')).toBeVisible();
-  await expectOfficeFile(
+  await expectFile(
     page,
     () => page.getByRole('link', { name: 'Download for Word' }).click(),
     /\.docx$/,
   );
+  await expectFile(page, () => press(page, 'Download PDF'), /\.pdf$/, '%PDF-');
 
   await page.goto('/dashboard');
   await expect(heading(page)).toHaveText('What the team found');

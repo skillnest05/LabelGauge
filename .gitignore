@@ -8,5 +8,6 @@ next-env.d.ts
 public/pdfjs
 public/reader
 public/panel-font.woff
+public/report-fonts
 test-results
 playwright-report

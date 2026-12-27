@@ -1,7 +1,21 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web/wasm';
-import { findBoxes, type TextBox } from '../core/photo/boxes';
+import {
+  alongSideways,
+  findBoxes,
+  isCovered,
+  madeLevel,
+  mayBeSideways,
+  type Sideways,
+  type TextBox,
+} from '../core/photo/boxes';
 import type { ReadLine } from '../core/photo/lines';
-import { averageChance, lettersIn, toReadLine, type Letters } from '../core/photo/words';
+import {
+  averageChance,
+  lettersIn,
+  toReadLine,
+  type Letters,
+  type ReadLetter,
+} from '../core/photo/words';
 
 type Engine = typeof import('onnxruntime-web/wasm');
 
@@ -16,6 +30,8 @@ export interface Position {
 export interface PhotoText extends Position {
   /** Places are in dots on the photo as `drawPhoto` draws it. */
   lines: ReadLine[];
+  /** Text that stands on its side. Places are on the photo when it is turned to make it level. */
+  sideways: Record<Sideways, ReadLine[]>;
 }
 
 export interface TextReader {
@@ -26,11 +42,15 @@ export interface TextReader {
 const LONGEST_SIDE = 3000;
 /** The longest side of the photo in which lines are looked for. More is only slower. */
 const FIND_SIDE = 1920;
+/** Very large letters are only seen as text when they are small. This look is quick. */
+const SECOND_FIND_SIDE = 960;
 /** The model that reads was trained on lines of this height. */
 const LINE_HEIGHT = 48;
 const LONGEST_LINE = 3200;
 /** Below this, a line is more likely to be part of a picture. */
 const LEAST_CHANCE = 0.3;
+/** Text on its side, and text that only the second look found, has to be clearer than that. */
+const CLEAR_CHANCE = 0.8;
 
 /** The colours that the models were trained with, in the order blue, green and red. */
 const FIND_COLOURS = { mean: [0.485, 0.456, 0.406], spread: [0.229, 0.224, 0.225] };
@@ -56,7 +76,7 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
     async read(photo) {
       let turns = 0;
       let canvas = drawPhoto(photo, { turns, tilt: 0 });
-      const find = () => findLines(canvas, finder, engine);
+      const find = (side = FIND_SIDE) => findLines(canvas, side, finder, engine);
       const read = async (box: TextBox) => {
         const input = toTensor(cutLine(canvas, box), READ_COLOURS, engine);
         const { data, dims } = await run(reader, input);
@@ -69,8 +89,8 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
       };
 
       let boxes = await find();
-      const sideways = boxes.filter(({ width, height }) => height > width * 1.5);
-      if (sideways.length > boxes.length / 2) {
+      const tall = boxes.filter(({ width, height }) => height > width * 1.5);
+      if (tall.length > boxes.length / 2) {
         turn(1);
         boxes = await find();
       }
@@ -83,15 +103,31 @@ export async function loadReader(assetsUrl: string): Promise<TextReader> {
         boxes.filter(({ width, height }) => width > height * 4).map(({ angle }) => angle),
       );
       const middle = { x: canvas.width / 2, y: canvas.height / 2 };
+      const size = { width: canvas.width, height: canvas.height };
       const lines: ReadLine[] = [];
+      const sideways: PhotoText['sideways'] = { up: [], down: [] };
+      const keep = (to: ReadLine[], found: ReadLetter[], box: TextBox) => {
+        const line = toReadLine(found, box);
+        if (line.words.length > 0) to.push(line);
+      };
       for (const box of boxes) {
         const found = await read(box);
-        if (averageChance(found) < LEAST_CHANCE) continue;
-        const line = toReadLine(found, turned(box, -tilt, middle));
-        if (line.words.length > 0) lines.push(line);
+        const chance = averageChance(found);
+        const way = mayBeSideways(box) && (await readSideways(box, read));
+        if (way && way.chance > Math.max(chance, CLEAR_CHANCE)) {
+          const level = turned(alongSideways(box, way.way), -tilt, middle);
+          keep(sideways[way.way], way.found, madeLevel(level, way.way, size));
+        } else if (chance >= LEAST_CHANCE) {
+          keep(lines, found, turned(box, -tilt, middle));
+        }
+      }
+      for (const box of await find(SECOND_FIND_SIDE)) {
+        if (isCovered(box, boxes)) continue;
+        const found = await read(box);
+        if (averageChance(found) >= CLEAR_CHANCE) keep(lines, found, turned(box, -tilt, middle));
       }
       canvas.width = canvas.height = 0;
-      return { turns, tilt, lines };
+      return { turns, tilt, lines, sideways };
     },
   };
 }
@@ -130,8 +166,13 @@ export function drawPhoto(photo: ImageBitmap, { turns, tilt }: Position): Offscr
   return canvas;
 }
 
-async function findLines(photo: OffscreenCanvas, finder: InferenceSession, engine: Engine) {
-  const zoom = FIND_SIDE / Math.max(photo.width, photo.height);
+async function findLines(
+  photo: OffscreenCanvas,
+  longestSide: number,
+  finder: InferenceSession,
+  engine: Engine,
+) {
+  const zoom = longestSide / Math.max(photo.width, photo.height);
   // The model only takes sizes that 32 divides.
   const [width, height] = [photo.width, photo.height].map(
     (side) => Math.max(1, Math.round((side * zoom) / 32)) * 32,
@@ -150,11 +191,21 @@ async function findLines(photo: OffscreenCanvas, finder: InferenceSession, engin
   }));
 }
 
+type Read = (box: TextBox) => Promise<ReadLetter[]>;
+
+/** Reads a tall box to the top and to the foot, and gives the clearer one. */
+async function readSideways(box: TextBox, read: Read) {
+  const ways: { way: Sideways; found: ReadLetter[]; chance: number }[] = [];
+  for (const way of ['up', 'down'] as const) {
+    const found = await read(alongSideways(box, way));
+    // One letter on its side often looks like another letter.
+    if (found.length > 2) ways.push({ way, found, chance: averageChance(found) });
+  }
+  return ways.sort((a, b) => b.chance - a.chance)[0];
+}
+
 /** Reads the longest lines both ways up. The right way is much clearer. */
-async function isUpsideDown(
-  boxes: TextBox[],
-  read: (box: TextBox) => Promise<Parameters<typeof averageChance>[0]>,
-): Promise<boolean> {
+async function isUpsideDown(boxes: TextBox[], read: Read): Promise<boolean> {
   const longest = [...boxes].sort((a, b) => b.width / b.height - a.width / a.height).slice(0, 6);
   let better = 0;
   for (const box of longest) {

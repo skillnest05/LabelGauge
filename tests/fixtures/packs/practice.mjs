@@ -112,6 +112,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('Use before 09/28'),
       commonName: d.named('Herbal Floor Cleaner'),
       netQuantity: d.volume(1000, 'L'),
       mrp: d.mrp(199),
@@ -333,6 +334,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('Best Before 11 SEP 2028'),
       commonName: d.named('Glass Cleaner'),
       netQuantity: d.volume(500),
       mrp: d.mrp(145),
@@ -369,6 +371,7 @@ export default [
           .join(''),
     ],
     facts: {
+      bestBefore: d.named('EXP 04/2028'),
       commonName: d.named('Room Freshener'),
       netQuantity: d.volume(250),
       mrp: d.mrp(175),
@@ -497,6 +500,7 @@ export default [
         t(8, 66, 2.6, 'Customer care no.: 0261-000-4545. Email: care@gripon.example.com'),
     ],
     facts: {
+      dimensions: d.named('24 mm x 20 m'),
       commonName: d.named('Masking Tape'),
       netQuantity: d.length(2000, 'm'),
       mrp: d.mrp(60, false),
@@ -521,6 +525,7 @@ export default [
         t(8, 72, 2.4, '8 901234 567894'),
     ],
     facts: {
+      bestBefore: d.named('Best before 36 months from the date of manufacture'),
       commonName: d.named('Wall Paint'),
       netQuantity: d.volume(4000, 'L'),
       mrp: d.mrp(1450),
@@ -554,6 +559,7 @@ export default [
         t(6, 76, 2.3, '1800 000 6060 | care@aarogya.example.com'),
     ],
     facts: {
+      bestBefore: d.named('Exp. Date: 03/2028'),
       commonName: d.named('Hand Sanitizer'),
       netQuantity: d.volume(100),
       mrp: d.mrp(50),
@@ -646,6 +652,7 @@ export default [
         ),
     ],
     facts: {
+      bestBefore: d.named('Best Before: 6 months from packaging'),
       commonName: d.named('Roasted Peanuts'),
       netQuantity: d.mass(200),
       mrp: d.mrp(60),

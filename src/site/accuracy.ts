@@ -77,15 +77,19 @@ export const NEW_PHOTOS = { photos: 27, details: 99, firstRight: 42, wrongWithou
 export const LATER_PHOTOS = { photos: 25, details: 136, firstRight: 87, wrongWithoutWarning: 2 };
 
 /**
- * The latest two rounds, with 16 more packs each. First runs only: 53 of 96 details, one of them wrong
- * without a warning (the first of two factories, where the batch number tells which), and then, after
- * that was fixed, 67 of 98 and none.
+ * The latest four rounds, with 16, 16, 16 and 22 packs. First runs only: 53 of 96 details, one of them
+ * wrong without a warning (the first of two factories, where the batch number tells which), then 67 of
+ * 98 and none, then 74 of 108 and three (a price with a space in it, the first of two factories again
+ * in other words, and a product name where the pack also gives a generic one), and then 100 of 150 and
+ * four (a date taken for the price, an email address with a phone number stuck to it, and two addresses
+ * with a part missing).
  *
- * Every round before the last one also counted product names, and one known part of each address, such
- * as its PIN code. The last one counted neither. `namesRight` says how the names did in it.
+ * Most rounds counted product names, and one known part of each address, such as its PIN code. The
+ * second of these four counted neither, and only the last two compared whole addresses.
  */
-export const LATEST_PHOTOS = { photos: 32, details: 194, firstRight: 120, wrongWithoutWarning: 1 };
-export const LAST_NAMES = { packs: 15, namesRight: 4 };
+export const LATEST_PHOTOS = { photos: 70, details: 452, firstRight: 294, wrongWithoutWarning: 8 };
+/** Names and whole addresses in the last round, which are part of the figures above. */
+export const LAST_ROUND = { names: 20, namesRight: 12, addresses: 9, addressesRight: 3 };
 
 /** Heights of digits and capitals on photos with exactly marked corners, compared with the artwork. */
 export const PHOTO_SIZES = {

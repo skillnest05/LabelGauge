@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DeleteSection } from '../../../components/account/delete-section';
 import { Report } from '../../../components/checker/report';
-import { PrintButton } from '../../../components/checker/report-buttons';
+import { PrintButton, ReportPdfButton } from '../../../components/checker/report-buttons';
 import { formatDay, formatMoment, rulesUsed } from '../../../components/dates';
 import { CaseForm, PhotoSection } from '../../../components/inspections/case-sections';
 import styles from '../../../components/inspections/inspections.module.css';
@@ -10,7 +10,12 @@ import { TeamTabs } from '../../../components/inspections/team-tabs';
 import { InspectionList } from '../../../components/inspections/inspection-list';
 import { historyWords } from '../../../components/inspections/words';
 import { PageLink } from '../../../components/page-link';
-import { aboutInspection, repeatedWords } from '../../../reports/check-report';
+import {
+  aboutInspection,
+  inspectionBlocks,
+  inspectionTitle,
+  repeatedWords,
+} from '../../../reports/check-report';
 import { labelDetails } from '../../../reports/details';
 import { requireTeam } from '../../../server/session';
 
@@ -36,6 +41,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </Report>
 
       <div className="actions no-print">
+        <ReportPdfButton
+          name={product}
+          title={inspectionTitle(item)}
+          blocks={inspectionBlocks(
+            item,
+            team.name,
+            photos.map((photo) => `/api/photos/${photo.id}`),
+            others,
+          )}
+        />
         <a className="button" href={`/api/inspections/${id}/report`} download>
           Download for Word
         </a>

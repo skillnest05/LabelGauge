@@ -316,6 +316,11 @@ test('checks the text of an online listing by the rules for listings', async ({ 
   const word = page.waitForEvent('download');
   await next(page, 'Download for Word');
   expect((await word).suggestedFilename()).toMatch(/\.docx$/);
+  const pdf = page.waitForEvent('download');
+  await next(page, 'Download PDF');
+  const file = await pdf;
+  expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+  expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe('%PDF-');
   expect(sent).toEqual([]);
 });
 
@@ -368,10 +373,10 @@ test('makes a corrected panel that passes when it is checked as artwork', async 
   await expectNoSidewaysScroll(page);
 
   const svg = page.waitForEvent('download');
-  await next(page, 'Download SVG');
+  await next(page, 'Download panel as SVG');
   expect((await svg).suggestedFilename()).toBe('label-panel.svg');
   const pdf = page.waitForEvent('download');
-  await next(page, 'Download PDF');
+  await next(page, 'Download panel as PDF');
   const file = await (await pdf).path();
 
   await next(page, 'Check another label');

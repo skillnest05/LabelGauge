@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { DeleteSection } from '../../../components/account/delete-section';
 import { ShareSection } from '../../../components/account/share-section';
 import { Report } from '../../../components/checker/report';
-import { PrintButton, WordButton } from '../../../components/checker/report-buttons';
+import { CheckDownloads, PrintButton } from '../../../components/checker/report-buttons';
 import { formatDay, rulesUsed } from '../../../components/dates';
 import { requireUser } from '../../../server/session';
 
@@ -28,8 +28,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {name}, saved on {formatDay(createdAt)}. Checked against {rulesUsed(result)}.
       </Report>
       <div className="actions no-print">
+        <CheckDownloads name={name} result={result} facts={facts} />
         <PrintButton />
-        <WordButton name={name} result={result} facts={facts} />
       </div>
       <ShareSection
         checkId={id}

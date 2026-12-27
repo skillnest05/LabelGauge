@@ -1,11 +1,35 @@
 'use client';
 
 import { useState } from 'react';
-import { scaleFrom, type PackAnswers, type ScaleDraft } from '../../checker/draft';
+import {
+  scaleFrom,
+  type PackAnswers,
+  type PlacementSeen,
+  type ScaleDraft,
+} from '../../checker/draft';
 import type { ArtworkPage, Box } from '../../pdf/artwork';
+import type { FieldName } from '../../core/rules/types';
 import styles from './checker.module.css';
+import { FIELD_LABELS } from './wording';
 import { Choices, SelectField, TextField, Tick } from './form-parts';
 import { ScaleSection } from './scale-marks';
+
+/** What the photos show, for the user to compare with the pack. */
+function describePlaces({ placement, places }: PlacementSeen): string {
+  const list = (fields: FieldName[]) =>
+    new Intl.ListFormat('en', { type: 'conjunction' }).format(
+      fields.map((field) => FIELD_LABELS[field]),
+    );
+  const found = places.map(list);
+  if (placement === 'together') {
+    return `In your photos these are close together: ${found[0]}. If the rest is there too, choose “All together”.`;
+  }
+  const lead =
+    placement === 'printed-later-apart'
+      ? 'In your photos the details printed later are in a second place.'
+      : `In your photos we found details in ${places.length} places. Check whether they are really apart on the pack.`;
+  return `${lead} ${found.map((names, i) => `${i + 1}: ${names}.`).join(' ')}`;
+}
 
 const mm = (value: number) => String(Math.round(value * 10) / 10);
 
@@ -16,6 +40,7 @@ export function PackStep({
   pageNumber,
   marked,
   scales,
+  seen,
   onScaleKind,
   onScale,
   onPage,
@@ -28,6 +53,8 @@ export function PackStep({
   marked: Box | undefined;
   /** What is marked on each photo. */
   scales: readonly (ScaleDraft | undefined)[];
+  /** Where the details are in the photos. */
+  seen: PlacementSeen | undefined;
   onScaleKind: (kind: ScaleDraft['kind'] | undefined) => void;
   onScale: (changes: Partial<ScaleDraft>) => void;
   onPage: (page: number) => void;
@@ -173,6 +200,7 @@ export function PackStep({
               The maker, quantity, price, date and contact details belong together. Only those
               printed later, such as the price and date, may be together in a second place.
             </p>
+            {seen && <p>{describePlaces(seen)}</p>}
             <Choices
               legend="Where are they on the pack?"
               value={pack.placement ?? 'unsure'}

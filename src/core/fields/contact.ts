@@ -2,7 +2,7 @@ import type { ConsumerCare } from '../rules/types';
 import { printed, type Flow } from './layout';
 import { endOfAddress, endOfName, tidy } from './party';
 import { hindi } from './text';
-import { EMAIL, readPhone } from './values';
+import { readEmail, readPhone } from './values';
 
 const ROLE =
   /(?:manager|officer|executive|cell|department|dept\.?|proprietor|desk|team|head|in-?charge)(?!\p{L})(?:\s*[-,]\s*(?:consumer|customer)\s+\p{L}+)?/iu;
@@ -30,13 +30,13 @@ export function readContact(
   known: { maker: string; importer: string },
 ): { value: ConsumerCare; end: number } {
   const { text } = flow;
-  const email = EMAIL.exec(text);
+  const email = readEmail(text);
   const phone = readPhone(text);
   const name = findName(text, captionLength);
 
   const addressStart = Math.max(name.end, captionLength);
   const { end, hasPin } = endOfAddress(text, addressStart);
-  const isAddressFirst = [email?.index, phone?.start].every((at) => at === undefined || at >= end);
+  const isAddressFirst = [email?.start, phone?.start].every((at) => at === undefined || at >= end);
   const same = SAME_ADDRESS.exec(text);
   let address = '';
   if (hasPin && isAddressFirst) {
@@ -51,7 +51,7 @@ export function readContact(
     address === '' || same ? 0 : end,
     same ? same.index + same[0].length : 0,
     phone?.end ?? 0,
-    email ? email.index + email[0].length : 0,
+    email?.end ?? 0,
   ];
   return {
     value: {
@@ -59,7 +59,7 @@ export function readContact(
       address,
       // A number split over two lines after a hyphen.
       phone: phone ? printed(flow, phone.start, phone.end).replace(/- /g, '-') : '',
-      email: email ? printed(flow, email.index, email.index + email[0].length) : '',
+      email: email ? printed(flow, email.start, email.end).replace(/ /g, '') : '',
     },
     end: Math.max(...ends),
   };

@@ -25,12 +25,16 @@ export interface Caption {
 }
 
 const AND = String.raw`\s*(?:&|and|,|/)\s*`;
-const MADE = String.raw`(?:manufactured|mfd|mfg|made|produced)\.?`;
+/** The letters inside "manufactured" are easily misread in a photo. */
+const MADE = String.raw`(?:man[ua]\p{L}{2,3}ctured|mfd|mfg|made|produced)\.?`;
 const PACKED = String.raw`(?:re-?packed|packed|pkd)\.?`;
 const SOLD = String.raw`(?:marketed|mktd|mkt|distributed|sold)\.?`;
 const IMPORTED = String.raw`(?:imported|imp)\.?`;
 const ANY_ROLE = `(?:${[MADE, PACKED, SOLD, IMPORTED].join('|')})`;
-const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*(?:in\s*india\s*)?by(?:\s*/\s*for)?`;
+/** Made for a brand, or "under licence". */
+const LICENCE = String.raw`(?:u\.?/?l\.?|under\s*lic(?:en[cs]e|\.)?)\s*`;
+const BY_WHOM = String.raw`by(?:\s*/\s*(?:for|on\s*behalf\s*of))?(?:\s*&\s*(?:consumer|customer)\s*care(?:\s*details)?)?`;
+const BY = String.raw`(?:${AND}${ANY_ROLE})*\s*(?:in\s*india\s*)?(?:${LICENCE})?${BY_WHOM}`;
 /** A noun is a caption only when something follows it like a caption, not inside a sentence. */
 const AS_CAPTION = String.raw`(?:'?s)?(?:\s*(?:name|address|details)(?:${AND}address)?)?(?=\s*(?:[:|/-]|$))`;
 /** "at the manufacturer's address" is not a caption. */
@@ -78,7 +82,7 @@ const SOURCES: [CaptionKind, string][] = [
   ['other', String.raw`(?:old|earlier|was)\s*m\.?\s?r\.?\s?p\.?`],
   [
     'mrp',
-    String.raw`(?:new\s*)?(?:m\.?\s?r\.?\s?p\.?|max(?:imum|\.)?\s*retail\s*(?:sale\s*)?price|retail\s*sale\s*price)`,
+    String.raw`(?:new\s*)?(?:m\.?\s?r\.?\s?p\.?|max(?:imum|\.)?\s*ret\p{L}{2,4}\s*(?:sale\s*)?price|retail\s*sale\s*price)`,
   ],
   [
     'unitPrice',
@@ -86,7 +90,7 @@ const SOURCES: [CaptionKind, string][] = [
   ],
   [
     'netQuantity',
-    String.raw`net\s*(?:qty|quantity|wt|weight|vol|volume|contents?|length|measure|mass)\.?`,
+    String.raw`net\s*(?:qty|quant\p{L}{0,3}ty|wt|weight|vol|volume|contents?|length|measure|mass)\.?`,
   ],
   ['quantity', String.raw`(?:contents?|quantity|qty\.?)(?=\s*(?:[:-]|\d))`],
   ['quantity', String.raw`^(?:weight|wt\.?)(?=\s*:?\s*\d)`],
@@ -115,7 +119,7 @@ const SOURCES: [CaptionKind, string][] = [
   ['madeIn', String.raw`made\s*in|product\s*of(?=\s+[A-Z])`],
   [
     'commonName',
-    String.raw`(?:common|generic|product)(?:\s*(?:/|or)\s*(?:common|generic))?\s*name|name\s*of\s*(?:the\s*)?(?:product|commodity)|(?:commodity|product)(?=\s*:)`,
+    String.raw`(?:common|generic|product)(?:\s*(?:/|or)\s*(?:common|generic))?\s*name|name\s*of\s*(?:the\s*)?(?:product|commodity)|(?:commodity|product)(?=\s*:)|^commodity$`,
   ],
   [
     'other',

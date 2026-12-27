@@ -38,6 +38,8 @@ export const unseen: Label[] = labelsIn('unseen').map((label) => ({
 
 export interface Score {
   boxes: number;
+  /** Boxes for sizes and best before dates, which are read since the published first run. */
+  newer: number;
   /** The box holds what the PDF says. */
   right: number;
   /** The value is wrong, and the app asks the user about it. */
@@ -62,7 +64,7 @@ export async function scorePhotos(label: Label, shot: Shot) {
   close();
   const seen = answersFrom(reading.suggestions);
 
-  const score: Score = { boxes: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
+  const score: Score = { boxes: 0, newer: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
   const notes: string[] = [];
   for (const field of Object.keys(truth) as (keyof Details)[]) {
     if (isHandTyped(field)) continue;
@@ -79,6 +81,7 @@ export async function scorePhotos(label: Label, shot: Shot) {
       const got = read.values[key] ?? '';
       const isRight = read.mark !== undefined && plain(got) === plain(value);
       score.boxes++;
+      if (field === 'dimensions' || field === 'bestBefore') score.newer++;
       if (isRight) score.right++;
       else if (!read.mark || got === '') score.empty++;
       else if (read.answer === 'unknown') score.asked++;
@@ -92,7 +95,7 @@ export async function scorePhotos(label: Label, shot: Shot) {
 
 /** Scores several labels, each photographed in another way. */
 export async function scoreAll(labels: Label[], shots: Shot[]) {
-  const total: Score = { boxes: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
+  const total: Score = { boxes: 0, newer: 0, right: 0, asked: 0, empty: 0, wrong: 0, invented: 0 };
   const queue = [...labels.entries()];
   const notes: string[] = [];
   const work = async () => {

@@ -32,7 +32,12 @@ const hashOf = (paths: string[]) => {
  */
 export function GET() {
   const built = filesIn('.next/static', '/_next/static');
-  const others = [...filesIn('public/pdfjs', '/pdfjs'), '/panel-font.woff', '/sample-label.pdf'];
+  const others = [
+    ...filesIn('public/pdfjs', '/pdfjs'),
+    ...filesIn('public/report-fonts', '/report-fonts'),
+    '/panel-font.woff',
+    '/sample-label.pdf',
+  ];
   const pages = [...sitemap().map(({ url }) => new URL(url).pathname), '/offline'];
   const list = {
     // Names in `built` change with every build, and the other files are compared by content.

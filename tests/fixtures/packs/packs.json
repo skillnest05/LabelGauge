@@ -81,6 +81,9 @@
     "file": "packs-1.pdf",
     "pages": [3, 4],
     "facts": {
+      "bestBefore": {
+        "text": "Use before 09/28"
+      },
       "commonName": {
         "text": "Herbal Floor Cleaner"
       },
@@ -346,6 +349,9 @@
     "file": "packs-2.pdf",
     "pages": [1],
     "facts": {
+      "bestBefore": {
+        "text": "Best Before 11 SEP 2028"
+      },
       "commonName": {
         "text": "Glass Cleaner"
       },
@@ -384,6 +390,9 @@
     "file": "packs-2.pdf",
     "pages": [2],
     "facts": {
+      "bestBefore": {
+        "text": "EXP 04/2028"
+      },
       "commonName": {
         "text": "Room Freshener"
       },
@@ -536,6 +545,9 @@
     "file": "packs-2.pdf",
     "pages": [6],
     "facts": {
+      "dimensions": {
+        "text": "24 mm x 20 m"
+      },
       "commonName": {
         "text": "Masking Tape"
       },
@@ -574,6 +586,9 @@
     "file": "packs-2.pdf",
     "pages": [7],
     "facts": {
+      "bestBefore": {
+        "text": "Best before 36 months from the date of manufacture"
+      },
       "commonName": {
         "text": "Wall Paint"
       },
@@ -598,6 +613,9 @@
     "file": "packs-2.pdf",
     "pages": [8],
     "facts": {
+      "bestBefore": {
+        "text": "Exp. Date: 03/2028"
+      },
       "commonName": {
         "text": "Hand Sanitizer"
       },
@@ -678,6 +696,9 @@
     "file": "packs-3.pdf",
     "pages": [1, 2],
     "facts": {
+      "bestBefore": {
+        "text": "Best Before: 6 months from packaging"
+      },
       "commonName": {
         "text": "Roasted Peanuts"
       },
@@ -792,6 +813,9 @@
     "file": "packs-4.pdf",
     "pages": [2, 3],
     "facts": {
+      "bestBefore": {
+        "text": "USE BEFORE 09/2029"
+      },
       "commonName": {
         "text": "Anti-Dandruff Shampoo"
       },
@@ -981,6 +1005,9 @@
     "file": "packs-4.pdf",
     "pages": [8],
     "facts": {
+      "bestBefore": {
+        "text": "EXPIRY DATE 01 Oct 2028"
+      },
       "commonName": {
         "text": "Organic Fertiliser"
       },
@@ -1133,6 +1160,9 @@
     "file": "packs-5.pdf",
     "pages": [3, 4],
     "facts": {
+      "bestBefore": {
+        "text": "USE BY: 30/05/27"
+      },
       "commonName": {
         "text": "Butter Biscuits"
       },
@@ -1171,6 +1201,9 @@
     "file": "packs-5.pdf",
     "pages": [5],
     "facts": {
+      "dimensions": {
+        "text": "50 mm"
+      },
       "commonName": {
         "text": "Wire Nails"
       },
@@ -1271,6 +1304,9 @@
     "file": "packs-5.pdf",
     "pages": [8],
     "facts": {
+      "bestBefore": {
+        "text": "Exp. 05/28"
+      },
       "commonName": {
         "text": "Toothpaste"
       },
@@ -1354,6 +1390,9 @@
     "file": "packs-6.pdf",
     "pages": [1, 2],
     "facts": {
+      "bestBefore": {
+        "text": "Best Before 9 months from the date of packing"
+      },
       "commonName": {
         "text": "Refined Sunflower Oil"
       },
@@ -1388,6 +1427,9 @@
     "file": "packs-6.pdf",
     "pages": [3],
     "facts": {
+      "dimensions": {
+        "text": "274 cm x 274 cm"
+      },
       "commonName": {
         "text": "Cotton Bedsheet"
       },

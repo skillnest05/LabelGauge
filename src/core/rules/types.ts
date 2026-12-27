@@ -127,8 +127,8 @@ export interface LabelFields {
 }
 
 export type FieldName = keyof LabelFields;
-/** Details that are never read from the label, so the user types them. */
-export type HandTyped = 'dimensions' | 'bestBefore' | 'originDot';
+/** The coloured dot is not text, so it is never read from the label. */
+export type HandTyped = 'originDot';
 
 /** `cosmetic` covers soap, shampoo, toothpaste, other cosmetics and toiletries. */
 export type ProductCategory = 'general' | 'food' | 'cosmetic' | 'electronic' | 'unsupported';

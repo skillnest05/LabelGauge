@@ -9,6 +9,7 @@ import {
   newScale,
   packedOnFrom,
   placementOf,
+  placementSeen,
   remeasured,
   scaleFrom,
   type Details,
@@ -79,7 +80,8 @@ export function Checker() {
     setPack({
       ...emptyPack(today()),
       source: loaded.source,
-      placement: placementOf(loaded.reading),
+      // A photo shows one side, and reading it can go wrong. The user is asked about it.
+      placement: loaded.source === 'photo' ? null : placementOf(loaded.reading),
       ...(loaded.source === 'photo' && packedOnFrom(found)),
       ...(loaded.source === 'artwork' && {
         widthMm: inMm(size?.widthMm),
@@ -205,6 +207,7 @@ export function Checker() {
                 pageNumber={pageNumber}
                 marked={markedArea}
                 scales={scales}
+                seen={label.source === 'photo' ? placementSeen(label.reading) : undefined}
                 onScaleKind={(kind) => changeScale(kind && newScale(kind, page, pack))}
                 onScale={(changes) => {
                   const scale = scales[pageNumber - 1];

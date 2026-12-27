@@ -1,5 +1,5 @@
 import { expectedPrices, fits } from '../core/fields';
-import { SURE, toPhotoLines, type PhotoLine } from '../core/photo/lines';
+import { SURE, toPhotoLines, toSidewaysLines, type PhotoLine } from '../core/photo/lines';
 import type { PhotoScale, Point } from '../core/photo/scale';
 import type { Letters } from '../core/rules/types';
 import type { ArtworkPage, Box, TextLine, TextPart } from '../pdf/artwork';
@@ -109,10 +109,15 @@ function measureAll(
     });
     const [first] = parts;
     if (!first) return item;
-    const letters = parts.every(({ measurer }) => measurer.isScaled)
-      ? lettersOf(parts.map(({ source, measurer, words }) => measurer.letters(source, words)))
-      : NOT_MEASURED;
-    if (field !== 'mrp' && field !== 'netQuantity') return { ...item, letters };
+    // Only level lines can be measured.
+    const isLevel = parts.every(({ source }) => !source.way);
+    const isScaled = parts.every(({ measurer }) => measurer.isScaled);
+    const letters: Letters = !isScaled
+      ? NOT_MEASURED
+      : isLevel
+        ? lettersOf(parts.map(({ source, measurer, words }) => measurer.letters(source, words)))
+        : { state: 'unmeasurable', reason: 'photo-unclear' };
+    if (!isLevel || (field !== 'mrp' && field !== 'netQuantity')) return { ...item, letters };
 
     const ratios = parts.flatMap(({ source, measurer }) => measurer.contrast(source) ?? []);
     const numeral = letters.state === 'measured' ? letters.digitsMm : undefined;
@@ -172,8 +177,14 @@ async function readPhoto(file: Blob, reader: Reader) {
     throw new PhotoError('not-a-photo', { cause: error });
   }
   try {
-    const { lines, ...position } = await reader.read(photo);
-    return { canvas: drawPhoto(photo, position), lines: toPhotoLines(lines) };
+    const { lines, sideways, ...position } = await reader.read(photo);
+    const canvas = drawPhoto(photo, position);
+    const found = [
+      ...toPhotoLines(lines),
+      ...toSidewaysLines(sideways.up, 'up', canvas),
+      ...toSidewaysLines(sideways.down, 'down', canvas),
+    ];
+    return { canvas, lines: found };
   } finally {
     photo.close();
   }
@@ -201,7 +212,7 @@ function photoPage(canvas: OffscreenCanvas, found: PhotoLine[]) {
         box: boxOf(words),
         letters: NOT_MEASURED,
         start: [unit(start[0]), unit(start[1])],
-        angle: 0,
+        angle: line.way === 'up' ? 270 : line.way === 'down' ? 90 : 0,
         lengthMm: unit(length),
         sizeMm: unit(size),
       },

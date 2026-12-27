@@ -45,7 +45,7 @@ flowchart TB
 | Rules engine | Facts in, findings out | Pure TypeScript, no I/O |
 | Listing reader | Copied text of a product page, as if it were a page | Our own code |
 | Panel builder | Corrected SVG/PDF | SVG, pdf-lib behind an adapter |
-| Report builder | Word and Excel files | Our own small writers for XML and ZIP, in the browser and on the server |
+| Report builder | PDF, Word and Excel files | One list of blocks for PDF and Word. pdf-lib and fontkit for PDF, in the browser. Our own small writers for XML and ZIP, in the browser and on the server |
 | API | Save, list, share; teams, inspections, photos | Next.js route handlers, zod |
 | Sign-in | Accounts and sessions | Better Auth |
 | Database | Accounts, checks, links, teams, inspections, photos | MongoDB Atlas |
@@ -232,7 +232,7 @@ labelgauge/
   src/inspections/    cases, filters and dashboard numbers
   src/listing/        turns the text of an online listing into a page
   src/photo/          reads and measures photos, makes copies for inspections
-  src/reports/        Word and Excel files
+  src/reports/        PDF, Word and Excel files
   src/pdf/            opens and measures PDFs, writes the panel
   src/server/         database, sign-in, access checks
   src/components/     interface parts

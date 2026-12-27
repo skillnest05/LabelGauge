@@ -7,6 +7,7 @@ import {
   newScale,
   packedOnFrom,
   placementOf,
+  placementSeen,
   remeasured,
   scaleFrom,
   type Details,
@@ -28,6 +29,8 @@ const nothing: MeasuredSuggestions = {
   mrp: [],
   unitPrice: [],
   consumerCare: [],
+  dimensions: [],
+  bestBefore: [],
 };
 const suggestions: MeasuredSuggestions = {
   ...nothing,
@@ -305,6 +308,39 @@ describe('placementOf', () => {
     expect(placementOf(reading({ ...suggestions, unitPrice }))).toBe('together');
     expect(placementOf(reading({ ...suggestions, unitPrice: [] }))).toBe('together');
     expect(placementOf(reading({ ...suggestions, mrp: [] }))).toBeNull();
+  });
+});
+
+describe('placementSeen', () => {
+  const pages = [{ widthMm: 100, heightMm: 100 }];
+  const at = <T>(value: T, x: number, y: number) => [
+    { value, letters, parts: [], isGuess: true, evidence: { page: 1, box: [x, y, 20, 3] } },
+  ];
+  const seenIn = (found: object) =>
+    placementSeen({
+      pages,
+      lines: [],
+      otherText: '',
+      suggestions: { ...nothing, ...found } as MeasuredSuggestions,
+    });
+  const block = { maker: at({}, 5, 5), netQuantity: at({}, 5, 12), consumerCare: at({}, 5, 20) };
+
+  it('says which details are close together, also when they are guesses', () => {
+    expect(seenIn(block)).toEqual({
+      placement: 'together',
+      places: [['maker', 'netQuantity', 'consumerCare']],
+    });
+  });
+
+  it('lists the places when details are apart, largest first', () => {
+    const found = seenIn({ ...block, mrp: at({}, 75, 80), importer: at({}, 75, 50) });
+    expect(found?.placement).toBeNull();
+    expect(found?.places.map((place) => place.length)).toEqual([3, 1, 1]);
+  });
+
+  it('leaves out details that only some products need, and says nothing about two', () => {
+    expect(seenIn({ ...block, dimensions: at({}, 75, 80) })?.placement).toBe('together');
+    expect(seenIn({ maker: block.maker, bestBefore: at({}, 5, 9) })).toBeUndefined();
   });
 });
 

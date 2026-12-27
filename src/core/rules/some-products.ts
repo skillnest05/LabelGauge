@@ -10,7 +10,7 @@ const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
 const DAY = '(?:0?[1-9]|[12]\\d|3[01])';
 const GAP = '[\\s./,-]*';
 /** Day, month and year in any usual order. A month in digits needs a mark on each side. */
-const FULL_DATE = new RegExp(
+export const FULL_DATE = new RegExp(
   [
     `(?<!\\d)${DAY}[\\s./-]+(?:0?[1-9]|1[0-2])[\\s./-]+(?:20)?\\d{2}(?!\\d)`,
     `(?<!\\d)${DAY}(?:st|nd|rd|th)?${GAP}${MONTH}${GAP}(?:20)?\\d{2}(?!\\d)`,

@@ -1,5 +1,5 @@
 import { isUsable, type PhotoScale, type Point } from '../core/photo/scale';
-import { placementFrom } from '../core/rules/placement';
+import { placementFrom, placesOf } from '../core/rules/placement';
 import type {
   FieldName,
   HandTyped,
@@ -96,9 +96,8 @@ const UNITS: Record<QuantityUnit, { kind: QuantityKind; milli: number }> = {
   other: { kind: 'count', milli: 1e3 },
 };
 
-/** Whether the user types this one, because it is never read from the label. */
-export const isHandTyped = (field: FieldName): field is HandTyped =>
-  field === 'dimensions' || field === 'bestBefore' || field === 'originDot';
+/** Whether the user answers this one alone, because it is never read from the label. */
+export const isHandTyped = (field: FieldName): field is HandTyped => field === 'originDot';
 
 const rupees = (paise: number) => (paise / 100).toFixed(2);
 
@@ -154,13 +153,40 @@ export function answersFrom(suggestions: MeasuredSuggestions): Details {
   ) as Details;
 }
 
-/** Works out where the details are on the pack, if the artwork shows it clearly. */
-export function placementOf({ suggestions, pages }: LabelReading): Placement | null {
-  const found = (Object.keys(suggestions) as (keyof MeasuredSuggestions)[]).flatMap((field) => {
+/** Where the details that every pack needs were found. */
+const placed = ({ suggestions }: LabelReading) =>
+  (Object.keys(suggestions) as (keyof MeasuredSuggestions)[]).flatMap((field) => {
     const best = suggestions[field][0];
-    return best && !best.isGuess ? [{ field, evidence: best.evidence }] : [];
+    const isForSome = field === 'dimensions' || field === 'bestBefore';
+    return best && !isForSome ? [{ field, evidence: best.evidence, isGuess: best.isGuess }] : [];
   });
-  return placementFrom(found, pages);
+
+/** Works out where the details are on the pack, if the artwork shows it clearly. */
+export function placementOf(reading: LabelReading): Placement | null {
+  return placementFrom(
+    placed(reading).filter(({ isGuess }) => !isGuess),
+    reading.pages,
+  );
+}
+
+/** What photos show of the places of the details. The user still has to say whether it is right. */
+export interface PlacementSeen {
+  /** The answer that fits, if there is one. */
+  placement: Placement | null;
+  /** Details that stand near each other, in the largest group first. */
+  places: FieldName[][];
+}
+
+export function placementSeen(reading: LabelReading): PlacementSeen | undefined {
+  const found = placed(reading);
+  const places = placesOf(found, reading.pages);
+  if (places.flat().length < 3) return undefined;
+  return {
+    placement: placementFrom(found, reading.pages),
+    places: places
+      .map((place) => place.map(({ field }) => field))
+      .sort((a, b) => b.length - a.length),
+  };
 }
 
 /** Puts new measurements next to the answers. What the user typed or chose stays. */

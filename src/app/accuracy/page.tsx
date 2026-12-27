@@ -12,7 +12,7 @@ import {
   REAL_PHOTOS,
   NEW_PHOTOS,
   LATER_PHOTOS,
-  LAST_NAMES,
+  LAST_ROUND,
   LATEST_PHOTOS,
   PHOTO_SIZES,
 } from '../../site/accuracy';
@@ -174,15 +174,16 @@ export default function Page() {
             never seen, and counted only the first run. It got {NEW_PHOTOS.firstRight} of{' '}
             {NEW_PHOTOS.details} printed details right on {NEW_PHOTOS.photos} food packs. After
             fixes, it got {LATER_PHOTOS.firstRight} of {LATER_PHOTOS.details} on{' '}
-            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest two
-            rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
+            {LATER_PHOTOS.photos} other packs, such as creams, batteries and glue. In the latest
+            four rounds it got {LATEST_PHOTOS.firstRight} of {LATEST_PHOTOS.details} on{' '}
             {LATEST_PHOTOS.photos} more.
           </li>
           <li>
-            Product names and addresses are the weakest part, and the last round of 16 packs did not
-            count them. It got about {LAST_NAMES.namesRight} of {LAST_NAMES.packs} product names
-            right. The rounds before it counted names, but compared only a part of each address,
-            such as its PIN code. Read the name and the whole address yourself.
+            Product names and addresses are the weakest part. In the last round it got{' '}
+            {LAST_ROUND.namesRight} of {LAST_ROUND.names} names and {LAST_ROUND.addressesRight} of{' '}
+            {LAST_ROUND.addresses} whole addresses right. Earlier rounds compared only a part of
+            each address, such as its PIN code, and one of them left out names and addresses. Read
+            both yourself.
           </li>
           <li>
             In those photos,{' '}
@@ -190,9 +191,11 @@ export default function Page() {
               LATER_PHOTOS.wrongWithoutWarning +
               LATEST_PHOTOS.wrongWithoutWarning}{' '}
             details were wrong without a warning: a last date given as the date of making, twice the
-            company that made the plastic case given as the maker, and once the wrong one of two
-            factories. All three causes are fixed. The rest were empty or marked as not sure, so
-            check every detail.
+            company that made the plastic case given as the maker, twice one of two factories
+            without asking which, a price of Rs 2 499 read as Rs 2, a product name where the pack
+            also gives a generic name, a date read as the price, a phone number stuck to an email
+            address, and two addresses with a part missing. We changed the reader for each of them.
+            The rest were empty or marked as not sure, so check every detail.
           </li>
         </ul>
       </section>

@@ -219,7 +219,7 @@ Version 1 helps a brand before printing. Version 2 also helps the people who che
 | Inspections | Product, maker, shop, place, notes, up to 6 photos, and a history that is only added to | An inspector cannot open the case of another; tested with several accounts |
 | Roles | Inspector and supervisor, joined by a link that works once | A team always has a supervisor |
 | Search and dashboard | Find cases; common problems, repeat offenders, oldest open cases | Every number opens the list it counts |
-| Reports | Word for editing, PDF by printing, Excel for a list | Word and Excel open the files without a warning |
+| Reports | Word for editing, PDF, Excel for a list | Word and Excel open the files without a warning, and the PDF keeps its text, Hindi included |
 
 **Left out on purpose**
 | Idea | Why |
@@ -232,7 +232,7 @@ Version 1 helps a brand before printing. Version 2 also helps the people who che
 **Final round, December 2026**
 | Part | What it does |
 |---|---|
-| Stickers and changed prices, dimensions, best before date | LG-19 to LG-21. The app asks, and an open answer is Needs review |
+| Stickers and changed prices, dimensions, best before date | LG-19 to LG-21. The app asks, and an open answer is Needs review. Sizes and best before dates are suggested when they can be read |
 | Product history | The barcode links inspections of the same product, within what each person may see, and names the checks that failed again |
 | Home page | Speaks to brands and inspectors equally |
 | Accuracy page | Says which photo details were counted, and that product names are the weakest |

@@ -98,7 +98,7 @@ export function below(row: Row, rows: Row[], left = row.left, reach = 2): Row | 
       return (
         other !== row &&
         other.group === row.group &&
-        drop(other) > size * 0.6 &&
+        drop(other) > size * 0.5 &&
         drop(other) < size * reach &&
         Math.abs(other.left - left) < size * 1.5
       );

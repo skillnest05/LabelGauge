@@ -180,14 +180,14 @@ function Finished({ panel }: { panel: Panel }) {
           className="button primary"
           onClick={() => saveFile(files.pdf, 'label-panel.pdf')}
         >
-          Download PDF
+          Download panel as PDF
         </button>
         <button
           type="button"
           className="button"
           onClick={() => saveFile(files.svg, 'label-panel.svg')}
         >
-          Download SVG
+          Download panel as SVG
         </button>
       </div>
       <p className="hint">

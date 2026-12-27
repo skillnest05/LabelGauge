@@ -15,7 +15,7 @@ A pack sold in India must show details such as the MRP, unit price and net quant
 3. Measures the letters in millimetres and runs 21 checks. Each result shows its rule number and its place on the artwork. On photos it can measure letters after you mark one length you know.
 4. Makes a corrected panel as PDF and SVG, and measures that again before you get it.
 5. Saves a check and shares a report link, if you make an account.
-6. Downloads the report for Word, or prints it as a PDF.
+6. Downloads the report as a PDF, or for Word if you want to edit it.
 
 **For teams that inspect packs in shops or online**, it also records inspections with photos, notes and history. Inspectors see their own cases. Supervisors see the whole team, decide on cases and invite people. The barcode links every inspection of the same product and shows which checks failed again. There is search, a dashboard with common problems and repeat offenders, and an Excel download.
 
@@ -56,7 +56,11 @@ Expect fewer on a pack it has not seen. We then used 27 other photos that shoppe
 
 A later round used 25 more packs from Open Beauty Facts and Open Products Facts, such as creams, batteries, glue and a computer mouse. The first runs got 57 of 89 and, after fixes, 30 of 47 on packs that no fix was made for. In the first of these, two details were wrong without a warning: the company that made the plastic case of a lip balm was given as the maker. That is fixed too, and the reader now always asks when two companies are named as the maker.
 
-The next round used 16 new packs, from soap and shampoo to a drain cleaner. The first run got 53 of 96 details right. Of the rest, 29 were empty, 13 were wrong but marked as not sure, and one was wrong without a warning: a bottle named two factories, and the letter that tells which one is in the batch number. The reader now always asks in that case. The latest round used 16 other packs, such as pens, a stapler, a flask and a floor cleaner. The first run got 67 of 98 right, 22 were empty, nine were wrong but marked as not sure, and none was wrong without a warning. That last count leaves out product names, of which about 4 of 15 were right, and addresses. The rounds before it counted names, but compared only a part of each address, such as its PIN code. Take a sharp, flat, close photo, and check every detail, the name and address most of all.
+The next round used 16 new packs, from soap and shampoo to a drain cleaner. The first run got 53 of 96 details right. Of the rest, 29 were empty, 13 were wrong but marked as not sure, and one was wrong without a warning: a bottle named two factories, and the letter that tells which one is in the batch number. The reader now always asks in that case. The round after it used 16 other packs, such as pens, a stapler, a flask and a floor cleaner. The first run got 67 of 98 right, 22 were empty, nine were wrong but marked as not sure, and none was wrong without a warning. That count leaves out product names, of which about 4 of 15 were right, and addresses.
+
+The latest round used 16 more packs, such as a power bank, zip bags, staples and a fabric conditioner. It also counted names and whole addresses. The first run got 74 of 108 right, 18 were empty, 13 were wrong but marked as not sure, and three were wrong without a warning. "Rs 2 499", with a space, was read as Rs 2. One of two factories was given without asking which. Both are fixed and have a test. The third was a product name where the pack also gives a generic name. Of the names, 8 of 14 were right, and of the addresses, 6 of 10. Rounds before these compared only a part of each address, such as its PIN code.
+
+Then the reader learned to read text that runs sideways, prices and dates that are stamped without a caption, sizes and best before dates. The latest round tested that on 22 new packs, such as a shoe box, pens, a plug and detergent. The first run got 100 of 150 details right, about as many as the round before. 30 were empty, 16 were wrong but marked as not sure, and four were wrong without a warning: a date read as the price, a phone number stuck to an email address, and two addresses with a part missing. All four are fixed and have a test. With those fixes the same photos now give 114, but the first run is the fairer figure. Of the names 12 of 20 were right, and of the whole addresses 3 of 9. So expect about two of three details to be filled in correctly. Take a sharp, flat, close photo, and check every detail, the name and address most of all.
 
 Letters in photos were measured on 20 made-up photos with exact marks: 126 of 130 details could be measured, and the largest error was 8%. The check allows for 10%. Marks made by hand add their own error, and no real pack has been compared with a ruler yet. On nine details of six photos of real packs, we measured the height of the digits in the photo by hand. The app measured six of them, all within 8% of ours, and said that the other three were not clear enough.
 
@@ -86,7 +90,7 @@ These need Google Chrome.
 ## Limits
 
 - It does not check food-safety (FSSAI) rules, medicines, medical devices, alcohol or wholesale packs. It does not weigh or count what is inside.
-- It cannot see stickers, changed prices, dimensions or best before dates by itself. It asks you about them, and an open answer is Needs review.
+- It cannot see stickers or changed prices by itself, so it asks you. It suggests sizes and best before dates when it can read them, and says where the details are on a photo, but you confirm them. An open answer is Needs review.
 - A photo shows no real sizes until you mark one. Even then, sizes near the limit are Needs review. Light and shadow change the contrast in a photo, so low contrast is never a Fail.
 - Photos are read in English only. Shiny, curved, blurred or hand-held packs are harder to read.
 - The photo reader is about 30 MB. It loads the first time you use photos, and the browser then keeps it.

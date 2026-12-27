@@ -9,7 +9,8 @@ import type { Inspection, InspectionRow } from '../inspections/types';
 import { labelDetails } from './details';
 import { excelFile } from './excel';
 import { headline, titleOf } from './result-words';
-import { wordFile, type Block, type Cell } from './word';
+import type { Block, Cell } from './blocks';
+import { wordFile } from './word';
 
 const GROUPS = [
   ['fail', 'Problems'],
@@ -17,9 +18,9 @@ const GROUPS = [
   ['pass', 'Passed'],
 ] as const;
 
-function resultBlocks(result: CheckResult, facts: LabelFacts): Block[] {
+function resultBlocks(result: CheckResult, facts: LabelFacts): Block<never>[] {
   if (result.status !== 'checked') return [{ is: 'text', text: result.reason }];
-  const groups = GROUPS.flatMap(([verdict, title]): Block[] => {
+  const groups = GROUPS.flatMap(([verdict, title]): Block<never>[] => {
     const findings = result.findings.filter((finding) => finding.verdict === verdict);
     if (findings.length === 0) return [];
     const rows = findings.map((finding): (string | Cell)[] => {
@@ -58,20 +59,23 @@ function resultBlocks(result: CheckResult, facts: LabelFacts): Block[] {
   ];
 }
 
-const basis = ({ rulesVersion }: CheckResult): Block => ({
+const basis = ({ rulesVersion }: CheckResult): Block<never> => ({
   is: 'note',
   text: `Checked with the Legal Metrology (Packaged Commodities) Rules, 2011, as amended up to ${formatDate(rulesVersion)}.`,
 });
 
-/** A saved or unsaved check as a Word file. */
-export function checkDocument(name: string, result: CheckResult, facts: LabelFacts) {
-  return wordFile(name, [
+/** A saved or unsaved check, for a Word or PDF file. */
+export function checkBlocks(name: string, result: CheckResult, facts: LabelFacts): Block[] {
+  return [
     { is: 'title', text: headline(result) },
     { is: 'text', text: `${name}, checked against ${rulesUsed(result)}.` },
     ...resultBlocks(result, facts),
     basis(result),
-  ]);
+  ];
 }
+
+export const checkDocument = (name: string, result: CheckResult, facts: LabelFacts) =>
+  wordFile(name, checkBlocks(name, result, facts));
 
 /** What to write about an inspection, leaving out what is not known. */
 export function aboutInspection(item: Inspection): { label: string; value: string }[] {
@@ -93,7 +97,7 @@ export function repeatedWords(item: Inspection, others: readonly InspectionRow[]
   return repeated.length > 0 ? `Failed on an earlier pack too: ${repeated.join(', ')}.` : '';
 }
 
-function sameProductBlocks(item: Inspection, others: readonly InspectionRow[]): Block[] {
+function sameProductBlocks(item: Inspection, others: readonly InspectionRow[]): Block<never>[] {
   if (others.length === 0) return [];
   const repeated = repeatedWords(item, others);
   return [
@@ -113,15 +117,17 @@ function sameProductBlocks(item: Inspection, others: readonly InspectionRow[]): 
   ];
 }
 
-/** An inspection with its photos and history as a Word file. */
-export function inspectionDocument(
+export const inspectionTitle = ({ product }: Inspection) => `Inspection of ${product}`;
+
+/** An inspection with its history and photos, for a Word or PDF file. */
+export function inspectionBlocks<Photo>(
   item: Inspection,
   team: string,
-  photos: readonly Uint8Array[],
+  photos: readonly Photo[],
   others: readonly InspectionRow[] = [],
-) {
+): Block<Photo>[] {
   const { product, result, facts, history } = item;
-  return wordFile(`Inspection of ${product}`, [
+  return [
     { is: 'title', text: headline(result) },
     { is: 'text', text: `Inspection by ${team}, checked against ${rulesUsed(result)}.` },
     {
@@ -143,14 +149,21 @@ export function inspectionDocument(
       ]),
     },
     ...(photos.length > 0 ? [{ is: 'heading', text: 'Photos' } as const] : []),
-    ...photos.map((data, i): Block => ({
+    ...photos.map((data, i): Block<Photo> => ({
       is: 'photo',
       data,
       description: `Photo ${i + 1} of ${product}`,
     })),
     basis(result),
-  ]);
+  ];
 }
+
+export const inspectionDocument = (
+  item: Inspection,
+  team: string,
+  photos: readonly Uint8Array[],
+  others?: readonly InspectionRow[],
+) => wordFile(inspectionTitle(item), inspectionBlocks(item, team, photos, others));
 
 const SOURCES = { artwork: 'Artwork', photo: 'Pack', listing: 'Online listing' } as const;
 const ruleTitle = (id: string) => RULES.find((rule) => rule.id === id)?.title ?? id;
@@ -214,16 +227,6 @@ export function inspectionsWorkbook(rows: readonly InspectionRow[]) {
   ]);
 }
 
-/** A file name that every system accepts, such as "hair-oil-200-ml.docx". */
-export function fileNameFor(name: string, extension: string): string {
-  const plain = name
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 60);
-  return `${plain || 'label-check'}.${extension}`;
-}
-
+export { fileNameFor } from './file-name';
 export { EXCEL_TYPE } from './excel';
 export { WORD_TYPE } from './word';

@@ -166,9 +166,7 @@ function DetailCard({
               ? 'We are not sure about this one. Is it right?'
               : field === 'originDot'
                 ? 'Is there a coloured dot on the pack?'
-                : isHandTyped(field)
-                  ? `We do not read this one for you. Is it on the ${thing}?`
-                  : `We did not find this. Is it on the ${thing}?`
+                : `We did not find this. Is it on the ${thing}?`
         }
         value={answer}
         options={[

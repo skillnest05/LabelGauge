@@ -1,3 +1,5 @@
+import type { PhotoSize, Sideways } from './boxes';
+
 /** A word as the text reader gives it. Places are in pixels from the top left of the photo. */
 export interface ReadWord {
   text: string;
@@ -30,6 +32,8 @@ export interface PhotoLine {
   length: number;
   /** Close to the font size. */
   size: number;
+  /** Set when the line stands on its side. Its words still have their places on the photo. */
+  way?: Sideways;
 }
 
 /** Below this, a sign without letters or digits is more likely to be part of a picture. */
@@ -55,7 +59,25 @@ export function toPhotoLines(found: ReadLine[]): PhotoLine[] {
         .filter(isText)
         .map((words) => ({ ...piece, words })),
     )
+    .flatMap((piece, _, all) => splitAtColumn(piece, all))
     .map(toLine);
+}
+
+/** Lines that stand on their side, from where they are on the turned photo to where they are on it. */
+export function toSidewaysLines(found: ReadLine[], way: Sideways, photo: PhotoSize): PhotoLine[] {
+  const onPhoto = (x: number, y: number): [number, number] =>
+    way === 'up' ? [y, photo.height - x] : [photo.width - y, x];
+  return toPhotoLines(found).map((line) => ({
+    ...line,
+    way,
+    start: onPhoto(...line.start),
+    words: line.words.map((word) => {
+      const [x, y, width, height] = word.box;
+      const [ends, others] = [onPhoto(x, y), onPhoto(x + width, y + height)];
+      const [left, top] = [Math.min(ends[0], others[0]), Math.min(ends[1], others[1])];
+      return { ...word, box: [left, top, height, width] };
+    }),
+  }));
 }
 
 /**
@@ -108,7 +130,17 @@ function joinPieces(pieces: Piece[]): Piece[] {
   return joined.sort((a, b) => a.y - b.y);
 }
 
+/** Whether words of two pieces stand above each other, so that they cannot be one line. */
+const isStacked = (line: Piece, piece: Piece) =>
+  line.words.some(({ bbox: a }) =>
+    piece.words.some(({ bbox: b }) => {
+      const shared = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+      return shared > Math.min(a.x1 - a.x0, b.x1 - b.x0) * 0.5;
+    }),
+  );
+
 function isOneLine(line: Piece, piece: Piece): boolean {
+  if (isStacked(line, piece)) return false;
   const size = Math.max(piece.size, line.size);
   const gap = Math.max(
     left(piece.words) - right(line.words),
@@ -190,6 +222,29 @@ function splitAtGaps(words: ReadWord[], size: number): ReadWord[][] {
     else groups.push([word]);
   }
   return groups;
+}
+
+/**
+ * Splits a line where another column starts: the line above and the line below both start at the
+ * same place as a word inside this one. The space between columns can be as small as between words.
+ */
+function splitAtColumn(piece: Piece, all: Piece[]): Piece[] {
+  const { words, size, y } = piece;
+  const startsAt = (x: number, isBelow: boolean) =>
+    all.some((other) => {
+      const drop = isBelow ? other.y - y : y - other.y;
+      const isNear = drop > size * 0.5 && drop < size * 2;
+      return isNear && other.words.length > 1 && Math.abs(left(other.words) - x) < size * 0.15;
+    });
+  const at = words.findIndex(
+    ({ bbox }, i) => i > 0 && startsAt(bbox.x0, true) && startsAt(bbox.x0, false),
+  );
+  return at === -1
+    ? [piece]
+    : [
+        { ...piece, words: words.slice(0, at) },
+        { ...piece, words: words.slice(at) },
+      ];
 }
 
 /** A price, a date or an amount. It is worth asking about, however unclear it is. */

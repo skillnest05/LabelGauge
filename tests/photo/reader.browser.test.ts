@@ -91,6 +91,37 @@ describe('the photo reader', () => {
     expect(textsOf(lines)).toEqual(LINES);
   });
 
+  it.each([
+    ['up', -1],
+    ['down', 1],
+  ] as const)('reads text on its side: %s', { timeout: LONG }, async (way, side) => {
+    const canvas = new OffscreenCanvas(900, 700);
+    const context = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 900, 700);
+    context.fillStyle = '#000';
+    context.font = '36px Arial';
+    LINES.forEach((text, i) => context.fillText(text, 60, 200 + i * 130));
+    context.translate(780, 350);
+    context.rotate((side * Math.PI) / 2);
+    context.fillText('8901234567894', -120, 0);
+    const read = await reader.read(kept(canvas.transferToImageBitmap()));
+    expect(textsOf(read.lines)).toEqual(LINES);
+    expect(textsOf(read.sideways[way])).toEqual(['8901234567894']);
+  });
+
+  it('finds very large letters', { timeout: LONG }, async () => {
+    const canvas = new OffscreenCanvas(900, 700);
+    const context = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 900, 700);
+    context.fillStyle = '#000';
+    context.font = '300px Arial';
+    context.fillText('210', 180, 450);
+    const { lines } = await reader.read(kept(canvas.transferToImageBitmap()));
+    expect(textsOf(lines)).toEqual(['210']);
+  });
+
   it('finds nothing on an empty photo', { timeout: LONG }, async () => {
     const empty = new OffscreenCanvas(300, 200);
     empty.getContext('2d')?.fillRect(0, 0, 300, 200);

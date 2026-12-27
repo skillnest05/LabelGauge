@@ -21,20 +21,25 @@ import {
   completeContact,
   expectedPrices,
   guessContact,
+  guessCountedGoods,
   guessDate,
   guessGoods,
   guessRepeatedGoods,
   guessMaker,
   guessName,
   guessPrice,
+  guessPricePair,
   guessQuantity,
   guessUnitPrice,
 } from './guesses';
-import { readParty } from './party';
+import { goesOnWithCompany, readParty } from './party';
+import { findBestBefore, findDimensions } from './some-products';
 import {
   PIN_CODE,
   readAmount,
   readDate,
+  isSpacedPrice,
+  isUnclearPrice,
   readPrice,
   readUnitPrice,
   saysInclusiveOfTaxes,
@@ -107,10 +112,11 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     return next ? `${row.plain.text} ${next.plain.text}` : row.plain.text;
   });
   const isInclusive = allText.some(saysInclusiveOfTaxes);
+  const hasSeveralMakers = allText.some((text) => BY_BATCH.test(text));
 
   const parties = (kind: 'maker' | 'packer' | 'importer') =>
     of(kind).flatMap((item) => bestParty(item, rows));
-  const maker = asked(parties('maker'));
+  const maker = asked(parties('maker'), hasSeveralMakers);
   const packer = parties('packer');
   const importer = parties('importer');
 
@@ -123,9 +129,13 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     })),
     guessDate(rows),
   );
-  const mrp = readAll(of('mrp'), readPrice).map((item) =>
-    suggest({ ...item, value: { ...item.value, saysInclusiveOfAllTaxes: isInclusive } }),
-  );
+  const mrp = readAll(of('mrp'), (text) => readPrice(text, true)).map((item) => {
+    const value = { ...item.value, saysInclusiveOfAllTaxes: isInclusive };
+    const found = suggest({ ...item, value });
+    const text = item.flow.text;
+    const isUnclear = isSpacedPrice(text.slice(0, item.end)) || isUnclearPrice(text);
+    return { ...found, isGuess: found.isGuess || isUnclear };
+  });
   const consumerCare = bestContact(of('consumerCare'), rows, { maker, packer, importer }).map(
     (contact) => completeContact(contact, rows),
   );
@@ -154,7 +164,16 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     }).map(suggest),
     ...guessUnitPrice(rows),
   ]);
-  const expected = expectedPrices(unitPrice, netQuantity);
+  // A price and a price per unit that fit the quantity prove each other, wherever they are stamped.
+  const pair = guessPricePair(rows, netQuantity, isInclusive);
+  const needsPair = mrp.length === 0 || unitPrice.length === 0;
+  const unitPrices = distinct([...(needsPair ? pair.unitPrice : []), ...unitPrice]);
+  const expected = expectedPrices(unitPrices, netQuantity);
+  const guessedPrices = [...pair.mrp, ...guessPrice(rows, isInclusive, expected)];
+  // A generic name says what the product is. A product name often starts with the brand.
+  const isGeneric = ({ row, caption }: Found) =>
+    /common|generic|commodity/i.test(row.plain.text.slice(caption.start, caption.end));
+  const names = of('commonName').sort((a, b) => +isGeneric(b) - +isGeneric(a));
 
   return {
     maker: distinct(hasParty ? maker : guessMaker(rows)),
@@ -162,15 +181,18 @@ export function findDetails(lines: LabelLine[]): Suggestions {
     importer: distinct(importer),
     countryOfOrigin: distinct(readAll(of('countryOfOrigin', 'madeIn'), readWords).map(suggest)),
     commonName: distinct([
-      ...readAll(of('commonName'), readWords).map(suggest),
+      ...readAll(names, readWords).map(suggest),
+      ...guessCountedGoods(rows),
       ...guessGoods(rows),
       ...guessRepeatedGoods(rows),
       ...guessName(rows, [...maker, ...packer, ...importer]),
     ]),
     netQuantity,
     madeOn: distinct(madeOn),
-    mrp: distinct(mrp.length > 0 ? mrp : guessPrice(rows, isInclusive, expected)),
-    unitPrice,
+    mrp: distinct(mrp.length > 0 ? mrp : guessedPrices),
+    unitPrice: unitPrices,
+    dimensions: findDimensions(rows),
+    bestBefore: findBestBefore(rows),
     consumerCare: distinct(consumerCare.length > 0 ? consumerCare : guessContact(rows)),
   };
 }
@@ -210,10 +232,16 @@ function firstDates(captioned: DateSuggestion[], stamped: DateSuggestion[]): Dat
   return [...earlier, ...captioned].map((other) => ({ ...other, isGuess: true }));
 }
 
+/** "For the name of the manufacturer, read the second character of the batch number." */
+const BY_BATCH =
+  /(?<!\p{L})(?:characters?|letters?|digits?|alphabets?)(?!\p{L}).{0,25}(?:batch|lot|code)(?!\p{L})/iu;
+
 /** Only one company made the product, so the user has to choose when two are named. */
-function asked(makers: Suggestion<Party>[]): Suggestion<Party>[] {
+function asked(makers: Suggestion<Party>[], isByBatch: boolean): Suggestion<Party>[] {
   const names = new Set(makers.map(({ value }) => value.name.toLowerCase()));
-  return names.size > 1 ? makers.map((maker) => ({ ...maker, isGuess: true })) : makers;
+  return isByBatch || names.size > 1
+    ? makers.map((maker) => ({ ...maker, isGuess: true }))
+    : makers;
 }
 
 function distinct<T>(suggestions: Suggestion<T>[]): Suggestion<T>[] {
@@ -311,7 +339,9 @@ function paragraph(
       PIN_CODE.test(line?.plain.text ?? ''),
     );
     const isRestOfAddress = !PIN_CODE.test(text.text) && hasPinSoon;
-    const least = isRestOfAddress ? 0.6 : 0.8;
+    const isRestOfName = goesOnWithCompany(text.text, next.plain.text);
+    const goesOn = isRestOfName || /,\s*$/.test(text.text);
+    const least = isRestOfAddress ? 0.6 : goesOn ? 0.7 : 0.8;
     if (next.size > row.size / (least + 0.03) || next.size < row.size * least) return text;
     // In a table, a new entry in the caption column starts a new detail.
     const isNextEntry =
@@ -361,13 +391,13 @@ function bestParty(item: Found, rows: Row[]): Suggestion<Party>[] {
   const best =
     read.find((party) => party.hasPin) ?? read.find((party) => party.address !== '') ?? read[0];
   if (!best) return [];
-  const { name, address, end, flow, isOneOfSeveral } = best;
+  const { name, address, end, flow, isUnclear } = best;
   const parts = partsOf(flow, 0, end);
   if (/(?<!\p{L})at$/iu.test(item.row.plain.text.slice(item.caption.start, item.caption.end))) {
     const whole = [name, address].filter((text) => text !== '').join(', ');
     return [{ value: { name: '', address: whole }, parts, isGuess: true }];
   }
-  return [{ value: { name, address }, parts, isGuess: isOneOfSeveral }];
+  return [{ value: { name, address }, parts, isGuess: isUnclear }];
 }
 
 function bestContact(

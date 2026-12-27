@@ -37,7 +37,7 @@ const UNITS: Unit[] = [
   { words: `cms?|centimet(?:re|er)s?|${hindi('सेमी')}`, kind: 'length', unit: 'cm', milli: 1e3 },
   { words: `m|mtrs?|met(?:re|er)s?|${hindi('मीटर')}`, kind: 'length', unit: 'm', milli: 1e5 },
   {
-    words: `numbers?|nos?|n|pieces?|pcs?|units?|u|${hindi('नग', 'पीस')}`,
+    words: `numbers?|nos?|n|pieces?|pcs?|units?|u|sets?|pairs?|${hindi('नग', 'पीस')}`,
     kind: 'count',
     unit: 'piece',
     milli: 1e3,
@@ -53,7 +53,7 @@ const NOT_COUNTED =
   /^(?:x|mm|sq|w|watts?|v|volts?|a|hz|months?|years?|days?|hours?|per|and|to|in|for|of|free|extra|off)$/i;
 
 const pattern = (source: string, flags = '') => new RegExp(source, `iu${flags}`);
-const toNumber = (text: string) => Number(text.replaceAll(',', ''));
+const toNumber = (text: string) => Number(text.replace(/[, ]/g, ''));
 
 function unitFor(word: string): Unit | undefined {
   return UNITS.find((unit) => pattern(`^(?:${unit.words})$`).test(word));
@@ -122,12 +122,20 @@ export function readAmount(text: string, mayCountAnything = false): Read<Amount>
 
 /** Not the start of "02/30", a date after a sign that looks like "₹". */
 const NOT_A_DATE = '(?!/\\d{2}(?!\\d|\\s*\\p{L}))';
-const MONEY = pattern(`${CURRENCY}[\\s:.)-]*(${NUMBER})(?![\\d%])${NOT_A_DATE}(?:\\s*/-)?`, 'g');
-const PLAIN_MONEY = `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:\\p{L}|%))(?:\\s*/-)?`;
+/** "2 499", with a space for the comma. Not "50 500 g" or "50 400 001", which are two numbers. */
+const SPACED = `[1-9]\\d{0,2} \\d{3}(?:\\.\\d+)?(?![\\d,]|\\.\\d|/(?!-)| ?\\d|\\s*${UNIT})`;
+/** Whether the price could also be two numbers, so that the user has to look. */
+export const isSpacedPrice = (text: string) => pattern(`${CURRENCY}[\\s:.)-]*${SPACED}`).test(text);
+const MONEY = pattern(
+  `${CURRENCY}[\\s:.)-]*(${SPACED}|${NUMBER})(?![\\d%])${NOT_A_DATE}(?:\\s*/-)?`,
+  'g',
+);
+const PLAIN_MONEY = `(?<![\\d./\\p{L}-]|\\d,)(${NUMBER})(?![\\d%/]|\\s*(?:(?!incl)\\p{L}|%))(?:\\s*/-)?`;
 const ONE_PLAIN_MONEY = pattern(PLAIN_MONEY);
 const ALL_PLAIN_MONEY = pattern(PLAIN_MONEY, 'g');
 const PLAIN_MONEY_WITH_DASH = pattern(`(?<![\\d.,/\\p{L}-])(${NUMBER})\\s*/-`);
-const PER_SOURCE = `(?:(?<!\\p{L})per|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`;
+/** "10.00 for 1 U" is a price per piece. */
+const PER_SOURCE = `(?:(?<!\\p{L})(?:per|for(?=\\s*\\d))|/|${hindi('प्रति')})\\s*(\\d+(?:\\.\\d+)?)?\\s*(${UNIT})`;
 const PER = pattern(PER_SOURCE);
 const ALL_PER = pattern(PER_SOURCE, 'g');
 
@@ -154,24 +162,52 @@ function isForPack(text: string): boolean {
   return Number(per?.[1]) > 1 && unitFor(per?.[2] ?? '')?.unit === 'piece';
 }
 
+/** "36/-" that was read as "367-". */
+const UNCLEAR_DASH = /(?<![\d.,])([1-9]\d*)[71]-\s*$/;
+const PER_PIECE = pattern(
+  `^\\s*(?:(?<!\\p{L})per|/)\\s*1?\\s*(?:pieces?|pcs?|units?|sets?|pairs?|u|n)(?![a-z])`,
+);
+
+/** Whether the text after MRP is a price for one piece, or one whose last digit may be a stroke. */
+export const isUnclearPrice = (text: string) =>
+  UNCLEAR_DASH.test(text) ||
+  [...text.matchAll(MONEY)].some(({ 0: money, index }) =>
+    PER_PIECE.test(text.slice(index + money.length)),
+  );
+
 /** The price in the text, leaving out prices per gram and so on. */
-export function readPrice(written: string): Read<Pick<Mrp, 'paise'>> | undefined {
-  // The dash in "MRP:-149/-" belongs to the colon.
-  const text = written.replace(/^(\s*:\s*)-/, '$1 ');
+export function readPrice(
+  written: string,
+  isCaptioned = false,
+): Read<Pick<Mrp, 'paise'>> | undefined {
+  // The dash in "MRP:-149/-" belongs to the colon, and "135; @USP 0.54/ml" goes on with another price.
+  const text = written
+    .replace(/^(\s*:\s*)-/, '$1 ')
+    .replace(/(?<=\d[^\p{L}\d]*)(?<!\p{L})u\.?s\.?p.*$/isu, '');
+  const unclear = isCaptioned ? UNCLEAR_DASH.exec(text) : null;
+  if (unclear) return read(unclear, { paise: toPaise(unclear[1] as string) });
   for (const match of text.matchAll(MONEY)) {
     const after = text.slice(match.index + match[0].length);
     const isPerUnit = PER.exec(after)?.index === after.length - after.trimStart().length;
-    if (!isPerUnit || isForPack(after)) return read(match, { paise: toPaise(match[1] as string) });
+    const isForOne = isCaptioned && PER_PIECE.test(after);
+    if (!isPerUnit || isForPack(after) || isForOne)
+      return read(match, { paise: toPaise(match[1] as string) });
   }
   if (PER.test(text) && !isForPack(text)) return undefined;
   const plain = PLAIN_MONEY_WITH_DASH.exec(text) ?? ONE_PLAIN_MONEY.exec(text);
+  // "05126" is a code, or the date 05/26.
+  if (/^0\d/.test(plain?.[1] ?? '')) return undefined;
   return read(plain, { paise: toPaise(plain?.[1] ?? '') });
 }
 
 /** Reads "₹0.25 per g", "0.25/g" or "Price per 100 g: Rs 50". */
 export function readUnitPrice(written: string, needsCurrency = false): Read<UnitPrice> | undefined {
-  // "313/-1.79/ml" is a price and a price per unit.
-  const text = written.replace(/\/-(?=\d)/g, '  ');
+  const text = written
+    // "313/-1.79/ml" is a price and a price per unit.
+    .replace(/\/-(?=\d)/g, '  ')
+    // In a photo, the end of "ml" and the sign for rupees are easily misread.
+    .replace(/(?<=\/\s*m)[i1|](?![a-z\d])/i, 'l')
+    .replace(/(?<!\p{L})usp[^\d\s]{0,4}(?=\d)/iu, (caption) => ' '.repeat(caption.length));
   const per = PER.exec(text);
   if (!per) return undefined;
   const perEnd = per.index + per[0].length;
@@ -236,6 +272,9 @@ export function readDate(text: string): Read<{ month: number; year: number }> | 
   const yearFirst = YEAR_FIRST.exec(text);
   const short = MONTH_YEAR.exec(text);
   const isRealMonth = Number(short?.[1]) <= 12 || short?.[2]?.length === 4;
+  // A year or month that cannot be is something else, or was misread.
+  const isPossible = ({ value }: Read<{ month: number; year: number }>) =>
+    value.month >= 1 && value.year >= 2000 && value.year < 2060;
   return [
     date(named, month, named?.[2]),
     date(full, Number(full?.[1]), full?.[2]),
@@ -243,6 +282,7 @@ export function readDate(text: string): Read<{ month: number; year: number }> | 
     isRealMonth ? date(short, Number(short?.[1]), short?.[2]) : undefined,
   ]
     .filter((item) => item !== undefined)
+    .filter(isPossible)
     .sort((a, b) => a.start - b.start)[0];
 }
 
@@ -254,7 +294,21 @@ export const saysInclusiveOfTaxes = (text: string) => TAXES.test(text);
 
 /** Six digits, together or as 3 + 3. */
 export const PIN_CODE = /(?<!\d|\d[ -])[1-9]\d{2} ?\d{3}(?!\d|[ -]\d)/;
-export const EMAIL = /[^\s@,;:|()]+@[^\s@,;:|()]+\.[a-z]{2,}/i;
+const EMAIL = /[^\s@,;:|()]+@[^\s@,;:|()]+\.[a-z]{2,}/i;
+/** With spaces, as in "E-mail : customer.service @ tarana.example". */
+const SPACED_EMAIL =
+  /(?<=mail\s*(?:id\s*)?[:-]\s*)[^\s@,;:|()]+ ?@ ?(?!www)[^\s@,;:|()]+\.[a-z]{2,}/i;
+/** The end of a phone number or of a State, as in "97699 94900care@" and "560034,KA.care@". */
+const GLUED = /^(?:\d{4,}(?=[a-z])|\p{Lu}{2}\.(?=\p{Ll}))/u;
+
+export function readEmail(text: string): Read<string> | undefined {
+  const match = EMAIL.exec(text) ?? SPACED_EMAIL.exec(text);
+  if (!match) return undefined;
+  const lead = /[\d,)]\s*$/.test(text.slice(0, match.index)) ? GLUED.exec(match[0]) : null;
+  const start = match.index + (lead?.[0].length ?? 0);
+  const end = match.index + match[0].length;
+  return { value: text.slice(start, end).replace(/ /g, ''), start, end };
+}
 const PHONE_AFTER_WORD =
   /(?:phone|ph|tel(?:ephone)?|toll\s*free|call|mob(?:ile)?|cell|contact(?:\s*no)?|helpline|no|number)\b[^\d+\n@]{0,20}(\+?\d[\d\s()-]{6,}\d)/i;
 const PHONE = /(?<![\d-])(\+?\d[\d ()-]{6,}\d)(?!\d)/g;
@@ -266,7 +320,8 @@ export function readPhone(text: string): Read<string> | undefined {
     const number = (match[1] as string).trim();
     const digits = number.replace(/\D/g, '').length;
     const start = match.index + match[0].lastIndexOf(number);
-    if (digits >= 8 && digits <= 13) return { value: number, start, end: start + number.length };
+    const most = /^00/.test(number) ? 15 : 13;
+    if (digits >= 8 && digits <= most) return { value: number, start, end: start + number.length };
   }
   return undefined;
 }

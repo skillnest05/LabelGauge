@@ -154,5 +154,5 @@ whenAll('never gives a wrong answer without a warning', { timeout: 10 * LONG }, 
   expect(total.wrong + total.invented, report).toBe(0);
   expect(total.right / total.boxes, report).toBeGreaterThan(0.8);
   // The page about accuracy gives the results of the first run.
-  expect([unseen.length, total.boxes]).toEqual([PHOTOS.labels, PHOTOS.boxes]);
+  expect([unseen.length, total.boxes - total.newer]).toEqual([PHOTOS.labels, PHOTOS.boxes]);
 });
