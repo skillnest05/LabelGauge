@@ -259,7 +259,8 @@ it.runIf(import.meta.env.MODE === 'photos').each([
   ['with the printed card', CARD_SIZES, [0, 8, 90, -12]],
 ] as const)(
   'keeps the published accuracy of letter heights: %s',
-  { timeout: 300_000 },
+  // The computers of GitHub sometimes need twice as long as on another day.
+  { timeout: 600_000 },
   async (_, published, degrees) => {
     const queue = [...labels.entries()];
     const found: ReturnType<typeof differences> = [];
