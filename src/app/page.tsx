@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../components/link';
 import { FilmStack } from '../components/site/film-stack';
 import { JsonLd } from '../components/site/json-ld';
 import { SizeDemo } from '../components/site/size-demo';

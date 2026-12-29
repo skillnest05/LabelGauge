@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../../components/link';
 import { notFound } from 'next/navigation';
 import { formatDate } from '../../../components/dates';
 import { JsonLd } from '../../../components/site/json-ld';

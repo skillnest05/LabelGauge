@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../../components/link';
 import { JsonLd } from '../../../components/site/json-ld';
 import { TextSizeTool } from '../../../components/site/text-size-tool';
 import { SITE_URL } from '../../../site/url';

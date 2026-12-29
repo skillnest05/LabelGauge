@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { useState } from 'react';
 import { STATUSES, type Status } from '../../inspections/types';
 import { send } from '../account/request';
@@ -12,7 +12,7 @@ import { STATUS_WORDS } from './words';
 
 /** Photos that belong to an inspection, and a way to add more. */
 export function PhotoSection({ inspectionId, photos }: { inspectionId: string; photos: string[] }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState<number>();
   const [problem, setProblem] = useState<string>();
@@ -82,7 +82,7 @@ export function CaseForm({
   status: Status;
   canDecide: boolean;
 }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [next, setNext] = useState<Status>(status);
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string>();

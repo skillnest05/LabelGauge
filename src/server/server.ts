@@ -49,7 +49,12 @@ async function connect(uri: string): Promise<Server> {
   try {
     await client.connect();
     const db = client.db(MONGODB_DB ?? 'labelgauge');
-    await Promise.all([prepareDatabase(db), prepareTeams(db)]);
+    // The indexes are there since the first visit ever, so nobody waits for this.
+    after(() =>
+      Promise.all([prepareDatabase(db), prepareTeams(db)]).catch((error: unknown) =>
+        console.error('LabelGauge indexes', error),
+      ),
+    );
     return assemble(mongoStore(db), mongoTeamStore(db), {
       database: mongoAuthDatabase(db, client),
       secret,

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../../components/link';
 import { notFound } from 'next/navigation';
 import { DeleteSection } from '../../../components/account/delete-section';
 import { ShareSection } from '../../../components/account/share-section';

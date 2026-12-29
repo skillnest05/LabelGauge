@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../../components/link';
 import { JoinForm } from '../../../components/inspections/join-form';
 import { ROLE_NOTES, ROLE_WORDS } from '../../../components/inspections/words';
 import { requireUser } from '../../../server/session';

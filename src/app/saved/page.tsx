@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Form from 'next/form';
+import { FormStatus } from '../../components/form-status';
 import { PageLink } from '../../components/page-link';
 import { AccountSection } from '../../components/account/account-section';
 import { VerdictIcon } from '../../components/checker/report';
@@ -51,6 +52,7 @@ export default async function Page({
             placeholder="Search by name"
             defaultValue={search}
           />
+          <FormStatus />
           <button type="submit" className="button">
             Search
           </button>

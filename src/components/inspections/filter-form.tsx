@@ -1,6 +1,7 @@
 import Form from 'next/form';
 import { RULES } from '../../core/rules';
 import { OUTCOMES, STATUSES } from '../../inspections/types';
+import { FormStatus } from '../form-status';
 import { PageLink } from '../page-link';
 import { BarcodeButton } from './barcode-button';
 import styles from './inspections.module.css';
@@ -98,6 +99,7 @@ export function FilterForm({
       {day('from', 'From')}
       {day('to', 'To')}
       <div className="actions">
+        <FormStatus />
         <button type="submit" className="button small">
           Show
         </button>

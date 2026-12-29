@@ -2,9 +2,11 @@
   /* As wide as the screen on a phone, so the clipping below spares the soft shadows. */
   box-sizing: content-box;
   padding: 0.5rem 1rem 2rem;
-  scroll-margin-top: 0.5rem;
   /* The name of a detail at the edge of the artwork may be wider than a phone. */
   overflow-x: clip;
+}
+.progress {
+  scroll-margin-top: 0.5rem;
 }
 .steps {
   display: flex;

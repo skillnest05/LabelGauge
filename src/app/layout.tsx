@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppUpdates } from '../components/app/app-updates';
 import { KEEP_INSTALL_PROMPT } from '../components/app/installed';
 import { SiteFooter, SiteHeader } from '../components/site-frame';
+import { WaitingBar } from '../components/waiting';
 import { SITE_URL } from '../site/url';
 import { fonts } from './fonts';
 import './globals.css';
@@ -29,6 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: KEEP_INSTALL_PROMPT }} />
         <SiteHeader />
+        <WaitingBar />
         <AppUpdates />
         <main id="main">{children}</main>
         <SiteFooter />

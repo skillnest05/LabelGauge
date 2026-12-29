@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '../link';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { TextField } from '../checker/form-parts';
 import { LEAST_LETTERS, PasswordField, TOO_MANY, TOO_SHORT } from './password-field';

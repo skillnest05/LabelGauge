@@ -120,3 +120,72 @@ test('has the icon that browsers ask for by name', async ({ request }) => {
   expect(icon.status()).toBe(200);
   expect((await icon.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
 });
+
+test('the main links are one tap away on a phone, and in view on a computer', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/rules/mrp');
+  const button = page.getByRole('button', { name: 'Menu' });
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const rules = menu.getByRole('link', { name: 'Rules' });
+  const height = async () => (await page.getByRole('banner').boundingBox())?.height;
+  if (!isMobile) {
+    await expect(button).toBeHidden();
+    await expect(menu.getByRole('link')).toHaveCount(4);
+    await expect(rules).toHaveAttribute('aria-current', 'true');
+    return;
+  }
+  // One row, which stays in view.
+  expect(await height()).toBeLessThanOrEqual(60);
+  await page.evaluate(() => scrollTo(0, 600));
+  await expect(menu).toBeHidden();
+  await button.tap();
+  await expect(rules).toHaveAttribute('aria-current', 'true');
+  for (const link of await menu.getByRole('link').all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+  await button.tap();
+  await expect(menu).toBeHidden();
+  await button.tap();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await button.tap();
+  await menu.getByRole('link', { name: 'Check a label' }).tap();
+  await expect(page).toHaveURL(/\/check$/);
+  await expect(menu).toBeHidden();
+  expect(await height()).toBeLessThanOrEqual(60);
+});
+
+test('a press shows at once, also when the server is slow', async ({ page, isMobile }) => {
+  await page.goto('/privacy', { waitUntil: 'networkidle' });
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(/\/saved\?.*_rsc=/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  if (isMobile) await page.getByRole('button', { name: 'Menu' }).tap();
+  await page.getByRole('link', { name: 'Saved checks' }).click();
+  // Either the bar or the first part of the page is there while the server still thinks.
+  const bar = page.getByRole('progressbar', { name: 'Loading' });
+  await expect(bar.or(page.getByText('Opening…')).first()).toBeVisible({ timeout: 1000 });
+  answer();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to see saved checks');
+  await expect(bar).toHaveCount(0);
+});
+
+test('each step of a check begins with its heading in view', async ({ page }) => {
+  await page.goto('/check');
+  await page.getByRole('button', { name: 'Try the sample label' }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('Tell us about the pack');
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await page.getByText('Yes', { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Continue to details' }).click();
+  await expect(heading).not.toHaveText('Tell us about the pack');
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+});

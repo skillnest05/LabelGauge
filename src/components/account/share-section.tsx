@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { useState } from 'react';
 import { formatDay } from '../dates';
 import { send } from './request';
@@ -12,7 +12,7 @@ interface Link {
 }
 
 export function ShareSection({ checkId, links }: { checkId: string; links: Link[] }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [made, setMade] = useState<{ id: string; address: string }>();
   const [isCopied, setIsCopied] = useState(false);
   const [problem, setProblem] = useState<string>();

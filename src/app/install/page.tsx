@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../components/link';
 import { InstallButton } from '../../components/app/install-button';
 import styles from '../../components/site/site.module.css';
 

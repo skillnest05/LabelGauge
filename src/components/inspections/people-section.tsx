@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { useState } from 'react';
 import type { Role } from '../../inspections/types';
 import { send } from '../account/request';
@@ -24,7 +24,7 @@ export function PeopleSection({
   ownId: string;
   isSupervisor: boolean;
 }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [problem, setProblem] = useState<string>();
   const [asking, setAsking] = useState<string>();
   const isAlone = people.length === 1;
@@ -113,7 +113,7 @@ export function InviteSection({
 }: {
   invites: { id: string; role: Role; expiresAt: string }[];
 }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [role, setRole] = useState<Role>('inspector');
   const [made, setMade] = useState<{ id: string; address: string }>();
   const [isCopied, setIsCopied] = useState(false);

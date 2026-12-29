@@ -22,6 +22,7 @@ async function expectNoSidewaysScroll(page: Page) {
 
 /** A detail that was clearly read shows only its value until someone wants to correct it. */
 async function openCard(page: Page, name: string) {
+  await expect(card(page, name)).toBeVisible();
   const correct = card(page, name).getByRole('button', { name: /^Correct it/ });
   if (await correct.isVisible()) await correct.click();
 }

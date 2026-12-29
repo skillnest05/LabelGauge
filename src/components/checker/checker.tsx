@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import {
   answersFrom,
   emptyPack,
@@ -25,6 +25,7 @@ import { failedChecks } from '../../reports/result-words';
 import type { CheckResult, FieldName, LabelFacts } from '../../core/rules';
 import type { LoadedLabel } from '../../pdf/load';
 import type { Box } from '../../pdf/artwork';
+import { beginWaiting } from '../waiting';
 import { ArtworkView, ListingText, type Highlight } from './artwork-view';
 import styles from './checker.module.css';
 import { DetailsStep } from './details-step';
@@ -64,15 +65,27 @@ export function Checker() {
   const close = label?.close;
   useEffect(() => () => close?.(), [close]);
 
+  const shownStep = useRef(0);
+  const endWaiting = useRef<() => void>(undefined);
   const goTo = (next: number) => {
-    setStep(next);
-    setActive(undefined);
-    setMarkedArea(undefined);
-    requestAnimationFrame(() => {
-      top.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
-      top.current?.scrollIntoView({ block: 'start' });
+    endWaiting.current?.();
+    if (next !== step) endWaiting.current = beginWaiting();
+    // The new step is built in small pieces, so the page answers at once on slow phones too.
+    startTransition(() => {
+      setStep(next);
+      setActive(undefined);
+      setMarkedArea(undefined);
     });
   };
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    endWaiting.current?.();
+    top.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    // On a phone the artwork comes first and looks the same in each step, so it is scrolled past.
+    top.current?.querySelector('[data-progress]')?.scrollIntoView({ block: 'start' });
+  }, [step]);
+  useEffect(() => () => endWaiting.current?.(), []);
   const show = (highlight: Highlight | undefined) => {
     setActive(highlight);
     if (highlight) setPageNumber(highlight.page);
@@ -164,7 +177,7 @@ export function Checker() {
 
   const page = label?.pages[pageNumber - 1];
   const progress = (
-    <nav aria-label="Progress" className="no-print">
+    <nav aria-label="Progress" className={`no-print ${styles.progress}`} data-progress>
       <ol className={styles.steps}>
         {STEPS.map((name, index) => (
           <li key={name} aria-current={index === step ? 'step' : undefined}>

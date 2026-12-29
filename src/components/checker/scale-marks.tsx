@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '../link';
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ScaleDraft } from '../../checker/draft';
 import type { Point } from '../../core/photo/scale';

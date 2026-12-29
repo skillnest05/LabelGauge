@@ -5,6 +5,7 @@ import type { CheckResult, LabelFacts } from '../../core/rules';
 import type { Block } from '../../reports/blocks';
 import type { ReportFonts } from '../../reports/pdf';
 import { saveFile } from '../save-file';
+import { whileWaiting } from '../waiting';
 
 interface Check {
   name: string;
@@ -26,7 +27,7 @@ function FileButton({ children, make }: { children: string; make: () => Promise<
   const download = async () => {
     setState('busy');
     try {
-      await make();
+      await whileWaiting(make());
       setState('ready');
     } catch {
       setState('failed');

@@ -1,3 +1,5 @@
+import { beginWaiting } from '../waiting';
+
 /** Sends a request to our own server and gives the answer, or a message to show. */
 export async function send<T = undefined>(
   method: 'POST' | 'DELETE',
@@ -5,6 +7,7 @@ export async function send<T = undefined>(
   body?: object | Blob,
 ): Promise<{ status: number; data?: T; message?: string; code?: string | undefined }> {
   const isFile = body instanceof Blob;
+  const end = beginWaiting();
   try {
     const response = await fetch(path, {
       method,
@@ -22,5 +25,7 @@ export async function send<T = undefined>(
     };
   } catch {
     return { status: 0, message: 'There is no connection. Check your internet and try again.' };
+  } finally {
+    end();
   }
 }

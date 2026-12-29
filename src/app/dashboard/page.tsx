@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '../../components/link';
 import { formatDay } from '../../components/dates';
 import { Bars, Columns, Panel, Tiles } from '../../components/inspections/charts';
 import styles from '../../components/inspections/charts.module.css';

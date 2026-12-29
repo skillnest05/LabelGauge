@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { TeamForm } from './team-form';
 
 /** The first step for someone without a team. */
 export function StartTeam() {
-  const router = useRouter();
+  const router = useWaitingRouter();
   return <TeamForm onDone={() => router.refresh()} />;
 }

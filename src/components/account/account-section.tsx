@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { AccountView } from '../../account/types';
 import { formatDay } from '../dates';
@@ -65,7 +65,7 @@ export function AccountSection({
   account: AccountView;
   sendsEmail: boolean;
 }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [problem, setProblem] = useState<string>();
   const [message, setMessage] = useState('');
   const [code, setCode] = useState<string>();

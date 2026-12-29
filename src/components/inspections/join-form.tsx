@@ -1,12 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useWaitingRouter } from '../waiting';
 import { useState, type FormEvent } from 'react';
 import { send } from '../account/request';
 import { TextField } from '../checker/form-parts';
 
 export function JoinForm({ token }: { token: string }) {
-  const router = useRouter();
+  const router = useWaitingRouter();
   const [name, setName] = useState('');
   const [problem, setProblem] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);

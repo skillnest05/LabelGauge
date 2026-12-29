@@ -203,6 +203,10 @@ input.visually-hidden[type='file'] {
 .button.primary:hover {
   background: var(--cyan-deep);
 }
+/* Shows a press at once, before anything else can happen. */
+.button.primary:active {
+  background: var(--cyan-deep);
+}
 .button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -426,18 +430,152 @@ details[open] > summary {
   gap: 0.25rem 1.5rem;
   font-weight: 450;
 }
-@media (max-width: 30rem) {
-  .site-header .site-nav {
-    gap: 0.25rem 0.85rem;
-    font-size: 0.9375rem;
-  }
-}
 .site-nav a {
   padding-block: 0.4rem;
   text-decoration-color: transparent;
 }
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav [aria-current] {
   text-decoration-color: var(--cyan);
+}
+.site-nav [aria-current] {
+  font-weight: 560;
+  text-decoration-thickness: 3px;
+}
+/* The browser hides the menu and puts it in the middle of the screen, unless told otherwise. */
+.main-nav {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+.menu-button {
+  display: none;
+}
+/* On a phone, one row stays at the top, and its button opens the links. */
+@media (width < 44rem) {
+  :root {
+    --bar: 3.5rem;
+  }
+  html {
+    scroll-padding-top: var(--bar);
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 1px solid var(--line);
+    background: #f8fbff;
+  }
+  .site-header .wrap {
+    flex-wrap: nowrap;
+    min-height: 0;
+    height: var(--bar);
+    padding-block: 0;
+  }
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin-right: -0.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    font-weight: 520;
+    cursor: pointer;
+  }
+  .menu-button:active {
+    background: var(--cyan-tint);
+  }
+  .menu-button path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: center;
+    transition: transform 0.16s ease-out;
+  }
+  .site-header:has(:popover-open) .menu-top {
+    transform: translateY(3px) rotate(45deg);
+  }
+  .site-header:has(:popover-open) .menu-bottom {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+  .main-nav {
+    position: fixed;
+    inset: var(--bar) 0 auto;
+    max-height: calc(100dvh - var(--bar));
+    padding: 0.5rem 0.25rem 0.75rem;
+    overflow-y: auto;
+    border-radius: 0 0 var(--round) var(--round);
+    background: var(--white);
+    box-shadow: 0 24px 40px -24px rgb(45 82 122 / 0.65);
+  }
+  .main-nav:not(:popover-open) {
+    display: none;
+  }
+  .main-nav:popover-open {
+    display: grid;
+    gap: 0;
+  }
+  .main-nav::backdrop {
+    top: var(--bar);
+    background: rgb(29 39 51 / 0.32);
+  }
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0 0.75rem;
+    border-radius: var(--round-small);
+    font-size: 1.125rem;
+    text-decoration: none;
+  }
+  .main-nav a:active {
+    background: var(--table);
+  }
+  .main-nav [aria-current] {
+    background: var(--cyan-tint);
+    color: var(--cyan-deep);
+  }
+}
+/* Under the header on phones, and at the very top on wide screens. */
+.waiting {
+  position: fixed;
+  inset: var(--bar, 0px) 0 auto;
+  z-index: 6;
+  height: 4px;
+  overflow: hidden;
+  background: var(--cyan-tint);
+  /* What is ready at once needs no bar. */
+  animation: appear 0.01s 0.09s backwards;
+}
+.waiting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+  animation: run 1.1s ease-in-out infinite;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes run {
+  from {
+    transform: translateX(-70%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(70%) scaleX(0.4);
+  }
 }
 .team-tabs {
   display: flex;
@@ -524,6 +662,11 @@ main {
   .site-footer,
   .no-print {
     display: none !important;
+  }
+  .site-header {
+    position: static;
+    border: 0;
+    background: none;
   }
   * {
     print-color-adjust: exact;

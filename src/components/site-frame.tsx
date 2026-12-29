@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { Link } from './link';
+import { SiteMenu } from './site-menu';
 
 export function SiteHeader() {
   return (
@@ -11,12 +12,7 @@ export function SiteHeader() {
           <LogoMark />
           LabelGauge
         </Link>
-        <nav className="site-nav no-print" aria-label="Main">
-          <Link href="/check">Check a label</Link>
-          <Link href="/rules">Rules</Link>
-          <Link href="/saved">Saved checks</Link>
-          <Link href="/inspections">Inspections</Link>
-        </nav>
+        <SiteMenu />
       </div>
     </header>
   );
