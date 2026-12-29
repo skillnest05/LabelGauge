@@ -479,16 +479,16 @@ details[open] > summary {
     padding-block: 0;
   }
   .menu-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    margin-right: -0.75rem;
-    padding: 0 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    /* The icon, not the area around it, lines up with the page. */
+    margin-right: -0.7rem;
+    padding: 0;
     border: 0;
-    border-radius: 99px;
+    border-radius: 50%;
     background: none;
-    font-weight: 520;
     cursor: pointer;
   }
   .menu-button:active {
@@ -497,7 +497,7 @@ details[open] > summary {
   .menu-button path {
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: 1.75;
     stroke-linecap: round;
     transform-origin: center;
     transition: transform 0.16s ease-out;

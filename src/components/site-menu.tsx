@@ -32,12 +32,16 @@ export function SiteMenu() {
 
   return (
     <>
-      <button className="menu-button no-print" type="button" popoverTarget="site-menu">
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <button
+        className="menu-button no-print"
+        type="button"
+        aria-label="Menu"
+        popoverTarget="site-menu"
+      >
+        <svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true">
           <path className="menu-top" d="M3 7h14" />
           <path className="menu-bottom" d="M3 13h14" />
         </svg>
-        Menu
       </button>
       <nav
         className="site-nav main-nav no-print"
